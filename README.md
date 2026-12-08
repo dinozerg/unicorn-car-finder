@@ -1,5 +1,7 @@
 # Unicorn Car Finder · FIN 471 group project
 
+<a href="https://github.com/dinozerg/unicorn-car-hunt/raw/refs/heads/main/media/unicorn-car-finder-demo.mp4"><img src="media/mobile-home.png" width="205" alt="Watch the walkthrough. The mobile home screen asks for a fictional first name."> <img src="media/walkthrough-match.jpg" width="205" alt="Watch the walkthrough. Larry’s top match is a Ford F-150."></a>
+
 **[Watch the mobile walkthrough (MP4, 1 min 15 sec)](https://github.com/dinozerg/unicorn-car-hunt/raw/refs/heads/main/media/unicorn-car-finder-demo.mp4)** · [Video file](media/unicorn-car-finder-demo.mp4)
 
 In the recording, Larry wants a truck to haul bales on his farm and mentions a $20,000 down payment. The app saves his context and finds a 2014 Ford F-150 listed at $12,700. It shows **100% fit** alongside **2 of 2 matched** and **funding not established**. Those three details tell the story: the truck matches what Larry has shared, the evidence is limited, and a down payment alone does not establish his purchase budget.
@@ -32,6 +34,20 @@ Here is a reproducible comparison using the same **2014 Subaru Outback**, with A
 | Same preferences, but available cash and purchase limit both fall to $7,000 | 100% · 2 of 2 | $2,500 short | Hold — constraint fails |
 
 The last row is the financial lesson. The car still meets both vehicle criteria, yet the buyer’s decision changes. For a financed purchase, the engine can estimate a monthly payment from the price, down payment, APR and term and compare it with a stated monthly cap. Asking prices and financing scenarios are illustrative. Taxes, fees, insurance and repairs are outside the estimate. [Decision engine and payment calculation](Unicorn_Car_Hunt_Free_Hosting/native/engine.py)
+
+## Context engineering architecture
+
+A buyer using marketplace filters has to decide which boxes to check. Larry can start with a task instead: “I need a truck for my farm to haul bales.” The app can record the explicit truck preference, infer a possible cargo requirement, and let Larry correct it. A saved profile makes it possible to revisit that search when his needs or budget change. Continuously scouting external marketplaces is a design goal; the classroom app evaluates its simulated lot when a buyer or presenter requests a match. [Marketplace comparison](media/marketplace-comparison.png)
+
+![Four inputs to the decision: system instructions, the current conversation, saved buyer context, and vehicle data.](media/context-inputs.png)
+
+**How a message becomes a match**
+
+1. **Capture the buyer’s words.** The mobile interface sends the message through the Render gateway to the authenticated Databricks App. The model uses its system instructions and the current conversation to extract relevant details.
+2. **Validate and remember.** The app checks field values, distinguishes confirmed details from estimates, and applies corrections to the buyer’s profile. Lakebase keeps conversation checkpoints and longer-lived buyer facts. A returning buyer can bring those facts into a fresh conversation.
+3. **Calculate and explain.** The Python engine retrieves the selected listing’s specifications and asking price, counts the preferences it meets, and checks financial constraints separately. In Larry’s case, it can show which truck requirements matched and still ask what he wants to spend overall.
+
+The early designs explored a Streamlit frontend and optional persistence. The deployed prototype uses an HTML interface on Render, a Databricks App with model serving, Lakebase persistence, and a bundled vehicle catalog. [Original decision-flow diagram](media/decision-design.png) · [Original hosting proposal](media/hosting-proposal.png)
 
 ## Technology and project files
 
