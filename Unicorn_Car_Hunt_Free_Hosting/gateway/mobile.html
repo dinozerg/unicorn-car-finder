@@ -29,6 +29,7 @@ button{background:#e9f4f0;color:#152322;font:600 23px/1 system-ui;border:0;borde
 #messages:not(:empty) + form #ideas,#messages:not(:empty) + form #freeform-hint{display:none}
 #freeform-hint{margin:0 0 12px}
 #composer .opening{margin-bottom:8px}
+#saved-profile{font-size:.88rem;margin-bottom:6px}#saved-profile ul{max-height:19vh;overflow:auto}#publish{width:auto;height:auto;padding:8px 12px;font:inherit}
 </style></head>
 <body><main>
 <header><h1>Unicorn Car Hunt</h1><a id="lookup" target="_blank" rel="noopener" hidden>Find me on the dashboard ↗</a></header>
@@ -37,7 +38,7 @@ button{background:#e9f4f0;color:#152322;font:600 23px/1 system-ui;border:0;borde
 <button id="share" type="submit" aria-label="Continue">↑</button></div>
 <p class="hint" role="status" id="name-status"></p></form>
 <section id="messages" role="log" aria-live="polite" aria-label="Conversation"></section>
-<form id="composer" hidden><h2 class="opening"><label for="context">Tell me about yourself.</label></h2><p class="hint" id="freeform-hint">Write anything you like. I’ll pick out the details that matter for your car search.</p><p id="status" role="status"></p><div class="bar">
+<form id="composer" hidden><h2 class="opening"><label for="context">Tell me about yourself.</label></h2><p class="hint" id="freeform-hint">Write anything you like. I’ll pick out the details that matter for your car search.</p><details id="saved-profile" hidden><summary>My structured profile</summary><ul></ul><button type="button" id="publish" hidden>Share my fictional profile and finances publicly</button></details><p id="status" role="status"></p><div class="bar">
 <textarea id="context" rows="1" maxlength="1200" aria-label="Message" aria-describedby="freeform-hint" placeholder="Type anything…"></textarea>
 <button id="send" type="submit" aria-label="Send" disabled>↑</button></div>
 <details id="ideas"><summary>Need a starting point?</summary>
@@ -116,6 +117,7 @@ nameForm.addEventListener('submit', async event => {
       body:JSON.stringify({name, share_profile:false})});
     const lookup = document.querySelector('#lookup');
     lookup.href = '/dashboard?' + new URLSearchParams({first_name:saved.name, sort:'name'});
+    sharedName = saved.name;
     lookup.hidden = false;
     openChat();
   } catch (error) {
@@ -123,6 +125,29 @@ nameForm.addEventListener('submit', async event => {
   } finally {
     share.disabled = nameField.readOnly = false;
   }
+});
+const profilePanel = document.querySelector('#saved-profile');
+const publish = document.querySelector('#publish');
+let sharedName = '';
+function showProfile(context) {
+  if (!context) return;
+  const list = profilePanel.querySelector('ul');
+  list.replaceChildren();
+  for (const [key,value] of Object.entries({...context.facts,...context.profile})) {
+    const item = document.createElement('li');
+    item.textContent = key.replaceAll('_',' ') + ': ' + value + (key in (context.inferred || {}) ? ' (inferred)' : '');
+    list.append(item);
+  }
+  profilePanel.hidden = !list.children.length;
+  publish.hidden = !sharedName || !Object.keys(context.profile || {}).length;
+}
+publish.addEventListener('click', async () => {
+  if (!confirm('Show your fictional profile, budget and funding details under your name on the public dashboard?')) return;
+  publish.disabled=true;
+  try {
+    await request('/api/sharing', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:sharedName,share_profile:true})});
+    publish.textContent='Profile shared';
+  } catch {publish.disabled=false;statusLine.textContent='Sharing failed. Try again.';}
 });
 field.addEventListener('input', updateComposer);
 document.querySelector('#composer').addEventListener('submit', async event => {
@@ -142,6 +167,7 @@ document.querySelector('#composer').addEventListener('submit', async event => {
     statusLine.textContent = 'Thinking…';
     const result = await request('/api/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({message:text})});
     if (typeof result.answer !== 'string') throw new Error('No reply was received. Your text is still here.');
+    showProfile(result.context);
     appendMessage('Unicorn Car Hunt', result.answer, false);
     field.value = '';
     statusLine.textContent = '';

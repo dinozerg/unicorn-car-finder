@@ -13,7 +13,7 @@ summary,button{cursor:pointer}summary{font-family:monospace}ul{padding-left:1.2r
 <header><div><p>Unicorn Car Hunt · Fictional buyer profiles</p><h1>Classroom buyers</h1></div><p>Refreshed at <strong>$refreshed</strong></p></header>
 <section><h2>Simulated $vehicle</h2><p>$$$price asking price · $miles miles</p>
 <div class="numbers"><div><b>$total</b>Buyers with saved profiles</div><div><b>$budgeted</b>Buyers with a budget</div><div><b>$matched</b>Buyers matching all known preferences</div></div></section>
-<section><h2>Outback fit and readiness</h2><p>Fit is the percentage of known preferences that match. Expand a buyer to see their confirmed profile.</p>
+<section><h2>Outback fit and readiness</h2><p>Fit is the percentage of known preferences that match. Expand a buyer to see the saved criteria. Provisional scores include inferred preferences.</p>
 $manage_link
 <form method="get"><label for="first-name">Find by first name</label><input id="first-name" name="first_name" type="search" maxlength="60" value="$first_name"><label for="sort">Sort by</label><select id="sort" name="sort">$options</select><label for="lot">Dealer inventory</label><select id="lot" name="lot">$lot_options</select><button>Refresh dashboard</button></form>
 <div class="tablebox"><table><thead><tr><th>Buyer</th><th>Fit</th><th>Criteria</th><th>Budget</th><th>Funding</th><th>Recommendation</th><th>Updated (UTC)</th>$manage_heading</tr></thead><tbody>$rows</tbody></table></div></section>
@@ -21,6 +21,17 @@ $inventory_section
 <section><h2>Vehicle preferences</h2><p>Live classroom buyer counts by confirmed preference</p><ul class="groups">$groups</ul></section>
 </main><script>
 document.addEventListener('click', async event => {
+  const structure = event.target.closest('button[data-structure]');
+  if (structure) {
+    structure.disabled = true;
+    try {
+      const response = await fetch('/presenter/buyers/' + encodeURIComponent(structure.dataset.structure) + '/structure',
+        {method:'POST',headers:{'Content-Type':'application/json'},body:'{}',redirect:'error'});
+      if (!response.ok) throw new Error();
+      location.reload();
+    } catch { structure.disabled=false; alert('Could not structure saved facts. Try again.'); }
+    return;
+  }
   const button = event.target.closest('button[data-delete]');
   if (!button || !confirm('Delete ' + button.dataset.label + ' and permanently erase their saved profile, shared name, facts and all conversations?')) return;
   button.disabled = true;

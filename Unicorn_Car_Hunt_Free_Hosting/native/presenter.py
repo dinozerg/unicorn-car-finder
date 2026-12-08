@@ -17,6 +17,7 @@ Sort = Literal["fit", "coverage", "readiness", "name"]
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 
+from context_profile import effective
 from engine import FIELDS, PREFERENCE_FIELDS, PRESETS, TARGET, assess, normalize, dealer_inventory, rank_cars
 
 
@@ -96,7 +97,7 @@ def build_view(records, sort):
     buyers = []
     distributions = {field: Counter() for field in PREFERENCE_FIELDS}
     for namespace, content, updated in records:
-        stored = json.loads(content)
+        stored = effective(json.loads(content))
         profile = {key: normalize(key, stored[key]) for key in FIELDS
                    if stored.get(key) is not None}
         result = assess(TARGET, profile)
@@ -170,7 +171,7 @@ def render(records, sort, first_name="", public=False, lot="1"):
                                 "buyer" if facts or not name else "name_only", buyer_id, facts))
         else:
             _, profile, result, stamp = by_label[label]
-            visible.append((name or label, profile, result, stamp, "buyer", buyer_id, facts))
+            visible.append((name or label, profile, result, stamp, "buyer", buyer_id, facts, json.loads(content).get("_inferred", {})))
     if public:
         examples = [(name, PRESETS[preset][0]) for name, preset in
                     [("Alex", "Snow-country commuter"), ("Jordan", "City student")]]
@@ -182,10 +183,13 @@ def render(records, sort, first_name="", public=False, lot="1"):
     visible = [row for row in sort_buyers(visible, sort)
                if row[0].casefold().startswith(first_name.strip().casefold())]
     for row in visible:
-        label, profile, result, updated, kind, buyer_id, facts = row
+        label, profile, result, updated, kind, buyer_id, facts, *provenance = row
+        inferred = provenance[0] if provenance else {}
         label = escape(label)
         manage = (f'<td><button type="button" data-delete="{buyer_id}" data-label="{label}">Delete</button></td>'
                   if buyer_id else "")
+        if buyer_id and facts and not profile:
+            manage = manage.replace("</td>", f'<button type="button" data-structure="{buyer_id}">Structure saved facts</button></td>')
         if kind == "name_only":
             rows.append(f"<tr><td>{label}</td><td colspan='6'>First name shared</td>{manage}</tr>")
             continue
@@ -194,12 +198,12 @@ def render(records, sort, first_name="", public=False, lot="1"):
         stamp = updated.astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M:%S") if updated else "—"
         score = "Unknown" if result["score"] is None else f'{result["score"]}%'
         budget = f'${profile["budget"]:,}' if "budget" in profile else "Unknown"
-        details = "".join(f"<li>{escape(FIELDS[k][2])}: {escape(str(v))}</li>" for k, v in profile.items())
+        details = "".join(f"<li>{escape(FIELDS[k][2])}: {escape(str(v))}{' (inferred)' if k in inferred else ''}</li>" for k, v in profile.items())
         details += "".join(f"<li>{escape(key.replace('_', ' ').capitalize())}: {escape(str(value))}</li>"
                            for key, value in sorted(facts.items()))
         rows.append(
             f'<tr><td><details><summary>{label}</summary><ul>{details or "<li>No confirmed fields</li>"}</ul></details></td>'
-            f'<td>{score}</td><td>{result["matches"]} matched · {result["total"]}/{len(PREFERENCE_FIELDS)} known</td>'
+            f'<td>{score}{" · provisional" if inferred else ""}</td><td>{result["matches"]} matched · {result["total"]}/{len(PREFERENCE_FIELDS)} known</td>'
             f'<td>{budget}</td><td>{result["financial"]}</td><td>{result["action"]}</td>'
             f'<td>{stamp}</td>{manage}</tr>'
         )
@@ -224,7 +228,7 @@ def render(records, sort, first_name="", public=False, lot="1"):
                                budgeted=sum("budget" in p for _, p, _, _ in buyers),
                                refreshed=datetime.now(timezone.utc).strftime("%H:%M:%S UTC"),
                                manage_heading="" if public else "<th>Manage</th>",
-                               manage_link='<a href="/manage-buyers">Manage buyers</a>' if public else "",
+                               manage_link='<a href="/manage-buyers">Manage buyers · delete a row</a>' if public else "",
                                first_name=escape(first_name, quote=True), options=options, rows="".join(rows) or '<tr><td colspan="7">No matching buyers.</td></tr>',
                                groups="".join(groups) if buyers else "<li>No preferences recorded.</li>")
 
@@ -273,3 +277,14 @@ async def delete_buyer(buyer_id: UUID, request: Request):
 @router.get("/manage-buyers")
 def manage_buyers():
     return RedirectResponse("/presenter", status_code=303)
+
+@router.post("/presenter/buyers/{buyer_id}/structure", dependencies=[Depends(require_presenter)])
+async def structure_saved_facts(buyer_id: UUID, request: Request):
+    user = str(buyer_id)
+    agent = request.app.state.agent
+    with buyer_write(user):
+        snapshot = await agent.snapshot(user)
+        if not snapshot["facts"]:
+            raise HTTPException(409, "No saved facts to structure.")
+        await agent.capture(user, json.dumps(snapshot["facts"]), fill_missing=True)
+    return {"updated": True}

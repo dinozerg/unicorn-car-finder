@@ -99,6 +99,8 @@ def assess(car, p):
     if p.get('payment')=='cash' and 'cash' in p:
         blocked |= p['cash'] < car['price']
         financial = 'Cash covers asking price' if p['cash'] >= car['price'] else 'Cash shortfall'
+    elif p.get('payment') in (None, 'undecided') and p.get('cash', 0) >= car['price']:
+        financial = 'Cash covers asking price'
     elif p.get('payment')=='finance' and all(k in p for k in ('down','apr','months')):
         payment=monthly_payment(car['price'],p['down'],p['apr'],p['months'])
         if 'monthly_cap' in p:

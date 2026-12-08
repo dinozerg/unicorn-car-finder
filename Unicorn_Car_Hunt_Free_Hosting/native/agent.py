@@ -18,7 +18,8 @@ from langgraph.prebuilt import InjectedStore, ToolNode
 from langgraph.graph import StateGraph, MessagesState, START, END
 import mlflow
 
-from engine import CARS, FIELDS, assess, merge, rank_cars
+from context_profile import CAPTURE, INSTRUCTIONS, apply_capture, effective
+from engine import CARS, FIELDS, assess
 
 CANONICAL_FACTS = {'vehicle_history','driving_use','lifestyle','purchase_intent','favorite_vehicle','why_it_matters','location_climate','ownership_priorities'}
 INTENTS = {'not shopping','opportunistic','actively shopping','urgent','unknown'}
@@ -74,7 +75,8 @@ async def update_buyer_context(patch_json: str, config: RunnableConfig, store: A
         if not isinstance(patch,dict) or not patch or len(patch)>len(FIELDS): raise ValueError('Expected a nonempty object')
         async with profile_lock:
             old=await read_profile(store,user_id)
-            updated=merge(old,patch)
+            if patch.keys() - FIELDS.keys(): raise ValueError("Unknown profile field")
+            updated=apply_capture(old, {"confirmed":patch})
             await store.aput(namespace,PROFILE_KEY,{'content':json.dumps(updated,sort_keys=True)})
         return json.dumps({'before':old,'after':updated})
     except (ValueError,TypeError,KeyError) as exc:
@@ -88,7 +90,7 @@ async def assess_vehicle(vehicle_id: str, config: RunnableConfig, store: Annotat
     """
     car=next((c for c in CARS if c['id']==vehicle_id.upper()),None)
     if not car: return 'Unknown simulated vehicle ID.'
-    return json.dumps({'vehicle':car,**assess(car,await read_profile(store,config['configurable']['user_id']))})
+    return json.dumps({'vehicle':car,**assess(car,effective(await read_profile(store,config['configurable']['user_id'])))})
 
 # Local inventory tools are the first deployable substitute for the lab's UC functions.
 # Switch UNICORN_USE_UC=true after installing the supplied SQL functions and granting access.
@@ -132,8 +134,10 @@ class Agent:
             else:
                 inventory_tools=[find_matching_vehicles,get_vehicle]
             all_tools=inventory_tools+[save_memory,recall_memories,get_buyer_context,update_buyer_context,assess_vehicle]
-            llm_with_tools=ChatDatabricks(endpoint=self.llm_endpoint).bind_tools(all_tools)
-            SYSTEM_PROMPT=cfg('SYSTEM_PROMPT')
+            model=ChatDatabricks(endpoint=self.llm_endpoint)
+            self.extractor=model.bind_tools([CAPTURE], tool_choice="capture_profile")
+            llm_with_tools=model.bind_tools(all_tools)
+            SYSTEM_PROMPT=cfg('SYSTEM_PROMPT') + ' The profile is already extracted before this turn. _inferred contains estimated preferences; label them as tentative and ask to confirm. Do not call update_buyer_context to restate an estimate.'
             async def agent_node(state: MessagesState):
                 system_message={'role':'system','content':SYSTEM_PROMPT}
                 response=await llm_with_tools.ainvoke([system_message]+state['messages'])
@@ -154,7 +158,25 @@ class Agent:
             raise
     async def close(self):
         await self.stack.aclose()
+    async def capture(self, user_id, text, *, fill_missing=False):
+        raw = await read_profile(self.store, user_id)
+        response = await self.extractor.ainvoke([
+            {"role":"system", "content":INSTRUCTIONS},
+            {"role":"user", "content":json.dumps({"previous_profile":raw, "buyer_text":text})}])
+        calls = [call for call in response.tool_calls if call["name"] == "capture_profile"]
+        if len(calls) != 1:
+            raise ValueError("Missing structured context response")
+        patch = calls[0]["args"]
+        if fill_missing:
+            patch = {group: {k:v for k,v in changes.items() if k not in effective(raw)}
+                     for group, changes in patch.items()}
+        updated = apply_capture(raw, patch)
+        if updated != raw:
+            await self.store.aput(("buyers",user_id), PROFILE_KEY, {"content":json.dumps(updated)})
+        return updated
+
     async def run_agent(self,query,thread_id,user_id):
+        await self.capture(user_id,query)
         config={'configurable':{'thread_id':thread_id,'user_id':user_id},'metadata':{'user_id':user_id},'recursion_limit':16}
         result=await self.graph.ainvoke({'messages':[{'role':'user','content':query}]},config)
         content=result['messages'][-1].content
@@ -167,4 +189,4 @@ class Agent:
         for key in sorted(CANONICAL_FACTS):
             item=await self.store.aget(('buyers',user_id),key)
             if item: facts[key]=item.value['content']
-        return {'profile':profile,'facts':facts,'target':assess(CARS[0],profile)}
+        return {'profile':effective(profile),'inferred':profile.get('_inferred',{}),'facts':facts,'target':assess(CARS[0],effective(profile))}
