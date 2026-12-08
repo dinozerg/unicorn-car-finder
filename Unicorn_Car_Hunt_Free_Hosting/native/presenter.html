@@ -11,20 +11,45 @@ summary,button{cursor:pointer}summary{font-family:monospace}ul{padding-left:1.2r
 .groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;list-style:none;padding:0}.groups li{background:white;padding:12px;border-left:3px solid #52846b}
 main{padding:clamp(12px,2.2vw,32px)}header{padding:0 0 10px}header p{font-size:13px;margin:0;color:#45645c}h1{font-size:clamp(26px,3vw,40px)}section{margin:14px 0 28px}a{color:#11604e}.tablebox{border-radius:10px}summary{font-family:inherit;font-weight:650}tbody tr:nth-child(even){background:#f7faf7}.context{min-width:13em;max-width:28em}.more{margin:18px 0}input,select,button{font:inherit;max-width:100%;min-height:40px}input,select{background:white;border:1px solid #77968b;border-radius:6px;padding:5px 8px}form label{min-width:0;grid-template-columns:minmax(0,1fr);display:grid;font-size:.85rem;font-weight:600;gap:3px}form{align-items:end}.match{background:#e6efe9;border-radius:14px;padding:clamp(14px,2vw,28px)}.car{background:#173e35;color:white;padding:16px 20px;border-radius:10px}.car p{margin:0}.ranking{list-style:none;padding:0;display:grid;gap:6px}.ranking li{background:white;border-radius:8px;padding:12px;display:grid;grid-template-columns:1fr auto;gap:4px 12px}.ranking progress,.ranking small{grid-column:1/-1}.ranking progress{width:100%;height:8px;accent-color:#287257}.ranking small{color:#36574d}.numbers{gap:2rem}.numbers b{font-size:24px}
 .filters{margin:0 0 8px}.phone-fit{display:none}@media(max-width:700px){.phone-fit{display:block;color:#356456;font-weight:600;margin-top:3px}.roster th:nth-child(n+3):nth-child(-n+8),.roster td:nth-child(n+3):nth-child(-n+8):not(:has(button)){display:none}.context{min-width:0;width:58%}td,th{padding:9px;overflow-wrap:anywhere}.roster ul{padding-left:12px}.numbers{display:grid;gap:8px}form{gap:8px}.match form label{max-width:100%}.match select{width:100%;min-width:0}.ranking li{grid-template-columns:1fr}header p:last-child{font-size:11px}}
+main{display:grid;grid-template-areas:"header" "inventory" "roster" "rankings" "totals";grid-template-columns:minmax(0,1fr)}header{grid-area:header}#roster{grid-area:roster}#inventory{grid-area:inventory}#rankings{grid-area:rankings}.match{background:transparent;padding:0}.listing{background:white;border:1px solid #cbd9cf;border-radius:20px;overflow:hidden;box-shadow:0 6px 24px #1734300a}.listing-head{display:grid;grid-template-columns:minmax(220px,38%) 1fr;align-items:center;gap:clamp(18px,3vw,50px);padding:20px}.listing-head figure{margin:0;min-width:0}.listing-head img{display:block;width:100%;height:clamp(160px,18vw,225px);object-fit:contain;background:#f1f4ef;border-radius:12px}.listing-head figcaption{font-size:11px;color:#52665c;margin-top:3px}.listing-head h2{font-size:clamp(22px,2.2vw,34px)}.price{display:block;font-size:clamp(28px,3.4vw,50px);line-height:1.1;color:#194f42}.shuffle{display:inline-block;padding:6px 12px;border:1px solid #9db6a8;border-radius:18px;text-decoration:none;font-weight:650}.listing [role=tablist]{display:flex;overflow-x:auto;gap:6px;border-block:1px solid #d8e2d9;padding:10px 16px}.listing [role=tab]{white-space:nowrap;background:transparent;color:#36574d;border:0;border-radius:24px}.listing [aria-selected=true]{background:#174e41;color:white}.compare-panel{padding:18px 24px}.compare-panel p{color:#456257}.compare-metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}.compare-metrics strong,.decision strong{display:block;font-size:clamp(22px,2.5vw,36px);letter-spacing:-.03em}.decision{border-top:1px solid #d8e2d9;padding-top:8px}.decision strong{font-size:21px}
+@media(max-width:700px){main{grid-template-areas:"header" "roster" "inventory" "rankings" "totals"}.listing-head{grid-template-columns:1fr;padding:14px;gap:10px}.listing-head img{height:185px}.compare-panel{padding:14px}.compare-metrics{font-size:14px}}
 </style></head><body><main>
-<header><div><p>Unicorn Car Hunt · $view_label</p><h1>Classroom buyers</h1></div><a href="#inventory">Match a vehicle ↓</a></header>
-<section aria-label="Buyer roster"><details class="filters"><summary>Find or sort buyers</summary><form method="get"><label>Find by first name<input name="first_name" type="search" maxlength="60" value="$first_name"></label><label>Sort by<select name="sort">$options</select></label><input type="hidden" name="lot" value="$lot"><input type="hidden" name="vehicle" value="$selected"><button>Refresh dashboard</button>$show_all</form></details>$filter_status<div class="tablebox"><table class="roster"><thead><tr><th>Buyer</th><th>Buyer context</th><th>Fit</th><th>Criteria</th><th>Budget</th><th>Funding</th><th>Recommendation</th><th>Updated (UTC)</th>$manage_heading</tr></thead><tbody>$rows</tbody></table></div>
+<header><div><p>Unicorn Car Hunt · $view_label</p><h1>Classroom buyers</h1></div><form method="get" action="#roster" role="search"><label>Find by first name<input name="first_name" type="search" maxlength="60" value="$first_name"></label><label>Sort by<select name="sort">$options</select></label><input type="hidden" name="deal" value="$deal"><input type="hidden" name="lot" value="$lot"><input type="hidden" name="vehicle" value="$selected"><button>Find buyers</button></form></header>
+<section id="roster" aria-label="Buyer roster">$filter_status<div class="tablebox"><table class="roster"><thead><tr><th>Buyer</th><th>Buyer context</th><th>Fit</th><th>Criteria</th><th>Budget</th><th>Funding</th><th>Recommendation</th><th>Updated (UTC)</th>$manage_heading</tr></thead><tbody>$rows</tbody></table></div>
 
 <p>Fit compares each buyer’s known preferences with the $vehicle. Expand a name for details.</p>$manage_link</section>
 <section id="inventory" class="match"><h2>Match a vehicle to the class</h2>
-<form method="get" action="#inventory"><label>Cars in the lot<input name="lot" type="number" min="1" max="1000" required value="$lot"></label><label>Vehicle<select name="vehicle">$vehicle_options</select></label><input type="hidden" name="first_name" value="$first_name"><input type="hidden" name="sort" value="$sort"><button>Update matches</button></form>
-<div class="car"><h2>$vehicle</h2><p>$$$price · $miles miles · $specs</p></div>
+<form method="get" action="#inventory"><label>Cars in the lot<input name="lot" type="number" min="1" max="100" required value="$lot"></label><label>Vehicle<select name="vehicle">$vehicle_options</select></label><input type="hidden" name="first_name" value="$first_name"><input type="hidden" name="deal" value="$deal"><input type="hidden" name="sort" value="$sort"><button>Update matches</button></form>
+<article class="listing"><div class="listing-head"><figure><img src="data:image/jpeg;base64,$photo" alt="$vehicle model reference photo">
+<figcaption><details><summary>Model photo</summary><a href="$photo_source">$photographer</a> · <a href="$license_url">$license</a></details></figcaption></figure>
+<div><small>Simulated vehicle listing</small><h2>$vehicle</h2><strong class="price">$$$price</strong><p>$miles miles · $specs</p><a class="shuffle" href="?$shuffle#inventory">⟳ Shuffle vehicle</a></div></div>
+$tabs</article></section><section id="rankings">
 <h3>Buyer rankings</h3><p>Buyers who meet known constraints rank first, followed by preference fit and number of known criteria. Equal results share a rank.</p>$ranking
 $inventory_section
 <small>Simulated listings. Model data drawn from <a href="https://www.fueleconomy.gov/feg/download.shtml">FuelEconomy.gov</a>. Prices, mileage and configurations are classroom scenarios.</small></section>
 <section><h2>Classroom totals</h2><div class="numbers"><div><b>$total</b>Buyers with saved profiles</div><div><b>$budgeted</b>Buyers with a budget</div><div><b>$matched</b>Buyers matching all known Outback preferences</div></div>
 <h2>Vehicle preferences</h2><ul class="groups">$groups</ul><small>Refreshed at $refreshed</small></section>
 </main><script>
+const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+function selectBuyer(active) {
+  for (const tab of tabs) {
+    const selected = tab === active;
+    tab.setAttribute('aria-selected', String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+    document.getElementById(tab.getAttribute('aria-controls')).hidden = !selected;
+  }
+}
+tabs.forEach((tab, index) => {
+  tab.addEventListener('click', () => selectBuyer(tab));
+  tab.addEventListener('keydown', event => {
+    const destinations = {ArrowLeft:(index + tabs.length - 1) % tabs.length, ArrowRight:(index + 1) % tabs.length, Home:0, End:tabs.length-1};
+    if (!(event.key in destinations)) return;
+    event.preventDefault();
+    const next = tabs[destinations[event.key]];
+    selectBuyer(next);
+    next.focus();
+  });
+});
 document.addEventListener('click', async event => {
   const structure = event.target.closest('button[data-structure]');
   if (structure) {

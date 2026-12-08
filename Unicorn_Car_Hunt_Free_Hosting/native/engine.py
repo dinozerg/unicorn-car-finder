@@ -148,8 +148,9 @@ def _catalog():
         return cars
 
 
-def dealer_inventory(size):
+def dealer_inventory(size, deal=0):
     """A fixed lot always contains the same listings in the same order."""
-    if not 1 <= size <= 1000:
-        raise ValueError("Choose between 1 and 1,000 cars")
-    return _catalog()[:size]
+    if not 1 <= size <= 100:
+        raise ValueError("Choose between 1 and 100 cars")
+    cars = _catalog()
+    return (cars[deal:] + cars[:deal])[:size]

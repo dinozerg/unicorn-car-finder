@@ -168,7 +168,7 @@ class Agent:
             raise ValueError("Missing structured context response")
         patch = calls[0]["args"]
         if fill_missing:
-            patch = {group: {k:v for k,v in changes.items() if k not in effective(raw)}
+            patch = {group: {k:v for k,v in changes.items() if k not in (raw.get("_context", {}) if group == "context" else effective(raw))}
                      for group, changes in patch.items()}
         updated = apply_capture(raw, patch)
         if updated != raw:
@@ -189,4 +189,5 @@ class Agent:
         for key in sorted(CANONICAL_FACTS):
             item=await self.store.aget(('buyers',user_id),key)
             if item: facts[key]=item.value['content']
+        facts.update(profile.get("_context", {}))
         return {'profile':effective(profile),'inferred':profile.get('_inferred',{}),'facts':facts,'target':assess(CARS[0],effective(profile))}

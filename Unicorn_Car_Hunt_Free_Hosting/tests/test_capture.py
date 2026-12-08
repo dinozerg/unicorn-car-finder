@@ -27,3 +27,10 @@ class CaptureTests(unittest.TestCase):
         fixed = apply_capture(raw, {"confirmed":{"drive":"FWD", "cargo":None}})
         self.assertEqual(fixed, {"drive":"FWD"})
         self.assertEqual(apply_capture(fixed, {"estimated":{"drive":"AWD"}}), fixed)
+
+    def test_lifestyle_survives_turns_without_manufacturing_preferences(self):
+        raw = apply_capture({}, {"context":{"relationships":"Has a boyfriend."}})
+        self.assertEqual(effective(raw), {})
+        updated = apply_capture(raw, {"confirmed":{"seats":3}})
+        self.assertEqual(updated["_context"], raw["_context"])
+        self.assertEqual(apply_capture(updated, {"context":{"relationships":None}}), {"seats":3})

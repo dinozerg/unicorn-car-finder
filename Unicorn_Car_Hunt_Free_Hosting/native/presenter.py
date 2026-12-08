@@ -2,6 +2,9 @@
 import hashlib
 import json
 import os
+import secrets
+from functools import lru_cache
+from urllib.parse import urlencode
 from contextlib import contextmanager
 from collections import Counter
 from datetime import datetime, timezone
@@ -126,8 +129,8 @@ def sort_buyers(buyers, sort):
     return sorted(buyers, key=order)
 
 
-def dealer_results(visible, size):
-    inventory = dealer_inventory(int(size))
+def dealer_results(visible, size, deal=0):
+    inventory = dealer_inventory(int(size), deal)
     rows = []
     for label, profile, _, _, kind, *_ in visible:
         if kind == "name_only":
@@ -175,7 +178,41 @@ def vehicle_ranking(rows):
     return '<ol class="ranking">' + "".join(items) + "</ol>"
 
 
-def render(records, sort, first_name="", public=False, lot=5, vehicle=1, manage=False):
+@lru_cache(maxsize=1)
+def model_photos():
+    return json.loads(Path(__file__).with_name("dealer_photos.json").read_text())
+
+
+def comparison_tabs(visible, car):
+    candidates = [(row[0], row[1], row[2], row[7] if len(row) > 7 else {})
+                  for row in visible if row[1]]
+    candidates.sort(key=lambda row: row[0].casefold())
+    if len(candidates) < 3:
+        for label, (profile, _) in list(PRESETS.items())[:3 - len(candidates)]:
+            candidates.append((label + " · example", profile, assess(car, profile), {}))
+    tabs = []
+    panels = []
+    for index, (name, profile, result, inferred) in enumerate(
+            [("No context", {}, assess(car, {}), {})] + candidates):
+        selected = index == 0
+        tabs.append(f'<button type="button" role="tab" id="tab-{index}" aria-controls="panel-{index}" '
+                    f'aria-selected="{str(selected).lower()}" tabindex="{0 if selected else -1}">{escape(name)}</button>')
+        score = result["score"]
+        fit = "Unknown" if score is None else f"{score}%"
+        budget = f'${profile["budget"]:,}' if "budget" in profile else "Unknown"
+        decision = result["action"] if index else "Insufficient context"
+        context = " · ".join(escape(f'{FIELDS[k][2]}: {v}') + (' (inferred)' if k in inferred else '')
+                             for k, v in profile.items())
+        panels.append(f'<div class="compare-panel" id="panel-{index}" role="tabpanel" '
+                      f'aria-labelledby="tab-{index}" tabindex="0" {"" if selected else "hidden"}>'
+                      f'<p>{context or "I am looking for a car."}</p><div class="compare-metrics">'
+                      f'<div>Personal fit<strong>{fit}</strong></div><div>Purchase budget<strong>{budget}</strong></div></div>'
+                      f'<p>{result["matches"]} matched · {result["total"]}/{len(PREFERENCE_FIELDS)} known preferences</p>'
+                      f'<div class="decision"><small>Decision</small><strong>{escape(decision)}</strong></div></div>')
+    return '<div role="tablist" aria-label="Compare buyer context">' + "".join(tabs) + '</div>' + "".join(panels)
+
+
+def render(records, sort, first_name="", public=False, lot=5, vehicle=1, manage=False, deal=0):
     saved = [(row[0], row[1], row[2]) for row in records if row[1] is not None]
     buyers, distributions = build_view(saved, sort)
     by_label = {row[0]: row for row in buyers}
@@ -197,12 +234,22 @@ def render(records, sort, first_name="", public=False, lot=5, vehicle=1, manage=
             visible.append((name or label, profile, result, stamp, "buyer", buyer_id, facts, json.loads(content).get("_inferred", {})))
     lot = int(lot)
     vehicle = min(int(vehicle), lot)
-    inventory = dealer_inventory(lot)
+    inventory = dealer_inventory(lot, deal)
     car = inventory[vehicle - 1]
     visible = [(label, profile, assess(car, profile), *rest)
                for label, profile, _, *rest in visible]
     class_rows = [r for r in visible if r[4] != "demo" and r[2]["total"]]
     ranking = vehicle_ranking(class_rows)
+    tabs = comparison_tabs(visible, car)
+    photo = model_photos()[car["photo"]]
+    alternatives = [i for i, item in enumerate(inventory, 1) if item["photo"] != car["photo"]]
+    if alternatives:
+        next_vehicle, next_deal = secrets.choice(alternatives), deal
+    else:
+        next_vehicle = 1
+        next_deal = secrets.choice([i for i, item in enumerate(dealer_inventory(100))
+                                    if item["photo"] != car["photo"]])
+    shuffle = urlencode(dict(vehicle=next_vehicle, deal=next_deal, lot=lot, sort=sort, first_name=first_name))
     rows = []
     visible = [row for row in sort_buyers(visible, sort)
                if row[0].casefold().startswith(first_name.strip().casefold())]
@@ -251,14 +298,18 @@ def render(records, sort, first_name="", public=False, lot=5, vehicle=1, manage=
         for i, item in enumerate(inventory, 1))
     inventory_section = (f'<details class="more"><summary>Best car per buyer · {lot:,} simulated cars</summary>'
                          '<div class="tablebox"><table><thead><tr><th>Buyer</th><th>Best inventory match</th></tr></thead>'
-                         f'<tbody>{dealer_results(visible, lot)}</tbody></table></div></details>')
-    return template.substitute(view_label="Classroom" if public else "Manage saved records", sort=escape(sort), lot=lot, selected=vehicle, vehicle_options=vehicle_options, ranking=ranking,
+                         f'<tbody>{dealer_results(visible, lot, deal)}</tbody></table></div></details>')
+    return template.substitute(tabs=tabs, deal=deal, shuffle=escape(shuffle),
+                               photo=photo["jpeg"], photo_source=escape(photo["source"]),
+                               photographer=escape(photo["author"]), license=escape(photo["license"]),
+                               license_url=escape(photo["url"] or photo["source"]),
+                               view_label="Classroom" if public else "Manage saved records", sort=escape(sort), lot=lot, selected=vehicle, vehicle_options=vehicle_options, ranking=ranking,
                                inventory_section=inventory_section, vehicle=escape(car["name"]), price=f'{car["price"]:,}', miles=f'{car["miles"]:,}',
                                specs=f'{car["drive"]} · {car["transmission"]} · {car["seats"]} seats · {car["mpg"]} MPG',
                                filter_status=(f'<p>Showing names starting with <strong>{escape(first_name)}</strong> · '
-                                              f'<a href="?lot={lot}&amp;vehicle={vehicle}">Show all buyers</a></p>'
+                                              f'<a href="?lot={lot}&amp;vehicle={vehicle}&amp;deal={deal}">Show all buyers</a></p>'
                                               if first_name.strip() else ""),
-                               show_all=f'<a href="?lot={lot}&amp;vehicle={vehicle}">Show all buyers</a>' if first_name.strip() else "",
+                               show_all=f'<a href="?lot={lot}&amp;vehicle={vehicle}&amp;deal={deal}">Show all buyers</a>' if first_name.strip() else "",
                                total=len(buyers), matched=sum(r["total"] > 0 and r["matches"] == r["total"] for _, _, r, _ in buyers),
                                budgeted=sum("budget" in p for _, p, _, _ in buyers),
                                refreshed=datetime.now(timezone.utc).strftime("%H:%M:%S UTC"),
@@ -268,29 +319,29 @@ def render(records, sort, first_name="", public=False, lot=5, vehicle=1, manage=
                                groups="".join(groups) if buyers else "<li>No preferences recorded.</li>")
 
 
-async def dashboard_page(request, sort, first_name, *, public, lot, vehicle, manage=False):
+async def dashboard_page(request, sort, first_name, *, public, lot, vehicle, manage=False, deal=0):
     try:
         records = await read_profiles(request.app.state.agent.store, public=public)
         from starlette.concurrency import run_in_threadpool
-        html = await run_in_threadpool(render, records, sort, first_name, public, lot, vehicle, manage)
+        html = await run_in_threadpool(render, records, sort, first_name, public, lot, vehicle, manage, deal)
         return HTMLResponse(html, headers={"Cache-Control": "no-store"})
     except Exception:
         raise HTTPException(503, "Buyer profiles could not be loaded. Refresh to retry.") from None
 
 
 @router.get("/presenter", response_class=HTMLResponse, dependencies=[Depends(require_presenter)])
-async def dashboard(request: Request, sort: Sort = "fit", first_name: str = "", lot: int = Query(5, ge=1, le=1000), vehicle: int = Query(1, ge=1, le=1000)):
-    return await dashboard_page(request, sort, first_name, public=True, lot=lot, vehicle=vehicle, manage=True)
+async def dashboard(request: Request, sort: Sort = "fit", first_name: str = "", lot: int = Query(5, ge=1, le=100), vehicle: int = Query(1, ge=1, le=100), deal: int = Query(0, ge=0, le=99)):
+    return await dashboard_page(request, sort, first_name, public=True, lot=lot, deal=deal, vehicle=vehicle, manage=True)
 
 
 @router.get("/presenter/records", response_class=HTMLResponse, dependencies=[Depends(require_presenter)])
-async def manage_records(request: Request, sort: Sort = "fit", first_name: str = "", lot: int = Query(5, ge=1, le=1000), vehicle: int = Query(1, ge=1, le=1000)):
-    return await dashboard_page(request, sort, first_name, public=False, lot=lot, vehicle=vehicle)
+async def manage_records(request: Request, sort: Sort = "fit", first_name: str = "", lot: int = Query(5, ge=1, le=100), vehicle: int = Query(1, ge=1, le=100), deal: int = Query(0, ge=0, le=99)):
+    return await dashboard_page(request, sort, first_name, public=False, lot=lot, deal=deal, vehicle=vehicle)
 
 
 @router.get("/api/classroom", response_class=HTMLResponse)
-async def classroom(request: Request, sort: Sort = "fit", first_name: str = "", lot: int = Query(5, ge=1, le=1000), vehicle: int = Query(1, ge=1, le=1000)):
-    return await dashboard_page(request, sort, first_name, public=True, lot=lot, vehicle=vehicle)
+async def classroom(request: Request, sort: Sort = "fit", first_name: str = "", lot: int = Query(5, ge=1, le=100), vehicle: int = Query(1, ge=1, le=100), deal: int = Query(0, ge=0, le=99)):
+    return await dashboard_page(request, sort, first_name, public=True, lot=lot, deal=deal, vehicle=vehicle)
 
 @router.delete("/presenter/buyers/{buyer_id}", dependencies=[Depends(require_presenter)])
 async def delete_buyer(buyer_id: UUID, request: Request):

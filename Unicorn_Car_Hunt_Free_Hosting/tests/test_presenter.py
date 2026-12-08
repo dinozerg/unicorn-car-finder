@@ -88,7 +88,7 @@ class PresenterTests(unittest.TestCase):
             self.assertEqual(page.status_code, 200)
             self.assertIn("Classroom buyers", page.text)
             upstream.get.assert_awaited_once_with(gateway.APP_URL + "/api/classroom",
-                                                  params={"sort": "coverage", "first_name": "", "lot": 5, "vehicle": 1},
+                                                  params={"sort": "coverage", "first_name": "", "lot": 5, "vehicle": 1, "deal": 0},
                                                   headers={"Authorization": "Bearer service"})
             upstream.get.return_value = httpx.Response(302)
             self.assertEqual(public.get("/dashboard").status_code, 503)
@@ -146,12 +146,12 @@ class PresenterTests(unittest.TestCase):
             self.assertEqual(TestClient(gateway.app).delete(path).status_code, 404)
 
     def test_dealer_lot(self):
-        small = presenter.dealer_inventory(100)
-        large = presenter.dealer_inventory(1000)
-        self.assertEqual(small, large[:100])
-        self.assertEqual(len({car["id"] for car in large}), 1000)
-        page = presenter.render(RECORDS, "fit", public=True, lot="1000")
-        self.assertIn("1,000 simulated cars", page)
+        small = presenter.dealer_inventory(5)
+        large = presenter.dealer_inventory(100)
+        self.assertEqual(small, large[:5])
+        self.assertEqual(len({car["id"] for car in large}), 100)
+        page = presenter.render(RECORDS, "fit", public=True, lot="100")
+        self.assertIn("100 simulated cars", page)
         self.assertIn("LOT-", page)
         self.assertNotIn("Fictional example", page)
         self.assertNotIn(NAMES[0], page)
@@ -166,10 +166,10 @@ class PresenterTests(unittest.TestCase):
             page = presenter.render(records, "name", "Sam", public=True, lot=5, vehicle=vehicle)
             self.assertIn(f"#1 {winner}", page)
             self.assertLess(page.index('class="roster"'), page.index('id="inventory"'))
-        self.assertEqual(presenter.dealer_inventory(5), presenter.dealer_inventory(999)[:5])
+        self.assertEqual(presenter.dealer_inventory(5), presenter.dealer_inventory(100)[:5])
         self.assertIn("2014 Subaru Outback", presenter.render([], "fit", lot=1, vehicle=999))
         public = TestClient(gateway.app)
-        for query in ["lot=0", "lot=1001", "vehicle=-1"]:
+        for query in ["lot=0", "lot=101", "vehicle=101", "vehicle=-1"]:
             self.assertEqual(public.get("/dashboard?" + query).status_code, 422)
 
     def test_dashboard_rosters_are_identical(self):
