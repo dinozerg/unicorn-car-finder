@@ -33,6 +33,10 @@ def mobile_chat():
 def mobile_qr():
     return FileResponse(Path(__file__).with_name('join-qr.png'), media_type='image/png')
 
+@app.get('/manage-buyers')
+def manage_buyers():
+    return RedirectResponse(APP_URL + '/presenter', status_code=303)
+
 @app.get('/presenter-sign-in')
 def presenter_sign_in():
     return RedirectResponse('/dashboard', status_code=303, headers={'Cache-Control':'no-store'})

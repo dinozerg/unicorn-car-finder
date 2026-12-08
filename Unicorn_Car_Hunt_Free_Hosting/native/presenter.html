@@ -14,7 +14,22 @@ summary,button{cursor:pointer}summary{font-family:monospace}ul{padding-left:1.2r
 <section><h2>Simulated $vehicle</h2><p>$$$price asking price · $miles miles</p>
 <div class="numbers"><div><b>$total</b>Buyers with saved profiles</div><div><b>$budgeted</b>Buyers with a budget</div><div><b>$matched</b>Buyers matching all known preferences</div></div></section>
 <section><h2>Buyer fit and readiness</h2><p>Fit is the percentage of known preferences that match. Expand a buyer to see their confirmed profile.</p>
+$manage_link
 <form method="get"><label for="first-name">Find by first name</label><input id="first-name" name="first_name" type="search" maxlength="60" value="$first_name"><label for="sort">Sort by</label><select id="sort" name="sort">$options</select><button>Refresh dashboard</button></form>
-<div class="tablebox"><table><thead><tr><th>Buyer</th><th>Fit</th><th>Criteria</th><th>Budget</th><th>Funding</th><th>Recommendation</th><th>Updated (UTC)</th></tr></thead><tbody>$rows</tbody></table></div></section>
+<div class="tablebox"><table><thead><tr><th>Buyer</th><th>Fit</th><th>Criteria</th><th>Budget</th><th>Funding</th><th>Recommendation</th><th>Updated (UTC)</th>$manage_heading</tr></thead><tbody>$rows</tbody></table></div></section>
 <section><h2>Vehicle preferences</h2><p>Live classroom buyer counts by confirmed preference</p><ul class="groups">$groups</ul></section>
-</main></body></html>
+</main><script>
+document.addEventListener('click', async event => {
+  const button = event.target.closest('button[data-delete]');
+  if (!button || !confirm('Delete ' + button.dataset.label + ' from the dashboard and clear their saved buyer profile and facts?')) return;
+  button.disabled = true;
+  try {
+    const response = await fetch('/presenter/buyers/' + encodeURIComponent(button.dataset.delete), {method:'DELETE', redirect:'error'});
+    if (!response.ok || !(await response.json()).deleted) throw new Error();
+    location.reload();
+  } catch {
+    button.disabled = false;
+    alert('Deletion could not be confirmed. Refresh to check this buyer.');
+  }
+});
+</script></body></html>

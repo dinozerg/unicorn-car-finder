@@ -110,6 +110,31 @@ class PresenterTests(unittest.TestCase):
         self.assertIn("No matching buyers", presenter.render(records, "fit", "missing", public=True))
         self.assertIn("Anne-Marie", presenter.render(records, "name", "ann", public=False))
 
+    def test_presenter_actions_and_private_facts(self):
+        buyer_id = NAMES[0].split(".")[1]
+        record = (NAMES[0], None, None, {"name":"Demo"}, {"lifestyle":"Weekends hiking"})
+        private = presenter.render([record], "name")
+        self.assertIn(f'data-delete="{buyer_id}"', private)
+        self.assertIn("Weekends hiking", private)
+        public = presenter.render([record], "name", public=True)
+        self.assertNotIn(buyer_id, public)
+        self.assertNotIn("Weekends hiking", public)
+        self.assertNotIn('data-delete="', public)
+
+        client = TestClient(server.app)
+        connection = AsyncMock()
+        pool = SimpleNamespace(connection=lambda: connection)
+        store = SimpleNamespace(_lakebase=pool)
+        path = "/presenter/buyers/" + buyer_id
+        with patch.dict(os.environ, {"UNICORN_PRESENTER_IDS":"instructor"}), \
+             patch.object(server.app.state, "agent", SimpleNamespace(store=store), create=True):
+            self.assertEqual(client.delete(path).status_code, 403)
+            self.assertEqual(client.delete(path, headers={"X-Forwarded-User":"gateway"}).status_code, 403)
+            self.assertEqual(client.delete(path, headers={"X-Forwarded-User":"instructor"}).status_code, 200)
+            delete = connection.__aenter__.return_value.execute
+            self.assertEqual(delete.await_args.args[1], (NAMES[0], "classroom." + buyer_id))
+            self.assertEqual(TestClient(gateway.app).delete(path).status_code, 404)
+
     def test_read_failure_has_no_sensitive_detail(self):
         with patch.dict(os.environ, {"UNICORN_PRESENTER_IDS": "presenter"}), \
              patch.object(server.app.state, "agent", SimpleNamespace(store=object()), create=True), \
