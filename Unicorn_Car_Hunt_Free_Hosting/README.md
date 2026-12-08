@@ -35,7 +35,7 @@ The student-facing website is hosted on Render; the AI agent, tools, and both ki
 
 Render serves the public classroom view at `/dashboard`. It fetches the fixed
 read-only native `/api/classroom` endpoint using the gateway service identity.
-Anyone can expand a fictional buyer to view validated preferences and finances.
+The public page shows live aggregate counts and labeled fictional examples. A buyer can publish a searchable first name and separately opt in to displaying their fictional profile and finances. Clearing the name withdraws the listing.
 Chat messages, memory notes and raw buyer identifiers stay outside this view.
 
 ### Direct presenter access

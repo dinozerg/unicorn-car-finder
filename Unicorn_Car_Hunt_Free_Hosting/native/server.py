@@ -79,6 +79,39 @@ async def session(request:Request,response:Response):
     if new: set_session(response,user,thread)
     return await request.app.state.agent.snapshot(user)
 
+class Sharing(BaseModel):
+    name: str = Field(default="", max_length=60)
+    share_profile: bool = False
+
+
+def sharing_context(request):
+    user, _, new = get_session(request)
+    if new:
+        raise HTTPException(409, "Initialize your session first.")
+    return request.app.state.agent.store, ("classroom", user)
+
+
+@app.get('/api/sharing')
+async def get_sharing(request: Request):
+    store, namespace = sharing_context(request)
+    item = await store.aget(namespace, "sharing")
+    return item.value if item else Sharing().model_dump()
+
+
+@app.post('/api/sharing')
+async def set_sharing(body: Sharing, request: Request):
+    store, namespace = sharing_context(request)
+    name = body.name.strip()
+    if not name:
+        await store.adelete(namespace, "sharing")
+        return Sharing().model_dump()
+    if not name[0].isalpha() or not all(c.isalpha() or c in " ’'-" for c in name):
+        raise HTTPException(422, "Use a first name or nickname.")
+    settings = {"name": name, "share_profile": body.share_profile}
+    await store.aput(namespace, "sharing", settings, index=False)
+    return settings
+
+
 @app.post('/api/new-thread')
 def new_thread(request:Request,response:Response):
     user,thread,new=get_session(request)

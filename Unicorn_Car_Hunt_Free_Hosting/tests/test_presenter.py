@@ -54,7 +54,7 @@ class PresenterTests(unittest.TestCase):
             for private in [*NAMES, "private text"]:
                 self.assertNotIn(private, page.text)
             refreshed = client.get("/api/classroom?sort=coverage")
-            self.assertIn("No saved buyer profiles", refreshed.text)
+            self.assertIn("Fictional example", refreshed.text)
             self.assertEqual(reader.await_count, 2)
 
     def test_access_and_gateway_isolation(self):
@@ -88,11 +88,27 @@ class PresenterTests(unittest.TestCase):
             self.assertEqual(page.status_code, 200)
             self.assertIn("Classroom buyers", page.text)
             upstream.get.assert_awaited_once_with(gateway.APP_URL + "/api/classroom",
-                                                  params={"sort": "coverage"},
+                                                  params={"sort": "coverage", "first_name": ""},
                                                   headers={"Authorization": "Bearer service"})
             upstream.get.return_value = httpx.Response(302)
             self.assertEqual(public.get("/dashboard").status_code, 503)
             self.assertEqual(public.get("/dashboard?sort=other").status_code, 422)
+
+    def test_public_sharing_and_first_name_search(self):
+        untouched, name_only, opted_in, _ = RECORDS
+        records = [(*untouched, None), (*name_only, {"name":"Zoe", "share_profile":False}),
+                   (*opted_in, {"name":"Anne-Marie", "share_profile":True})]
+        public = presenter.render(records, "name", public=True)
+        self.assertNotIn(presenter.hashlib.sha256(untouched[0].encode()).hexdigest()[:10], public)
+        self.assertIn("First name shared", public)
+        self.assertLess(public.index("<summary>Anne-Marie"), public.index(">Zoe<"))
+        filtered = presenter.render(records, "name", "aNn", public=True)
+        self.assertIn("Anne-Marie", filtered)
+        self.assertIn("$8,000", filtered)
+        self.assertNotIn("Zoe", filtered)
+        self.assertNotIn("Fictional example</summary>", filtered)
+        self.assertIn("No matching buyers", presenter.render(records, "fit", "missing", public=True))
+        self.assertIn("Anne-Marie", presenter.render(records, "name", "ann", public=False))
 
     def test_read_failure_has_no_sensitive_detail(self):
         with patch.dict(os.environ, {"UNICORN_PRESENTER_IDS": "presenter"}), \

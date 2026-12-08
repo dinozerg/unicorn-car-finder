@@ -15,7 +15,7 @@ APP_URL=os.environ.get('UNICORN_APP_URL','').rstrip('/')
 if not re.fullmatch(r'https://[a-zA-Z0-9.-]+\.databricksapps\.com',APP_URL):
     raise RuntimeError('Set UNICORN_APP_URL to the exact HTTPS native Databricks App origin.')
 COOKIE='unicorn_session'
-ROUTES={('GET','session'),('GET','health'),('POST','chat'),('POST','new-thread'),('POST','new-buyer')}
+ROUTES={('GET','session'),('GET','health'),('GET','sharing'),('POST','sharing'),('POST','chat'),('POST','new-thread'),('POST','new-buyer')}
 app=FastAPI(docs_url=None,redoc_url=None,openapi_url=None)
 lock=threading.Lock(); window_start=time.monotonic(); requests_in_window=0
 # Global protection even when visitors repeatedly mint new anonymous sessions.
@@ -52,13 +52,13 @@ def classroom_rate_limit():
 
 
 @app.get('/dashboard')
-async def public_dashboard(sort: Literal['fit','coverage','readiness'] = 'fit'):
+async def public_dashboard(sort: Literal['fit','coverage','readiness','name'] = 'fit', first_name: str = ''):
     if limited := classroom_rate_limit():
         return limited
     try:
         headers = await run_in_threadpool(auth_headers)
         async with httpx.AsyncClient(timeout=30, follow_redirects=False) as client:
-            page = await client.get(APP_URL + '/api/classroom', params={'sort': sort}, headers=headers)
+            page = await client.get(APP_URL + '/api/classroom', params={'sort': sort, 'first_name': first_name[:60]}, headers=headers)
         if page.status_code == 200 and page.headers.get('content-type','').split(';')[0] == 'text/html':
             return Response(page.content, media_type='text/html', headers={
                 'Cache-Control':'no-store', 'X-Content-Type-Options':'nosniff', 'X-Frame-Options':'DENY'
