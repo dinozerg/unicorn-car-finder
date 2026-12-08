@@ -149,6 +149,15 @@ def _catalog():
             for key in ("price", "miles", "seats", "mpg"):
                 row[key] = int(row[key])
             cars.append(dict(row, id=f"LOT-{index:04}"))
+        # Keep original lot IDs stable. Each subsequent unit uses its model photo.
+        models = tuple(cars)
+        rng = random.Random(471)
+        while len(cars) < 1000:
+            base = models[len(cars) % len(models)]
+            miles = max(500, base["miles"] + rng.randrange(-35000, 35001, 100))
+            adjustment = max(.65, min(1.35, 1 - (miles - base["miles"]) / 240000))
+            price = max(1000, round(base["price"] * adjustment / 50) * 50)
+            cars.append(dict(base, id=f"LOT-{len(cars)+1:04}", miles=miles, price=price))
         return cars
 
 

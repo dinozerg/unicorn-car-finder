@@ -196,6 +196,7 @@ def sharing_context(request):
 
 @app.get('/api/my-match')
 async def my_match(request: Request):
+    from sales import sold_ids
     from presenter import best_match_card
     from context_profile import effective
     import json
@@ -209,7 +210,7 @@ async def my_match(request: Request):
     record = await store.aget(("buyers", user), "structured_profile")
     profile = effective(json.loads(record.value["content"])) if record else {}
     name = settings.value["name"]
-    return {"name":name, "card":best_match_card(name, profile)}
+    return {"name":name, "card":best_match_card(name, profile, await sold_ids(store))}
 
 
 @app.get('/api/sharing')

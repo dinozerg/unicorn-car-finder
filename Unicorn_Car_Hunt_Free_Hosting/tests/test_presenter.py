@@ -28,6 +28,27 @@ RECORDS = [
 
 
 class PresenterTests(unittest.TestCase):
+    def setUp(self):
+        patcher = patch.object(presenter, "sold_ids", AsyncMock(return_value=set()))
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_sales_inventory_and_permissions(self):
+        records = [(*RECORDS[0], {"name":"Sam","share_profile":True})]
+        public = presenter.render(records, "fit", public=True)
+        self.assertNotIn('<form id="sale-form"', public)
+        admin = presenter.render(records, "fit", public=True, manage=True, lot=1)
+        self.assertIn('data-listing="LOT-0001"', admin)
+        empty = presenter.render(records, "fit", public=True, manage=True, lot=1, sold={"LOT-0001"})
+        self.assertIn("This lot is sold out", empty)
+        self.assertNotIn('<form id="sale-form"', empty)
+        page = presenter.render(records, "fit", manage=True, lot=1000, sold={"LOT-0001"})
+        self.assertIn('<optgroup label="SUV">', page)
+        self.assertIn('LOT-1000</option>', page)
+        self.assertNotIn('LOT-0001</option>', page)
+        endpoint = "/presenter/buyers/" + NAMES[0].split(".")[1] + "/sales/LOT-0001"
+        self.assertEqual(TestClient(server.app).post(endpoint, json={}).status_code, 403)
+
     def test_sorting_and_counts(self):
         buyers, counts = presenter.build_view(RECORDS, "fit")
         self.assertEqual([row[2]["score"] for row in buyers], [100, 100, 0, None])
@@ -161,7 +182,7 @@ class PresenterTests(unittest.TestCase):
         self.assertIn("LOT-", page)
         self.assertNotIn("Fictional example", page)
         self.assertNotIn(NAMES[0], page)
-        blocked = presenter.dealer_results([("Test", {"budget":1, "drive":"AWD"}, {}, None, "buyer")], "100")
+        blocked = presenter.dealer_results([("Test", {"budget":1, "drive":"AWD"}, {}, None, "buyer")], large)
         self.assertIn("No listing meets", blocked)
 
     def test_selected_vehicle_matches_whole_class(self):
@@ -175,7 +196,7 @@ class PresenterTests(unittest.TestCase):
         self.assertEqual(presenter.dealer_inventory(5), presenter.dealer_inventory(100)[:5])
         self.assertIn("2014 Subaru Outback", presenter.render([], "fit", lot=1, vehicle=999))
         public = TestClient(gateway.app)
-        for query in ["lot=0", "lot=163", "vehicle=163", "vehicle=-1"]:
+        for query in ["lot=0", "lot=1001", "vehicle=1001", "vehicle=-1"]:
             self.assertEqual(public.get("/dashboard?" + query).status_code, 422)
 
     def test_dashboard_rosters_are_identical(self):
@@ -192,6 +213,17 @@ class PresenterTests(unittest.TestCase):
             for pattern in [r'<tbody>.*?</tbody>', r'<ol class="ranking">.*?</ol>']:
                 self.assertEqual(re.findall(pattern, public), re.findall(pattern, admin))
 
+    def test_budget_rank_only_for_selected_body(self):
+        import re
+        records = [(user, json.dumps(profile), NOW, {"name":name, "share_profile":True})
+                   for user, (name, profile) in zip(NAMES, [
+                       ("A", {"budget":80000, "body":"SUV"}), ("B", {"budget":20000, "body":"sedan"}),
+                       ("C", {"budget":30000, "body":"sedan"}), ("D", {"budget":40000})])]
+        page = presenter.render(records, "name", public=True, vehicle=2)
+        self.assertIn('class="body-pill">sedan', page)
+        self.assertIn("Highest budget for sedan", page)
+        self.assertEqual(re.findall(r'<tr data-fit="[^"]*" data-budget="([^"]*)"', page), ["", "2", "1", ""])
+
     def test_rank_all_buyers(self):
         values = [50, None, 100, 50, 0]
         self.assertEqual(presenter.buyer_ranks(values, lambda n: -n if n is not None else None),
@@ -199,7 +231,7 @@ class PresenterTests(unittest.TestCase):
 
     def test_personal_and_selected_vehicle_fit(self):
         inventory = presenter.dealer_inventory()
-        self.assertEqual(len({row["photo"] for row in inventory}), len(inventory))
+        self.assertEqual(len({row["id"] for row in inventory}), 1000)
         card = presenter.best_match_card("Demo", {"fuel":"electric", "seats":7, "budget":55000})
         self.assertIn("Kia EV9", card)
         self.assertIn('value="100" aria-label="Preference match"', card)

@@ -19,6 +19,7 @@ from langgraph.graph import StateGraph, MessagesState, START, END
 import mlflow
 
 from context_profile import CAPTURE, INSTRUCTIONS, apply_capture, effective
+from sales import sold_ids, available_cars
 from engine import CARS, FIELDS, assess, dealer_inventory, rank_cars
 
 CANONICAL_FACTS = {'vehicle_history','driving_use','lifestyle','purchase_intent','favorite_vehicle','why_it_matters','location_climate','ownership_priorities'}
@@ -86,7 +87,10 @@ async def update_buyer_context(patch_json: str, config: RunnableConfig, store: A
 async def find_unicorn_match(config: RunnableConfig, store: Annotated[BaseStore, InjectedStore]) -> str:
     """Find this buyer's top match across the entire simulated dealer catalog using saved context."""
     profile = effective(await read_profile(store, config["configurable"]["user_id"]))
-    car, result = rank_cars(profile, dealer_inventory())[0]
+    inventory = available_cars(await sold_ids(store))
+    if not inventory:
+        return "The simulated inventory is sold out."
+    car, result = rank_cars(profile, inventory)[0]
     if not result["total"]:
         return "Ask for a vehicle preference before identifying a top match."
     if result["blocked"]:
@@ -100,21 +104,33 @@ async def assess_vehicle(vehicle_id: str, config: RunnableConfig, store: Annotat
     fit and financial readiness checks; no guessed inputs. Known IDs: OUTBACK, COROLLA,
     MIATA, CX5, ACCORD, FORESTER. No external purchase or lending actions are possible.
     """
-    car=next((c for c in CARS + dealer_inventory() if c['id']==vehicle_id.upper()),None)
+    car = await available_listing(vehicle_id, store)
     if not car: return 'Unknown simulated vehicle ID.'
     return json.dumps({'vehicle':car,**assess(car,effective(await read_profile(store,config['configurable']['user_id'])))})
 
 # Local inventory tools are the first deployable substitute for the lab's UC functions.
 # Switch UNICORN_USE_UC=true after installing the supplied SQL functions and granting access.
-@tool
-def find_matching_vehicles(max_price: int | None = None, preferred_drive: str | None = None, min_seats: int | None = None) -> str:
-    """Find simulated vehicles using explicit price, drivetrain, and seating constraints. Unknown constraints should be null."""
-    return json.dumps([c for c in CARS if (max_price is None or c['price'] <= max_price) and (preferred_drive is None or c['drive'].casefold() == preferred_drive.casefold()) and (min_seats is None or c['seats'] >= min_seats)])
+async def available_listing(vehicle_id, store):
+    aliases = {car["id"]: listing["id"] for car, listing in zip(CARS, dealer_inventory())}
+    key = aliases.get(vehicle_id.upper(), vehicle_id.upper())
+    return next((car for car in available_cars(await sold_ids(store)) if car["id"] == key), None)
+
 
 @tool
-def get_vehicle(vehicle_id: str) -> str:
-    """Return the simulated inventory facts for one vehicle ID, such as OUTBACK."""
-    return json.dumps(next((c for c in CARS + dealer_inventory() if c['id']==vehicle_id.upper()),None))
+async def find_matching_vehicles(store: Annotated[BaseStore, InjectedStore], max_price: int | None = None,
+                                preferred_drive: str | None = None, min_seats: int | None = None) -> str:
+    """Find available simulated vehicles using price, drivetrain and seating constraints."""
+    cars = available_cars(await sold_ids(store))
+    return json.dumps([c for c in cars if (max_price is None or c["price"] <= max_price)
+                       and (preferred_drive is None or c["drive"].casefold() == preferred_drive.casefold())
+                       and (min_seats is None or c["seats"] >= min_seats)][:10])
+
+
+@tool
+async def get_vehicle(vehicle_id: str, store: Annotated[BaseStore, InjectedStore]) -> str:
+    """Return an available simulated listing by lot ID or classroom alias such as OUTBACK."""
+    return json.dumps(await available_listing(vehicle_id, store))
+
 
 class Agent:
     # Training B3/B4 and generated app: async Lakebase memory + LangGraph.
@@ -210,4 +226,6 @@ class Agent:
             loose.append(previous_note)
         if loose:
             facts["volunteered_context"] = " · ".join(loose)
-        return {'profile':effective(profile),'inferred':profile.get('_inferred',{}),'facts':facts,'target':assess(CARS[0],effective(profile))}
+        if profile.get("purchases"):
+            facts["purchased_vehicles"] = " · ".join(f'{p["name"]} ({p["id"]}) for ${p["price"]:,}' for p in profile["purchases"])
+        return {'purchases':profile.get("purchases", []),'profile':effective(profile),'inferred':profile.get('_inferred',{}),'facts':facts,'target':assess(CARS[0],effective(profile))}

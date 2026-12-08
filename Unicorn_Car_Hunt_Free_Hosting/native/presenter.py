@@ -19,6 +19,7 @@ Sort = Literal["fit", "coverage", "readiness", "name"]
 from fastapi import APIRouter, Depends, HTTPException, Request, Query
 from fastapi.responses import HTMLResponse, RedirectResponse
 
+from sales import available_cars, sell_listing, sold_ids
 from context_profile import effective
 from engine import FIELDS, PREFERENCE_FIELDS, TARGET, assess, normalize, dealer_inventory, rank_cars
 
@@ -129,8 +130,9 @@ def sort_buyers(buyers, sort):
     return sorted(buyers, key=order)
 
 
-def dealer_results(visible, size, deal=0):
-    inventory = dealer_inventory(int(size), deal)
+def dealer_results(visible, inventory):
+    if not inventory:
+        return '<tr><td colspan="2">This lot is sold out.</td></tr>'
     rows = []
     for label, profile, _, _, kind, *_ in visible:
         if kind == "name_only":
@@ -204,12 +206,14 @@ def fit_meter(result, provisional=False):
             f'<small>{result["matches"]} of {result["total"]} matched</small></span>')
 
 
-def best_match_card(name, profile):
+def best_match_card(name, profile, sold=()):
     eligible = any(key in profile for key in PREFERENCE_FIELDS)
     heading = f"<h2>{escape(name)}’s top vehicle match</h2>"
     if not eligible:
         return heading + "<p>Add a vehicle preference in chat to get a match.</p>"
-    inventory = dealer_inventory()
+    inventory = available_cars(sold)
+    if not inventory:
+        return heading + "<p>All vehicles have been sold.</p>"
     car, result = rank_cars(profile, inventory)[0]
     if result["blocked"]:
         return heading + f"<p>No listing among the {len(inventory)} meets your known hard constraints.</p>"
@@ -225,15 +229,21 @@ def best_match_card(name, profile):
             f'<small>Compared {len(inventory)} listings. Lower price breaks equal fits.</small></div></div>')
 
 
-def render(records, sort, first_name="", public=False, lot=5, vehicle=1, manage=False, deal=0):
+def render(records, sort, first_name="", public=False, lot=5, vehicle=1, manage=False, deal=0, sold=()):
     lot = int(lot)
     vehicle = min(int(vehicle), lot)
     inventory = dealer_inventory(lot, deal)
+    remaining = available_cars(sold, lot, deal)
     car = inventory[vehicle - 1]
+    if car["id"] in sold and remaining:
+        car = remaining[0]
+        vehicle = inventory.index(car) + 1
+    sold_out = not remaining
     saved = [(row[0], row[1], row[2]) for row in records if row[1] is not None]
     buyers, _ = build_view(saved, sort, car)
     by_label = {row[0]: row for row in buyers}
     visible = []
+    sale_options = []
     for namespace, content, updated, *extra in records:
         settings = (extra[0] if extra else None) or {}
         name = settings.get("name", "")
@@ -242,23 +252,28 @@ def render(records, sort, first_name="", public=False, lot=5, vehicle=1, manage=
         buyer_id = None if public and not manage else UUID(namespace.split(".", 1)[1])
         if public and not name:
             continue
+        if buyer_id and (name or content is not None):
+            sale_options.append(f'<option value="{buyer_id}">{escape(name or label)}</option>')
         if content is None or (public and settings.get("share_profile") is not True):
             if name or facts or not public:
                 visible.append((name or label, {}, assess(car, {}), None,
                                 "record_only" if facts or not name else "name_only", buyer_id, facts))
         else:
+            raw = json.loads(content)
             _, profile, result, stamp = by_label[label]
-            visible.append((name or label, profile, result, stamp, "buyer", buyer_id, facts, json.loads(content).get("_inferred", {})))
+            visible.append((name or label, profile, result, stamp, "buyer", buyer_id, facts, raw.get("_inferred", {}), raw.get("purchases", [])))
     class_rows = [r for r in visible if r[4] != "demo" and r[2]["total"]]
     ranking = vehicle_ranking(class_rows)
     photo = model_photos()[car["photo"]]
-    alternatives = [i for i, item in enumerate(inventory, 1) if item["photo"] != car["photo"]]
+    alternatives = [i for i, item in enumerate(inventory, 1) if item["id"] not in sold and item["photo"] != car["photo"]]
     if alternatives:
         next_vehicle, next_deal = secrets.choice(alternatives), deal
     else:
         next_vehicle = 1
-        next_deal = secrets.choice([i for i, item in enumerate(dealer_inventory())
-                                    if item["photo"] != car["photo"]])
+        choices = [i for i, item in enumerate(dealer_inventory()) if item["id"] not in sold and item != car]
+        next_deal = secrets.choice(choices) if choices else deal
+        if not choices:
+            next_vehicle = vehicle
     shuffle = urlencode(dict(vehicle=next_vehicle, deal=next_deal, lot=lot, sort=sort, first_name=first_name))
     rows = []
     visible = [row for row in sort_buyers(visible, sort)
@@ -267,10 +282,10 @@ def render(records, sort, first_name="", public=False, lot=5, vehicle=1, manage=
     exact = [row for row in visible if row[0].casefold() == first_name.strip().casefold()]
     personal_match = '<div id="my-match" aria-live="polite">'
     if len(exact) == 1 and exact[0][1]:
-        personal_match += best_match_card(exact[0][0], exact[0][1])
+        personal_match += best_match_card(exact[0][0], exact[0][1], sold)
     personal_match += "</div>"
     fit_ranks = buyer_ranks(visible, lambda row: (-row[2]["score"], -row[2]["total"]) if row[2]["total"] else None)
-    budget_ranks = buyer_ranks(visible, lambda row: -row[1]["budget"] if "budget" in row[1] else None)
+    budget_ranks = buyer_ranks(visible, lambda row: -row[1]["budget"] if "budget" in row[1] and row[1].get("body") == car["body"] else None)
     for row, fit_rank, budget_rank in zip(visible, fit_ranks, budget_ranks):
         row_start = f'<tr data-fit="{fit_rank}" data-budget="{budget_rank}"><td><span class="rank"></span>'
         label, profile, result, updated, kind, buyer_id, facts, *provenance = row
@@ -297,6 +312,9 @@ def render(records, sort, first_name="", public=False, lot=5, vehicle=1, manage=
                              ("min_mpg","{}+ MPG"), ("cash","${:,} cash"), ("payment","{}")):
             if key in profile:
                 context.append(escape(pattern.format(profile[key])))
+        for purchase in (provenance[1] if len(provenance) > 1 else []):
+            receipt = f'Purchased {escape(purchase["name"])} · {escape(purchase["id"])} · ${purchase["price"]:,}'
+            context.append(receipt)
         summary = " · ".join(context) or "Expand for saved details"
         rows.append(
             f'{row_start}<details><summary>{label}</summary><ul>{details or "<li>No confirmed fields</li>"}</ul></details></td>'
@@ -308,13 +326,28 @@ def render(records, sort, first_name="", public=False, lot=5, vehicle=1, manage=
                       for key, text in [("fit", "Highest fit"), ("coverage", "Most known criteria"),
                                         ("readiness", "Financial readiness"), ("name", "First name A–Z")])
     by_year = sorted(enumerate(inventory, 1), key=lambda entry: int(entry[1]["name"][:4]))
+    groups = {}
+    for i, item in by_year:
+        if item["id"] in sold:
+            continue
+        body = item.get("body") or "Other"
+        groups.setdefault(body, []).append(
+            f'<option value="{i}" {"selected" if i == vehicle else ""}>{escape(item["name"])} · {item["id"]}</option>')
     vehicle_options = "".join(
-        f'<option value="{i}" {"selected" if i == vehicle else ""}>{escape(item["name"])} · {item["id"]}</option>'
-        for i, item in by_year)
+        f'<optgroup label="{escape(body.capitalize() if body != "SUV" else body)}">{"".join(groups[body])}</optgroup>'
+        for body in sorted(groups, key=str.casefold))
+    if sold_out:
+        vehicle_options = '<option>This lot is sold out</option>'
     inventory_section = (f'<details class="more"><summary>Best car per buyer · {lot:,} simulated cars</summary>'
                          '<div class="tablebox"><table><thead><tr><th>Buyer</th><th>Best inventory match</th></tr></thead>'
-                         f'<tbody>{dealer_results(visible, lot, deal)}</tbody></table></div></details>')
-    return template.substitute( deal=deal, shuffle=escape(shuffle),
+                         f'<tbody>{dealer_results(visible, remaining)}</tbody></table></div></details>')
+    sale_form = ""
+    if sale_options and not sold_out:
+        sale_form = (f'<form id="sale-form" data-listing="{car["id"]}" data-name="{escape(car["name"], quote=True)}" '
+                     f'data-price="${car["price"]:,}"><label>Sell to buyer<select required name="buyer">'
+                     '<option value="">Choose buyer</option>' + "".join(sale_options) +
+                     '</select></label><button>Confirm sale…</button></form>')
+    return template.substitute(body=escape(car["body"]), sale_form=sale_form, listing_status="Sold · This lot is sold out" if sold_out else "Simulated vehicle listing", deal=deal, shuffle=escape(shuffle),
                                photo=photo["jpeg"], photo_source=escape(photo["source"]),
                                photographer=escape(photo["author"]), license=escape(photo["license"]),
                                license_url=escape(photo["url"] or photo["source"]),
@@ -338,8 +371,9 @@ def render(records, sort, first_name="", public=False, lot=5, vehicle=1, manage=
 async def dashboard_page(request, sort, first_name, *, public, lot, vehicle, manage=False, deal=0):
     try:
         records = await read_profiles(request.app.state.agent.store, public=public)
+        sold = await sold_ids(request.app.state.agent.store)
         from starlette.concurrency import run_in_threadpool
-        html = await run_in_threadpool(render, records, sort, first_name, public, lot, vehicle, manage, deal)
+        html = await run_in_threadpool(render, records, sort, first_name, public, lot, vehicle, manage, deal, sold)
         return HTMLResponse(html, headers={"Cache-Control": "no-store"})
     except Exception:
         raise HTTPException(503, "Buyer profiles could not be loaded. Refresh to retry.") from None
@@ -395,3 +429,11 @@ async def structure_saved_facts(buyer_id: UUID, request: Request):
             raise HTTPException(409, "No saved facts to structure.")
         await agent.capture(user, json.dumps(snapshot["facts"]), fill_missing=True)
     return {"updated": True}
+
+
+@router.post("/presenter/buyers/{buyer_id}/sales/{listing}", dependencies=[Depends(require_presenter)])
+async def record_sale(buyer_id: UUID, listing: str, request: Request):
+    if request.headers.get("x-classroom-action") != "sale":
+        raise HTTPException(400, "Submit the sale from the presenter dashboard.")
+    with buyer_write(str(buyer_id)):
+        return await sell_listing(request.app.state.agent.store, str(buyer_id), listing)
