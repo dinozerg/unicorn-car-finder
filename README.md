@@ -1,16 +1,16 @@
 # Unicorn Car Finder
 
-**A FIN 471 project in AI context engineering by Brock, Drew and Lucas.** Used-car shoppers often enter the same filters on every site. Here, a buyer describes what they need and what they can spend. The app remembers those details and uses the latest ones each time it compares vehicles.
+On his phone, Larry tells Unicorn Car Finder he needs a truck to haul bales on his farm. The app remembers his truck preference, infers he needs cargo room, and finds a **$12,700 Ford F-150** that matches both.
 
-In the presentation, one dealer has a **$10,000 AWD SUV**. Claire wants an SUV for the mountains and has a $10,000 budget. Dan has $80,000 and wants a truck. Claire is the more promising match because the SUV fits both her intended use and her budget.
+The dealer starts with a vehicle and sees which buyers it fits. Pick a buyer and confirm a simulated sale. The vehicle leaves the lot and the purchase appears in that buyer’s profile.
 
-[Classroom presentation (PDF)](docs/classroom-presentation.pdf) · [One-page executive summary (PDF)](docs/executive-summary.pdf) · [Try the buyer app](https://unicorn-car-hunt.onrender.com/join)
+[Try it as a buyer](https://unicorn-car-hunt.onrender.com/join) · [Open the classroom dashboard](https://unicorn-car-hunt.onrender.com/dashboard)
 
 ## DEMOS
 
-- **[Mobile buyer](https://github.com/dinozerg/unicorn-car-hunt/raw/refs/heads/main/media/unicorn-car-finder-demo.mp4)** (1:15). Larry describes his farm work, reviews his saved profile and finds a Ford F-150.
-- **[Databricks context prompts](https://github.com/dinozerg/unicorn-car-hunt/raw/refs/heads/main/media/databricks-context-prompts.mp4)** (1:08). Lower the buyer’s budget and see the recommendation change for the same Subaru.
-- **[Dealership dashboard](https://github.com/dinozerg/unicorn-car-hunt/raw/refs/heads/main/media/dealership-dashboard.mp4)** (0:44). Pick one vehicle, rank the buyers and open a row to see why it matched.
+- **[Mobile buyer](https://github.com/dinozerg/unicorn-car-hunt/raw/refs/heads/main/media/unicorn-car-finder-demo.mp4)** (1:15) — Follow Larry from his first message to his top match.
+- **[Databricks context prompts](https://github.com/dinozerg/unicorn-car-hunt/raw/refs/heads/main/media/databricks-context-prompts.mp4)** (1:08) — Change a buyer’s budget and see the recommendation update.
+- **[Dealership dashboard](https://github.com/dinozerg/unicorn-car-hunt/raw/refs/heads/main/media/dealership-dashboard.mp4)** (0:44) — Pick a car and see how the buyers rank.
 
 <p>
   <a href="media/mobile-home.png"><img src="media/mobile-home.png" width="23%" alt="First-name prompt and existing-buyer lookup"></a>
@@ -19,27 +19,15 @@ In the presentation, one dealer has a **$10,000 AWD SUV**. Claire wants an SUV f
   <a href="media/walkthrough-match.jpg"><img src="media/walkthrough-match.jpg" width="23%" alt="Larry’s top match, a 2014 Ford F-150"></a>
 </p>
 
-## How the project meets the FIN 471 criteria
-
-| Grading criterion | What the team demonstrated |
-| --- | --- |
-| **FinTech idea and innovation (40 pts)** | The slides connect used-car shopping to the “market for lemons.” A seller may know more about a car’s condition than a buyer. Buyer context helps answer a different part of the purchase decision. Does the car suit the buyer, and does it fit their budget? Condition still needs independent verification. [Presentation, slides 3–5 and 10–14](docs/classroom-presentation.pdf) |
-| **Prototype development and functionality (90 pts)** | A buyer can join by phone, describe their needs, return to a saved profile and find their top match. A presenter can rank buyers for one listing and record a simulated sale that removes it from the lot. [Buyer app](https://unicorn-car-hunt.onrender.com/join) · [Classroom dashboard](https://unicorn-car-hunt.onrender.com/dashboard) |
-| **Testing, validation and feasibility (50 pts)** | The same Outback produced **21 holds, 8 shortlists and 1 recommendation to explore alternatives** across 30 simulated buyers. The engine and app have 37 automated tests. These results show the rules respond to different buyers. Real sales would require verified listings, ownership costs and privacy controls. [Validation and test results](#validation-and-test-results) |
-| **Final presentation and communication (50 pts)** | The slides explain the buyer and seller perspectives, walk through a financing example, and use a QR code to bring the class into the working app. The three recordings let a reviewer replay each view. [Slide deck](docs/classroom-presentation.pdf) · [Demos](#demos) |
-| **Teamwork, deliverables and reflection (20 pts)** | Brock, Drew and Lucas are credited in the slides. The repository includes the working code, recordings, presentation, executive summary and a reflection on what the team learned. [Executive summary](docs/executive-summary.pdf) · [Project reflection](#project-reflection) |
-
 ## What changes when the buyer shares more?
 
-**A preference and a spending limit answer different questions.** In the mobile demo, Larry asks for a truck and volunteers a $20,000 down payment. The app saves the truck preference and marks roomy cargo space as an inference from hauling bales. A $12,700 Ford F-150 matches both known preferences. His funding status stays open until he explains how he plans to pay.
-
-In the Databricks demo, a buyer lowers the purchase cap to **$4,000**. The **$9,500 Outback** still matches every known vehicle preference, but the recommendation changes to **Hold**.
-
-[![Databricks decision panel showing 100% fit, a $4,000 purchase cap and a cash shortfall](media/context-prompt-preview.jpg)](media/context-prompt-preview.jpg)
-
-**The dealer can ask the question in reverse.** Select that Outback and Larry’s fit drops to **50%**. Its roomy cargo area matches, while its wagon body differs from the truck he wants.
+Larry’s truck preference follows him to the dashboard. Select a **Subaru Outback** and his fit drops to **50%**. The wagon has the cargo room he needs, but it meets only one of his two preferences.
 
 [![Dealer dashboard showing the selected Outback and its ranked buyers, with the criteria and funding behind each result](media/dashboard-preview.jpg)](media/dashboard-preview.jpg)
+
+A different buyer likes the same **$9,500 Outback**. When they lower their budget to **$4,000**, their vehicle fit stays at **100%** and the purchase recommendation changes to **Hold**.
+
+[![Databricks decision panel showing 100% fit, a $4,000 purchase cap and a cash shortfall](media/context-prompt-preview.jpg)](media/context-prompt-preview.jpg)
 
 ## Try it in class
 
@@ -47,9 +35,21 @@ In the Databricks demo, a buyer lowers the purchase cap to **$4,000**. The **$9,
 - **Compare buyers.** The default lot has 300 distinct year, make and model combinations across eight body styles. Select a listing for **Best fit buyer**, or rank budgets among buyers who want that body style. [Public dashboard](https://unicorn-car-hunt.onrender.com/dashboard) · [Example Lamborghini listing](https://unicorn-car-hunt.onrender.com/dashboard?lot=300&vehicle=17&tab=fit#inventory)
 - **Run the presenter demo.** Sign in to Databricks to edit a preset prompt and compare before and after. An authorized presenter can also reduce the lot to one car after buyers join, select a buyer and confirm the sale. [Context prompts](https://unicorn-car-hunt-7474647346299801.aws.databricksapps.com/) · [Presenter dashboard](https://unicorn-car-hunt-7474647346299801.aws.databricksapps.com/presenter) · [Manage records](https://unicorn-car-hunt-7474647346299801.aws.databricksapps.com/presenter/records)
 
+## How the project meets the FIN 471 criteria
+
+Brock, Drew and Lucas built this classroom prototype together. [Classroom presentation (PDF)](docs/classroom-presentation.pdf) · [One-page executive summary (PDF)](docs/executive-summary.pdf)
+
+| Grading criterion | Project evidence |
+| --- | --- |
+| **FinTech idea and innovation (40 pts)** | The $10,000 SUV example shows why a buyer’s intended use matters alongside their budget. [Presentation, slides 10–14](docs/classroom-presentation.pdf) |
+| **Prototype development and functionality (90 pts)** | A buyer can save preferences and find a vehicle. A dealer can rank buyers and complete a simulated sale. [Try it in class](#try-it-in-class) |
+| **Testing, validation and feasibility (50 pts)** | The same Outback produced 21 holds, eight shortlists and one recommendation to explore alternatives across 30 simulated buyers. The engine and app have 37 automated tests. [Validation and limits](#validation-and-test-results) |
+| **Final presentation and communication (50 pts)** | Students can join the live exercise by QR code or replay the buyer, context and dealer walkthroughs. [Demos](#demos) |
+| **Teamwork, deliverables and reflection (20 pts)** | The team’s code, slides, recordings and executive summary accompany the working prototype. [Project reflection](#project-reflection) |
+
 ## Project reflection
 
-The hardest design choice was deciding what to remember. Larry’s phrase “haul bales” supports a tentative cargo preference. His $20,000 down payment says nothing about the maximum price he is willing to pay. Showing **2 of 2 known preferences matched** alongside the funding status lets a buyer see both what the assistant learned and what it still needs to ask.
+Larry also mentions a **$20,000 down payment**. That tells us how much he can put down, while his overall purchase limit is still unknown. We learned to show the evidence behind each result. A buyer can see exactly which preferences matched and which funding question still needs an answer.
 
 ## Technical deep dive
 
