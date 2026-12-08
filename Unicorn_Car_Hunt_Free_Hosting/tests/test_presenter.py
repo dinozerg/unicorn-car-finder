@@ -88,7 +88,7 @@ class PresenterTests(unittest.TestCase):
             self.assertEqual(page.status_code, 200)
             self.assertIn("Classroom buyers", page.text)
             upstream.get.assert_awaited_once_with(gateway.APP_URL + "/api/classroom",
-                                                  params={"sort": "coverage", "first_name": "", "lot": "1"},
+                                                  params={"sort": "coverage", "first_name": "", "lot": 5, "vehicle": 1},
                                                   headers={"Authorization": "Bearer service"})
             upstream.get.return_value = httpx.Response(302)
             self.assertEqual(public.get("/dashboard").status_code, 503)
@@ -157,6 +157,20 @@ class PresenterTests(unittest.TestCase):
         self.assertNotIn(NAMES[0], page)
         blocked = presenter.dealer_results([("Test", {"budget":1, "drive":"AWD"}, {}, None, "buyer")], "100")
         self.assertIn("No listing meets", blocked)
+
+    def test_selected_vehicle_matches_whole_class(self):
+        import json
+        records = [(NAMES[i], json.dumps({"drive": drive}), None, {"name": name, "share_profile": True})
+                   for i, (drive, name) in enumerate([("AWD", "Sam"), ("RWD", "Lee")])]
+        for vehicle, winner in [(1, "Sam"), (3, "Lee")]:
+            page = presenter.render(records, "name", "Sam", public=True, lot=5, vehicle=vehicle)
+            self.assertIn(f"#1 {winner}", page)
+            self.assertLess(page.index('class="roster"'), page.index('id="inventory"'))
+        self.assertEqual(presenter.dealer_inventory(5), presenter.dealer_inventory(999)[:5])
+        self.assertIn("2014 Subaru Outback", presenter.render([], "fit", lot=1, vehicle=999))
+        public = TestClient(gateway.app)
+        for query in ["lot=0", "lot=1001", "vehicle=-1"]:
+            self.assertEqual(public.get("/dashboard?" + query).status_code, 422)
 
     def test_read_failure_has_no_sensitive_detail(self):
         with patch.dict(os.environ, {"UNICORN_PRESENTER_IDS": "presenter"}), \

@@ -1,6 +1,8 @@
 """Databricks-hosted API and UI. All model and memory operations stay in the app."""
+import hashlib, re
 import os, secrets, time, uuid, threading, logging
 from pathlib import Path
+from typing import Literal
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request, Response, HTTPException
 from fastapi.responses import FileResponse, JSONResponse
@@ -63,6 +65,7 @@ def set_session(response,user,thread):
                         httponly=True,secure=secure_cookie,samesite='strict',path='/')
 
 class ChatRequest(BaseModel):
+    conversation: uuid.UUID | None = None
     message: str = Field(min_length=1,max_length=1200)
 
 @app.get('/')
@@ -87,7 +90,34 @@ async def session(request:Request,response:Response):
     if new: set_session(response,user,thread)
     return await request.app.state.agent.snapshot(user)
 
+REMEMBER_COOKIE = "unicorn_buyers"
+REMEMBER_AGE = 30 * 86400
+
+def device_hash(token):
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+async def matching_buyers(store, token, name):
+    from psycopg.rows import tuple_row
+    if not token:
+        return []
+    async with store._lakebase.connection() as conn:
+        async with conn.cursor(row_factory=tuple_row) as cursor:
+            await cursor.execute("""
+                SELECT split_part(prefix, '.', 2), value::jsonb->>'name', updated_at
+                FROM unicorn_memory.store
+                WHERE key='sharing' AND prefix ~ '^classroom[.][0-9a-f-]{36}$'
+                  AND value::jsonb->>'device' = %s AND lower(value::jsonb->>'name') = lower(%s)
+                  AND (expires_at IS NULL OR expires_at > CURRENT_TIMESTAMP)
+                ORDER BY updated_at DESC, prefix
+            """, (device_hash(token), name))
+            return [{"user": user, "name": label, "time": int(stamp.timestamp())}
+                    for user, label, stamp in await cursor.fetchall()]
+
+
 class JoinRequest(BaseModel):
+    mode: Literal["current", "new", "return"] = "current"
+    choice: str = Field(default="", max_length=36)
     name: str = Field(max_length=60)
 
 
@@ -102,14 +132,53 @@ async def join_buyer(body: JoinRequest, request: Request, response: Response):
     valid_name(name)
     user, thread, new = get_session(request)
     store = request.app.state.agent.store
+    token = request.cookies.get(REMEMBER_COOKIE, "")
+    if not re.fullmatch(r"[a-f0-9]{64}", token):
+        token = ""
+    if body.mode == "return":
+        matches = await matching_buyers(store, token, name)
+        if not new and all(entry["user"] != user for entry in matches):
+            current = await store.aget(("classroom", user), "sharing")
+            if current and current.value.get("name", "").casefold() == name.casefold():
+                matches.append({"name": current.value["name"], "user": user, "time": 0})
+        if len(matches) > 1 and not body.choice:
+            return {"choices": matches}
+        entry = next((entry for entry in matches if not body.choice or entry["user"] == body.choice), None)
+        if entry:
+            user = entry["user"]
+            with buyer_write(user):
+                saved = await store.aget(("classroom", user), "sharing")
+                if saved and saved.value.get("name", "").casefold() == name.casefold():
+                    context = await request.app.state.agent.snapshot(user)
+                    thread = str(uuid.uuid4())
+                    set_session(response, user, thread)
+                    if not token:
+                        token = secrets.token_hex(32)
+                    if saved.value.get("device") != device_hash(token):
+                        await store.aput(("classroom", user), "sharing", dict(saved.value, device=device_hash(token)), index=False)
+                    response.set_cookie(REMEMBER_COOKIE, token, max_age=REMEMBER_AGE, httponly=True,
+                                        secure=secure_cookie, samesite="strict", path="/")
+                    return {"name": saved.value["name"], "context": context, "conversation": thread}
+        raise HTTPException(404, "No saved buyer with that name in this browser.")
+    if body.mode == "new":
+        user, thread, new = str(uuid.uuid4()), str(uuid.uuid4()), True
     namespace = ("classroom", user)
     with buyer_write(user):
         current = None if new else await store.aget(namespace, "sharing")
         if not current or current.value.get("name") != name:
-            await store.aput(namespace, "sharing", {"name":name, "share_profile":False}, index=False)
+            settings = {"name":name, "share_profile":False}
+            if body.mode == "new":
+                token = token or secrets.token_hex(32)
+                settings["device"] = device_hash(token)
+            elif current and "device" in current.value:
+                settings["device"] = current.value["device"]
+            await store.aput(namespace, "sharing", settings, index=False)
         if new:
             set_session(response, user, thread)
-    return {"name":name}
+    if body.mode == "new":
+        response.set_cookie(REMEMBER_COOKIE, token, max_age=REMEMBER_AGE, httponly=True,
+                            secure=secure_cookie, samesite="strict", path="/")
+    return {"name":name} if body.mode == "current" else {"name":name, "conversation":thread}
 
 
 class Sharing(BaseModel):
@@ -128,7 +197,7 @@ def sharing_context(request):
 async def get_sharing(request: Request):
     store, namespace = sharing_context(request)
     item = await store.aget(namespace, "sharing")
-    return item.value if item else Sharing().model_dump()
+    return Sharing(**item.value).model_dump() if item else Sharing().model_dump()
 
 
 @app.post('/api/sharing')
@@ -141,7 +210,9 @@ async def set_sharing(body: Sharing, request: Request):
             return Sharing().model_dump()
         valid_name(name)
         settings = {"name": name, "share_profile": body.share_profile}
-        await store.aput(namespace, "sharing", settings, index=False)
+        current = await store.aget(namespace, "sharing")
+        stored = dict(settings, device=current.value["device"]) if current and "device" in current.value else settings
+        await store.aput(namespace, "sharing", stored, index=False)
         return settings
 
 
@@ -162,6 +233,8 @@ async def chat(body:ChatRequest,request:Request,response:Response):
     global total
     user,thread,new=get_session(request)
     if new: raise HTTPException(409,'Initialize the browser session first.')
+    if body.conversation and str(body.conversation) != thread:
+        raise HTTPException(409, "Another conversation is active. Refresh to choose your buyer.")
     message=body.message.strip()
     if not message: raise HTTPException(422,'Enter a message.')
     if not slots.acquire(blocking=False):

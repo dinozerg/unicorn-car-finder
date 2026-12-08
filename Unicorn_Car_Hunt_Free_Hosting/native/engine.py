@@ -1,7 +1,10 @@
 """Transparent decision logic. No network or UI dependencies."""
 from copy import deepcopy
 from math import isfinite
+import csv
 import random
+from functools import lru_cache
+from pathlib import Path
 
 # Fictional listing data for a controlled classroom experiment; no live pricing.
 CARS = [
@@ -134,20 +137,19 @@ def cohort():
     return sorted(rows,key=lambda r:(r['_blocked'],-r['Fit (%)'],r['Buyer']))
 
 
+@lru_cache(maxsize=1)
+def _catalog():
+    with Path(__file__).with_name("dealer_catalog.csv").open(encoding="utf-8") as source:
+        cars = []
+        for index, row in enumerate(csv.DictReader(source), 1):
+            for key in ("price", "miles", "seats", "mpg"):
+                row[key] = int(row[key])
+            cars.append(dict(row, id=f"LOT-{index:04}"))
+        return cars
+
+
 def dealer_inventory(size):
-    """Repeatable fictional listings; larger lots extend the same catalogue."""
-    if size not in (1, 100, 1000):
-        raise ValueError("Choose 1, 100 or 1,000 simulated cars")
-    rng = random.Random(471)
-    templates = CARS + [
-        dict(name='2015 Honda Odyssey', price=10500, miles=120000, drive='FWD', seats=8, cargo='roomy', body='van', transmission='automatic', mpg=22),
-        dict(name='2016 Ford F-150', price=15500, miles=130000, drive='4WD', seats=5, cargo='roomy', body='truck', transmission='automatic', mpg=18),
-        dict(name='2015 Honda Fit', price=8800, miles=90000, drive='FWD', seats=5, cargo='small', body='hatchback', transmission='manual', mpg=33),
-    ]
-    cars = [dict(TARGET, id='LOT-0001')]
-    for number in range(2, size + 1):
-        base = templates[(number - 2) % len(templates)]
-        miles = rng.randrange(30000, 190001, 100)
-        price = round((base['price'] + (base['miles'] - miles) * .045 + rng.randint(-900, 900)) / 50) * 50
-        cars.append(dict(base, id=f'LOT-{number:04}', miles=miles, price=max(2500, price)))
-    return cars
+    """A fixed lot always contains the same listings in the same order."""
+    if not 1 <= size <= 1000:
+        raise ValueError("Choose between 1 and 1,000 cars")
+    return _catalog()[:size]

@@ -36,3 +36,43 @@ class JoinTests(unittest.IsolatedAsyncioTestCase):
         with patch.object(server.app.state, "agent", SimpleNamespace(store=Store()), create=True):
             await asyncio.gather(*(join(i) for i in range(30)))
         self.assertEqual(len(saved), 30)
+
+    async def test_return_after_refresh_and_add_context(self):
+        saved, profiles = {}, {}
+        class Store:
+            async def aput(self, ns, key, value, *, index):
+                saved[ns[1]] = value
+            async def aget(self, ns, key):
+                return SimpleNamespace(value=saved[ns[1]]) if ns[1] in saved else None
+        async def matches(store, token, name):
+            return [{"user":u,"name":v["name"],"time":1} for u,v in saved.items()
+                    if v.get("device") == server.device_hash(token) and v["name"].casefold()==name.casefold()]
+        async def snapshot(u):
+            return {"profile": profiles.get(u, {})}
+        async def turn(message, thread, u):
+            profiles.setdefault(u, {})["drive"] = "AWD"
+            return "Recorded"
+        agent = SimpleNamespace(store=Store(), snapshot=snapshot, run_agent=turn)
+        with patch.object(server.app.state, "agent", agent, create=True), patch.object(server, "matching_buyers", matches):
+            transport = httpx.ASGITransport(app=server.app)
+            async with httpx.AsyncClient(transport=transport, base_url="https://classroom.example") as client:
+                async def join(mode, **extras):
+                    return await client.post("/api/join", json=dict(name="SAM", mode=mode, **extras))
+                first = (await join("new")).json()
+                user = server.serializer.loads(client.cookies[server.COOKIE])["u"]
+                profiles[user] = {"budget":12000}
+                await join("new")
+                self.assertEqual(len(saved), 2)
+                client.cookies.delete(server.COOKIE)
+                self.assertEqual(len((await join("return")).json()["choices"]), 2)
+                result = (await join("return", choice=user)).json()
+                self.assertEqual(result["context"]["profile"], {"budget":12000})
+                self.assertNotEqual(first["conversation"], result["conversation"])
+                stale = await client.post("/api/chat", json={"conversation":first["conversation"],"message":"test"})
+                self.assertEqual(stale.status_code, 409)
+                updated = await client.post("/api/chat", json={"conversation":result["conversation"],"message":"Prefer AWD"})
+                self.assertEqual(updated.json()["context"]["profile"], {"budget":12000,"drive":"AWD"})
+                saved.pop(user)
+                self.assertEqual((await join("return", choice=user)).status_code, 404)
+                client.cookies.clear()
+                self.assertEqual((await join("return")).status_code, 404)

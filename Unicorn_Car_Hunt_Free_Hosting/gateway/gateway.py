@@ -7,7 +7,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 from starlette.concurrency import run_in_threadpool
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, Query
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 import httpx
 
@@ -64,13 +64,13 @@ def classroom_rate_limit():
 
 
 @app.get('/dashboard')
-async def public_dashboard(sort: Literal['fit','coverage','readiness','name'] = 'fit', first_name: str = '', lot: Literal['1','100','1000'] = '1'):
+async def public_dashboard(sort: Literal['fit','coverage','readiness','name'] = 'fit', first_name: str = '', lot: int = Query(5, ge=1, le=1000), vehicle: int = Query(1, ge=1, le=1000)):
     if limited := classroom_rate_limit():
         return limited
     try:
         headers = await run_in_threadpool(auth_headers)
         async with httpx.AsyncClient(timeout=30, follow_redirects=False) as client:
-            page = await client.get(APP_URL + '/api/classroom', params={'sort': sort, 'first_name': first_name[:60], 'lot': lot}, headers=headers)
+            page = await client.get(APP_URL + '/api/classroom', params={'sort': sort, 'first_name': first_name[:60], 'lot': lot, 'vehicle': vehicle}, headers=headers)
         if page.status_code == 200 and page.headers.get('content-type','').split(';')[0] == 'text/html':
             return Response(page.content, media_type='text/html', headers={
                 'Cache-Control':'no-store', 'X-Content-Type-Options':'nosniff', 'X-Frame-Options':'DENY'
@@ -98,8 +98,11 @@ async def forward(route:str,request:Request):
         headers=await run_in_threadpool(auth_headers)
         headers['Accept']='application/json'
         if request.method=='POST': headers['Content-Type']='application/json'
-        cookie=request.cookies.get(COOKIE)
-        if cookie and re.fullmatch(r'[A-Za-z0-9_.\-]+',cookie): headers['Cookie']=f'{COOKIE}={cookie}'
+        names = [COOKIE, 'unicorn_buyers'] if route == 'join' else [COOKIE]
+        cookies = [f'{key}={request.cookies[key]}' for key in names
+                   if re.fullmatch(r'[A-Za-z0-9_.-]+', request.cookies.get(key, ''))]
+        if cookies:
+            headers['Cookie'] = '; '.join(cookies)
         async with httpx.AsyncClient(timeout=110.0,follow_redirects=False) as client:
             upstream=await client.request(request.method,APP_URL+'/api/'+route,headers=headers,content=data)
         if upstream.is_redirect or upstream.status_code in (401,403) or 'application/json' not in upstream.headers.get('content-type',''):
@@ -107,7 +110,7 @@ async def forward(route:str,request:Request):
         response=Response(upstream.content,status_code=upstream.status_code,media_type='application/json',headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'})
         # Forward only our signed session cookie, never Databricks platform cookies.
         for item in upstream.headers.get_list('set-cookie'):
-            if item.startswith(COOKIE+'=') and not re.search(r';\s*domain=',item,re.I):
+            if any(item.startswith(key+'=') for key in names) and not re.search(r';\s*domain=',item,re.I):
                 response.headers.append('set-cookie',item)
         return response
     except Exception:

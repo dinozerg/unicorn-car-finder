@@ -30,12 +30,14 @@ button{background:#e9f4f0;color:#152322;font:600 23px/1 system-ui;border:0;borde
 #freeform-hint{margin:0 0 12px}
 #composer .opening{margin-bottom:8px}
 #saved-profile{font-size:.88rem;margin-bottom:6px}#saved-profile ul{max-height:19vh;overflow:auto}
-</style></head>
+.returning{display:flex;align-items:center;justify-content:center;gap:6px;margin:12px auto 0;color:#bdc5c8;font-size:.9rem}.returning input{min-height:0;flex:none;width:16px;height:16px}#choices{max-width:100%;margin:8px auto;padding:6px}#choices:not([hidden]){display:block}</style></head>
 <body><main>
 <header><h1>Unicorn Car Hunt</h1><a id="lookup" target="_blank" rel="noopener" hidden>Find me on the dashboard ↗</a></header>
 <form id="name-form"><h2 class="opening"><label for="first-name">Type in your first name.<br>It can be anything.</label></h2>
 <div class="bar"><input id="first-name" maxlength="60" autocomplete="off">
 <button id="share" type="submit" aria-label="Continue">↑</button></div>
+<label class="returning"><input type="checkbox" id="returning"> Existing buyer on this browser</label>
+<select aria-label="Choose your saved buyer" id="choices" hidden></select>
 <p class="hint" role="status" id="name-status"></p></form>
 <section id="messages" role="log" aria-live="polite" aria-label="Conversation"></section>
 <form id="composer" hidden><h2 class="opening"><label for="context">Tell me about yourself.</label></h2><p class="hint" id="freeform-hint">Write anything you like. I’ll pick out the details that matter for your car search.</p><details id="saved-profile" hidden><summary>My structured profile</summary><ul></ul></details><p id="status" role="status"></p><div class="bar">
@@ -53,6 +55,7 @@ const send = document.querySelector('#send');
 const messages = document.querySelector('#messages');
 const statusLine = document.querySelector('#status');
 let initialized = false;
+let conversation;
 let busy = false;
 
 function updateComposer() {
@@ -79,7 +82,9 @@ async function request(path, options) {
   const response = await fetch(path, {credentials:'same-origin', cache:'no-store', ...options});
   const body = await response.json().catch(() => ({}));
   if (!response.ok) {
+    if (response.status === 404 && path === '/api/join') throw new Error('No saved buyer with that name here. Try another name or uncheck Existing buyer.');
     if (response.status === 422 && path === '/api/join') throw new Error('Use letters, spaces, apostrophes or hyphens.');
+    if (response.status === 409 && conversation) throw new Error('Refresh and choose Existing buyer to reconnect.');
     if (response.status === 409) initialized = false;
     if (path === '/api/start' || path === '/api/join') {
       if (response.status === 429) throw new Error('The classroom is busy. Try again shortly.');
@@ -101,18 +106,50 @@ function openChat() {
   nameForm.hidden = true;
   document.querySelector('#composer').hidden = false;
 }
+const returning = document.querySelector('#returning');
+const choices = document.querySelector('#choices');
+function resetChoices() {
+  choices.hidden = true;
+  choices.replaceChildren();
+  nameStatus.textContent = '';
+}
+returning.addEventListener('change', resetChoices);
+nameField.addEventListener('input', resetChoices);
 let pendingJoin = null;
 nameForm.addEventListener('submit', event => {
   event.preventDefault();
   if (pendingJoin) return;
   const name = nameField.value.trim();
-  openChat();
-  if (!name) return;
-  nameStatus.textContent = '';
+  if (!name) {
+    nameStatus.textContent = 'Enter a first name or nickname.';
+    nameField.focus();
+    return;
+  }
+  if (!returning.checked) openChat();
+  else nameStatus.textContent = 'Finding your context…';
+  share.disabled = returning.disabled = nameField.disabled = true;
   pendingJoin = request('/api/join', {
-    method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name})
+    method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name, mode:returning.checked ? "return" : "new", choice:choices.hidden ? "" : choices.value})
   }).then(saved => {
+    if (saved.choices) {
+      choices.replaceChildren();
+      saved.choices.forEach((entry, i) => {
+        const last = entry.time ? new Date(entry.time * 1000).toLocaleString() : 'previous session';
+        choices.add(new Option(entry.name + ' · ' + last + ' (' + (i+1) + ')', entry.user));
+      });
+      choices.hidden = false;
+      nameStatus.textContent = 'Choose your saved buyer and tap the arrow.';
+      return false;
+    }
+    openChat();
     initialized = true;
+    conversation = saved.conversation;
+    if (saved.context) {
+      showProfile(saved.context);
+      profilePanel.open = true;
+      document.querySelector('#composer .opening label').textContent = 'Welcome back, ' + saved.name + '.';
+      document.querySelector('#freeform-hint').textContent = 'What would you like to add or change?';
+    }
     const lookup = document.querySelector('#lookup');
     lookup.href = '/dashboard?' + new URLSearchParams({first_name:saved.name, sort:'name'});
     lookup.hidden = false;
@@ -122,7 +159,7 @@ nameForm.addEventListener('submit', event => {
     document.querySelector('#composer').hidden = true;
     nameForm.hidden = false;
     return false;
-  }).finally(() => { pendingJoin = null; });
+  }).finally(() => { pendingJoin = null; share.disabled = returning.disabled = nameField.disabled = false; });
 });
 const profilePanel = document.querySelector('#saved-profile');
 function showProfile(context) {
@@ -156,7 +193,7 @@ document.querySelector('#composer').addEventListener('submit', async event => {
       initialized = true;
     }
     statusLine.textContent = 'Thinking…';
-    const result = await request('/api/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({message:text})});
+    const result = await request('/api/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({message:text, conversation})});
     if (typeof result.answer !== 'string') throw new Error('No reply was received. Your text is still here.');
     showProfile(result.context);
     appendMessage('Unicorn Car Hunt', result.answer, false);
