@@ -56,6 +56,10 @@ def normalize(field, value):
     if field not in FIELDS: raise ValueError('Unknown field')
     if value is None: return None
     kind, domain, _ = FIELDS[field]
+    if field == "body" and isinstance(value, list):
+        if not value or len(value) > len(domain) or any(not isinstance(v, str) for v in value):
+            raise ValueError("Choose one or more vehicle types")
+        return list(dict.fromkeys(normalize("body", v) for v in value))
     if kind == 'enum':
         if not isinstance(value, str): raise ValueError('Expected text')
         for x in domain:
@@ -96,6 +100,8 @@ def assess(car, p):
         else:
             actual = car['mpg'] if k=='min_mpg' else car['miles'] if k=='max_miles' else car[k]
         match = actual >= p[k] if k in ('seats','min_mpg') else actual <= p[k] if k=='max_miles' else actual == p[k]
+        if k == "body" and isinstance(p[k], list):
+            match = actual in p[k]
         checks.append({'field':k, 'criterion':FIELDS[k][2], 'wanted':p[k], 'actual':actual,'match':match})
     n = len(checks)
     matches = sum(c['match'] for c in checks)

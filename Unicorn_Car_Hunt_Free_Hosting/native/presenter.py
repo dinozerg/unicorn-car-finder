@@ -105,7 +105,8 @@ def build_view(records, sort, car=TARGET):
                    if stored.get(key) is not None}
         result = assess(car, profile)
         for field, counts in distributions.items():
-            counts[profile.get(field, "Unknown")] += 1
+            value = profile.get(field, "Unknown")
+            counts.update(value if isinstance(value, list) else [value])
         label = hashlib.sha256(namespace.encode()).hexdigest()[:10]
         buyers.append((label, profile, result, updated))
 
@@ -285,7 +286,7 @@ def render(records, sort, first_name="", public=False, lot=5, vehicle=1, manage=
         personal_match += best_match_card(exact[0][0], exact[0][1], sold)
     personal_match += "</div>"
     fit_ranks = buyer_ranks(visible, lambda row: (-row[2]["score"], -row[2]["total"]) if row[2]["total"] else None)
-    budget_ranks = buyer_ranks(visible, lambda row: -row[1]["budget"] if "budget" in row[1] and row[1].get("body") == car["body"] else None)
+    budget_ranks = buyer_ranks(visible, lambda row: -row[1]["budget"] if "budget" in row[1] and car["body"] in (row[1]["body"] if isinstance(row[1].get("body"), list) else [row[1].get("body")]) else None)
     for row, fit_rank, budget_rank in zip(visible, fit_ranks, budget_ranks):
         row_start = f'<tr data-fit="{fit_rank}" data-budget="{budget_rank}"><td><span class="rank"></span>'
         label, profile, result, updated, kind, buyer_id, facts, *provenance = row
@@ -303,7 +304,7 @@ def render(records, sort, first_name="", public=False, lot=5, vehicle=1, manage=
         stamp = updated.astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M:%S") if updated else "—"
         meter = fit_meter(result, bool(inferred))
         budget = f'${profile["budget"]:,}' if "budget" in profile else "Unknown"
-        details = "".join(f"<li>{escape(FIELDS[k][2])}: {escape(str(v))}{' (inferred)' if k in inferred else ''}</li>" for k, v in profile.items())
+        details = "".join(f"<li>{escape(FIELDS[k][2])}: {escape(", ".join(v) if isinstance(v, list) else str(v))}{' (inferred)' if k in inferred else ''}</li>" for k, v in profile.items())
         details += "".join(f"<li>{escape(key.replace('_', ' ').capitalize())}: {escape(str(value))}</li>"
                            for key, value in sorted(facts.items()))
         context = []
@@ -311,7 +312,7 @@ def render(records, sort, first_name="", public=False, lot=5, vehicle=1, manage=
                              ("cargo","{} cargo"), ("budget","${:,} cap"), ("max_miles","≤ {:,} mi"),
                              ("min_mpg","{}+ MPG"), ("cash","${:,} cash"), ("payment","{}")):
             if key in profile:
-                context.append(escape(pattern.format(profile[key])))
+                context.append(escape(pattern.format(", ".join(profile[key]) if isinstance(profile[key], list) else profile[key])))
         for purchase in (provenance[1] if len(provenance) > 1 else []):
             receipt = f'Purchased {escape(purchase["name"])} · {escape(purchase["id"])} · ${purchase["price"]:,}'
             context.append(receipt)

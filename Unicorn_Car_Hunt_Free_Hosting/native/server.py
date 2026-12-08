@@ -194,6 +194,28 @@ def sharing_context(request):
     return request.app.state.agent.store, ("classroom", user)
 
 
+class BodyStyleChoice(BaseModel):
+    styles: list[str] = Field(max_length=8)
+
+
+@app.post('/api/body-styles')
+async def save_body_styles(choice: BodyStyleChoice, request: Request):
+    import json
+    from context_profile import apply_capture
+    store, (_, user) = sharing_context(request)
+    with buyer_write(user):
+        namespace = ("buyers", user)
+        record = await store.aget(namespace, "structured_profile")
+        previous = json.loads(record.value["content"]) if record else {}
+        try:
+            updated = apply_capture(previous, {"confirmed":{"body":choice.styles or None}})
+        except ValueError:
+            raise HTTPException(422, "Choose a listed vehicle type.") from None
+        if updated != previous:
+            await store.aput(namespace, "structured_profile", {"content":json.dumps(updated)}, index=False)
+    return {"styles":updated.get("body", [])}
+
+
 @app.get('/api/my-match')
 async def my_match(request: Request):
     from sales import sold_ids

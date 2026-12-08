@@ -217,7 +217,7 @@ class PresenterTests(unittest.TestCase):
         import re
         records = [(user, json.dumps(profile), NOW, {"name":name, "share_profile":True})
                    for user, (name, profile) in zip(NAMES, [
-                       ("A", {"budget":80000, "body":"SUV"}), ("B", {"budget":20000, "body":"sedan"}),
+                       ("A", {"budget":80000, "body":"SUV"}), ("B", {"budget":20000, "body":["sedan","SUV"]}),
                        ("C", {"budget":30000, "body":"sedan"}), ("D", {"budget":40000})])]
         page = presenter.render(records, "name", public=True, vehicle=2)
         self.assertIn('class="body-pill">sedan', page)
