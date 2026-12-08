@@ -185,45 +185,13 @@ def model_photos():
     return json.loads(Path(__file__).with_name("dealer_photos.json").read_text())
 
 
-def comparison_tabs(visible, car):
-    def leaders(rows, key):
-        if not rows:
-            return []
-        best = min(map(key, rows))
-        return sorted((row for row in rows if key(row) == best), key=lambda row: row[0].casefold())
-
-    matches = leaders([row for row in visible if row[2]["total"]], match_order)
-    budgets = leaders([row for row in visible if "budget" in row[1]], lambda row: -row[1]["budget"])
-    baseline = [("", {}, assess(car, {}))]
-    tabs = []
-    panels = []
-    for index, (title, winners, empty) in enumerate([
-        ("No context", baseline, ""),
-        ("Highest match", matches, "No buyer has shared vehicle preferences yet."),
-        ("Highest budget", budgets, "No buyer has shared a purchase budget yet."),
-    ]):
-        selected = index == 0
-        tabs.append(f'<button type="button" role="tab" id="tab-{index}" aria-controls="panel-{index}" '
-                    f'aria-selected="{str(selected).lower()}" tabindex="{0 if selected else -1}">{title}</button>')
-        cards = []
-        for row in winners:
-            name, profile, result = row[:3]
-            inferred = row[7] if len(row) > 7 else {}
-            fit = "Unknown" if result["score"] is None else f'{result["score"]}%'
-            budget = f'${profile["budget"]:,}' if "budget" in profile else "Unknown"
-            heading = f'<h3>{escape(name)}</h3>' if index else ""
-            decision = result["action"] if index else "Insufficient context"
-            context = " · ".join(escape(f'{FIELDS[k][2]}: {v}') + (' (inferred)' if k in inferred else '')
-                                 for k, v in profile.items())
-            cards.append(f'{heading}<p>{context or "I am looking for a car."}</p><div class="compare-metrics">'
-                         f'<div>Personal fit<strong>{fit}</strong></div><div>Purchase budget<strong>{budget}</strong></div></div>'
-                         f'<p>{result["matches"]} matched · {result["total"]}/{len(PREFERENCE_FIELDS)} known preferences</p>'
-                         f'<div class="decision"><small>Decision</small><strong>{escape(decision)}</strong></div>')
-        tie = f'<p>{len(winners)} buyers tied</p>' if len(winners) > 1 else ""
-        panels.append(f'<div class="compare-panel" id="panel-{index}" role="tabpanel" '
-                      f'aria-labelledby="tab-{index}" tabindex="0" {"" if selected else "hidden"}>'
-                      + tie + ("".join(cards) or f"<p>{empty}</p>") + '</div>')
-    return '<div role="tablist" aria-label="Compare buyer context">' + "".join(tabs) + '</div>' + "".join(panels)
+def buyer_ranks(rows, value):
+    """Competition ranks, with equal values sharing a rank and unknowns unranked."""
+    values = [value(row) for row in rows]
+    ranks = {}
+    for index, key in enumerate(sorted(v for v in values if v is not None), 1):
+        ranks.setdefault(key, index)
+    return [ranks.get(key, "") for key in values]
 
 
 def render(records, sort, first_name="", public=False, lot=5, vehicle=1, manage=False, deal=0):
@@ -254,7 +222,6 @@ def render(records, sort, first_name="", public=False, lot=5, vehicle=1, manage=
                for label, profile, _, *rest in visible]
     class_rows = [r for r in visible if r[4] != "demo" and r[2]["total"]]
     ranking = vehicle_ranking(class_rows)
-    tabs = comparison_tabs(visible, car)
     photo = model_photos()[car["photo"]]
     alternatives = [i for i, item in enumerate(inventory, 1) if item["photo"] != car["photo"]]
     if alternatives:
@@ -267,7 +234,10 @@ def render(records, sort, first_name="", public=False, lot=5, vehicle=1, manage=
     rows = []
     visible = [row for row in sort_buyers(visible, sort)
                if row[0].casefold().startswith(first_name.strip().casefold())]
-    for row in visible:
+    fit_ranks = buyer_ranks(visible, lambda row: (-row[2]["score"], -row[2]["total"]) if row[2]["total"] else None)
+    budget_ranks = buyer_ranks(visible, lambda row: -row[1]["budget"] if "budget" in row[1] else None)
+    for row, fit_rank, budget_rank in zip(visible, fit_ranks, budget_ranks):
+        row_start = f'<tr data-fit="{fit_rank}" data-budget="{budget_rank}"><td><span class="rank"></span>'
         label, profile, result, updated, kind, buyer_id, facts, *provenance = row
         inferred = provenance[0] if provenance else {}
         label = escape(label)
@@ -276,7 +246,7 @@ def render(records, sort, first_name="", public=False, lot=5, vehicle=1, manage=
         if buyer_id and facts and not profile:
             actions = actions.replace("</td>", f'<button type="button" data-structure="{buyer_id}">Structure saved facts</button></td>')
         if kind == "name_only":
-            rows.append(f"<tr><td>{label}</td><td class='context' colspan='7'>First name shared · profile details unavailable here</td>{actions}</tr>")
+            rows.append(f"{row_start}<span>{label}</span></td><td class='context' colspan='7'>First name shared · profile details unavailable here</td>{actions}</tr>")
             continue
         if kind == "demo":
             label += " · Fictional example"
@@ -294,7 +264,7 @@ def render(records, sort, first_name="", public=False, lot=5, vehicle=1, manage=
                 context.append(escape(pattern.format(profile[key])))
         summary = " · ".join(context) or "Expand for saved details"
         rows.append(
-            f'<tr><td><details><summary>{label}</summary><ul>{details or "<li>No confirmed fields</li>"}</ul></details></td>'
+            f'{row_start}<details><summary>{label}</summary><ul>{details or "<li>No confirmed fields</li>"}</ul></details></td>'
             f'<td class="context">{summary}<small class="phone-fit">{score} fit · {result["matches"]}/{result["total"]} matched</small></td><td>{score}{" · provisional" if inferred else ""}</td><td>{result["matches"]} matched · {result["total"]}/{len(PREFERENCE_FIELDS)} known</td>'
             f'<td>{budget}</td><td>{result["financial"]}</td><td>{result["action"]}</td>'
             f'<td>{stamp}</td>{actions}</tr>'
@@ -314,7 +284,7 @@ def render(records, sort, first_name="", public=False, lot=5, vehicle=1, manage=
     inventory_section = (f'<details class="more"><summary>Best car per buyer · {lot:,} simulated cars</summary>'
                          '<div class="tablebox"><table><thead><tr><th>Buyer</th><th>Best inventory match</th></tr></thead>'
                          f'<tbody>{dealer_results(visible, lot, deal)}</tbody></table></div></details>')
-    return template.substitute(tabs=tabs, deal=deal, shuffle=escape(shuffle),
+    return template.substitute( deal=deal, shuffle=escape(shuffle),
                                photo=photo["jpeg"], photo_source=escape(photo["source"]),
                                photographer=escape(photo["author"]), license=escape(photo["license"]),
                                license_url=escape(photo["url"] or photo["source"]),

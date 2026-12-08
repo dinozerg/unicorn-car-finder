@@ -186,24 +186,10 @@ class PresenterTests(unittest.TestCase):
             for pattern in [r'<tbody>.*?</tbody>', r'<ol class="ranking">.*?</ol>']:
                 self.assertEqual(re.findall(pattern, public), re.findall(pattern, admin))
 
-    def test_indicator_tabs(self):
-        import re
-        profiles = [("Lee", {"drive":"AWD","budget":12000}), ("Zoe", {"budget":25000}),
-                    ("Sam", {"drive":"AWD","budget":12000}), ("Ari", {"drive":"FWD","budget":20000})]
-        def panels(car):
-            rows = [(name, profile, presenter.assess(car, profile)) for name, profile in profiles]
-            return re.findall(r'<div class="compare-panel".*?(?=<div class="compare-panel"|$)',
-                              presenter.comparison_tabs(rows, car))
-        baseline, match, budget = panels(presenter.TARGET)
-        self.assertIn("Insufficient context", baseline)
-        self.assertIn("2 buyers tied", match)
-        self.assertIn("<h3>Lee</h3>", match)
-        self.assertIn("<h3>Sam</h3>", match)
-        self.assertIn("<h3>Zoe</h3>", budget)
-        self.assertIn("<h3>Ari</h3>", panels(presenter.dealer_inventory(2)[1])[1])
-        empty = presenter.comparison_tabs([], presenter.TARGET)
-        self.assertIn("No buyer has shared a purchase budget", empty)
-        self.assertIn("No buyer has shared vehicle preferences", empty)
+    def test_rank_all_buyers(self):
+        values = [50, None, 100, 50, 0]
+        self.assertEqual(presenter.buyer_ranks(values, lambda n: -n if n is not None else None),
+                         [2, "", 1, 2, 4])
 
     def test_read_failure_has_no_sensitive_detail(self):
         with patch.dict(os.environ, {"UNICORN_PRESENTER_IDS": "presenter"}), \

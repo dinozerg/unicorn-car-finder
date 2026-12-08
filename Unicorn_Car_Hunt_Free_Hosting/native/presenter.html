@@ -13,7 +13,7 @@ main{padding:clamp(12px,2.2vw,32px)}header{padding:0 0 10px}header p{font-size:1
 .filters{margin:0 0 8px}.phone-fit{display:none}@media(max-width:700px){.phone-fit{display:block;color:#356456;font-weight:600;margin-top:3px}.roster th:nth-child(n+3):nth-child(-n+8),.roster td:nth-child(n+3):nth-child(-n+8):not(:has(button)){display:none}.context{min-width:0;width:58%}td,th{padding:9px;overflow-wrap:anywhere}.roster ul{padding-left:12px}.numbers{display:grid;gap:8px}form{gap:8px}.match form label{max-width:100%}.match select{width:100%;min-width:0}.ranking li{grid-template-columns:1fr}header p:last-child{font-size:11px}}
 main{display:grid;grid-template-areas:"header" "inventory" "roster" "rankings" "totals";grid-template-columns:minmax(0,1fr)}header{grid-area:header}#roster{grid-area:roster}#inventory{grid-area:inventory}#rankings{grid-area:rankings}.match{background:transparent;padding:0}.listing{background:white;border:1px solid #cbd9cf;border-radius:20px;overflow:hidden;box-shadow:0 6px 24px #1734300a}.listing-head{display:grid;grid-template-columns:minmax(220px,38%) 1fr;align-items:center;gap:clamp(18px,3vw,50px);padding:20px}.listing-head figure{margin:0;min-width:0}.listing-head img{display:block;width:100%;height:clamp(160px,18vw,225px);object-fit:contain;background:#f1f4ef;border-radius:12px}.listing-head figcaption{font-size:11px;color:#52665c;margin-top:3px}.listing-head h2{font-size:clamp(22px,2.2vw,34px)}.price{display:block;font-size:clamp(28px,3.4vw,50px);line-height:1.1;color:#194f42}.shuffle{display:inline-block;padding:6px 12px;border:1px solid #9db6a8;border-radius:18px;text-decoration:none;font-weight:650}.listing [role=tablist]{display:flex;overflow-x:auto;gap:6px;border-block:1px solid #d8e2d9;padding:10px 16px}.listing [role=tab]{white-space:nowrap;background:transparent;color:#36574d;border:0;border-radius:24px}.listing [aria-selected=true]{background:#174e41;color:white}.compare-panel{padding:18px 24px}.compare-panel p{color:#456257}.compare-metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}.compare-metrics strong,.decision strong{display:block;font-size:clamp(22px,2.5vw,36px);letter-spacing:-.03em}.decision{border-top:1px solid #d8e2d9;padding-top:8px}.decision strong{font-size:21px}
 @media(max-width:700px){main{grid-template-areas:"header" "roster" "inventory" "rankings" "totals"}.listing-head{grid-template-columns:1fr;padding:14px;gap:10px}.listing-head img{height:185px}.compare-panel{padding:14px}.compare-metrics{font-size:14px}}
-</style></head><body><main>
+.rank:not(:empty){display:inline-block;font-weight:700;color:#205347;margin-right:6px}.rank:not(:empty)+details{display:inline-block}.listing #roster{margin:0;padding:8px;min-width:0}.listing #roster .tablebox{max-width:100%}</style></head><body><main>
 <header><div><p>Unicorn Car Hunt · $view_label</p><h1>Classroom buyers</h1></div><form method="get" action="#roster" role="search"><label>Find by first name<input name="first_name" type="search" maxlength="60" value="$first_name"></label><label>Sort by<select name="sort">$options</select></label><input type="hidden" name="deal" value="$deal"><input type="hidden" name="lot" value="$lot"><input type="hidden" name="vehicle" value="$selected"><button>Find buyers</button></form></header>
 <section id="roster" aria-label="Buyer roster">$filter_status<div class="tablebox"><table class="roster"><thead><tr><th>Buyer</th><th>Buyer context</th><th>Fit</th><th>Criteria</th><th>Budget</th><th>Funding</th><th>Recommendation</th><th>Updated (UTC)</th>$manage_heading</tr></thead><tbody>$rows</tbody></table></div>
 
@@ -23,15 +23,42 @@ main{display:grid;grid-template-areas:"header" "inventory" "roster" "rankings" "
 <article class="listing"><div class="listing-head"><figure><img src="data:image/jpeg;base64,$photo" alt="$vehicle model reference photo">
 <figcaption><details><summary>Model photo</summary><a href="$photo_source">$photographer</a> · <a href="$license_url">$license</a></details></figcaption></figure>
 <div><small>Simulated vehicle listing</small><h2>$vehicle</h2><strong class="price">$$$price</strong><p>$miles miles · $specs</p><a class="shuffle" href="?$shuffle#inventory">⟳ Shuffle vehicle</a></div></div>
-$tabs</article></section><section id="rankings">
-<h3>Buyer rankings</h3><p>Buyers who meet known constraints rank first, followed by preference fit and number of known criteria. Equal results share a rank.</p>$ranking
+<div role="tablist" aria-label="Order buyers for this vehicle">
+<button type="button" role="tab" aria-selected="true" aria-controls="panel-0" id="tab-0">No context</button>
+<button type="button" role="tab" tabindex="-1" aria-selected="false" aria-controls="panel-fit" id="tab-fit" data-order="fit">Highest fit</button>
+<button type="button" role="tab" tabindex="-1" aria-selected="false" aria-controls="panel-budget" id="tab-budget" data-order="budget">Highest budget</button></div>
+<div id="panel-0" class="compare-panel" role="tabpanel" aria-labelledby="tab-0"><p>I am looking for a car.</p><div class="compare-metrics"><div>Personal fit<strong>Unknown</strong></div><div>Purchase budget<strong>Unknown</strong></div></div><p>0/7 known preferences</p><div class="decision"><small>Decision</small><strong>Insufficient context</strong></div></div>
+<div id="panel-fit" role="tabpanel" aria-labelledby="tab-fit" hidden></div><div id="panel-budget" role="tabpanel" aria-labelledby="tab-budget" hidden></div></article></section><section id="rankings">
+<details><summary>Constraint and funding details</summary><p>Buyers who meet known constraints rank first, followed by preference fit and number of known criteria. Equal results share a rank.</p>$ranking</details>
 $inventory_section
 <small>Simulated listings. Model data drawn from <a href="https://www.fueleconomy.gov/feg/download.shtml">FuelEconomy.gov</a>. Prices, mileage and configurations are classroom scenarios.</small></section>
 <section><h2>Classroom totals</h2><div class="numbers"><div><b>$total</b>Buyers with saved profiles</div><div><b>$budgeted</b>Buyers with a budget</div><div><b>$matched</b>Buyers matching all known Outback preferences</div></div>
 <h2>Vehicle preferences</h2><ul class="groups">$groups</ul><small>Refreshed at $refreshed</small></section>
 </main><script>
 const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+const roster = document.getElementById('roster');
+const home = document.createComment('Roster position');
+roster.before(home);
+const tbody = roster.querySelector('tbody');
+const initialRows = Array.from(tbody.rows);
 function selectBuyer(active) {
+  const order = active.dataset.order;
+  if (order) {
+    const rank = row => Number(row.dataset[order]) || Infinity;
+    const sorted = [...initialRows].sort((a, b) => rank(a) - rank(b));
+    tbody.append(...sorted);
+    for (const row of sorted) {
+      const badge = row.querySelector('.rank');
+      if (badge) badge.textContent = row.dataset[order] ? '#' + row.dataset[order] : '—';
+    }
+    roster.querySelector('th').textContent = 'Buyer rank';
+    document.getElementById(active.getAttribute('aria-controls')).append(roster);
+  } else {
+    tbody.append(...initialRows);
+    roster.querySelectorAll('.rank').forEach(badge => badge.textContent = '');
+    roster.querySelector('th').textContent = 'Buyer';
+    home.after(roster);
+  }
   for (const tab of tabs) {
     const selected = tab === active;
     tab.setAttribute('aria-selected', String(selected));
