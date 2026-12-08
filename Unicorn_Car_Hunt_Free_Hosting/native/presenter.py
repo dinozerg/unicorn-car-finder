@@ -307,9 +307,10 @@ def render(records, sort, first_name="", public=False, lot=5, vehicle=1, manage=
     options = "".join(f'<option value="{key}" {"selected" if key == sort else ""}>{text}</option>'
                       for key, text in [("fit", "Highest fit"), ("coverage", "Most known criteria"),
                                         ("readiness", "Financial readiness"), ("name", "First name A–Z")])
+    by_year = sorted(enumerate(inventory, 1), key=lambda entry: int(entry[1]["name"][:4]))
     vehicle_options = "".join(
         f'<option value="{i}" {"selected" if i == vehicle else ""}>{escape(item["name"])} · {item["id"]}</option>'
-        for i, item in enumerate(inventory, 1))
+        for i, item in by_year)
     inventory_section = (f'<details class="more"><summary>Best car per buyer · {lot:,} simulated cars</summary>'
                          '<div class="tablebox"><table><thead><tr><th>Buyer</th><th>Best inventory match</th></tr></thead>'
                          f'<tbody>{dealer_results(visible, lot, deal)}</tbody></table></div></details>')
