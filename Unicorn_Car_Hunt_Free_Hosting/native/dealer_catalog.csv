@@ -1,101 +1,163 @@
-name,price,miles,drive,seats,cargo,body,transmission,mpg,photo
-2014 Subaru Outback,9500,112000,AWD,5,roomy,wagon,automatic,26,0
-2016 Toyota Corolla,8200,105000,FWD,5,small,sedan,automatic,32,1
-2011 Mazda MX-5 Miata,10700,83000,RWD,2,small,convertible,manual,24,2
-2015 Mazda CX-5,11800,95000,AWD,5,roomy,SUV,automatic,27,3
-2013 Honda Accord,9000,121000,FWD,5,small,sedan,manual,28,4
-2013 Subaru Forester,6900,159000,AWD,5,roomy,SUV,automatic,23,5
-2015 Ferrari F12,24750,132600,RWD,2,small,coupe,automatic,13,6
-2006 BMW M3 Convertible,9400,62100,RWD,5,small,sedan,automatic,16,15
-2010 Mitsubishi Endeavor AWD,24800,44400,AWD,5,roomy,SUV,automatic,17,18
-2019 Jaguar XE,5200,143800,RWD,5,small,sedan,automatic,36,20
-2000 Chevrolet Cavalier,11350,66700,FWD,5,small,sedan,manual,24,21
-2018 Ford Fusion FWD,16800,95100,FWD,5,small,sedan,automatic,25,22
-2018 Jaguar F-Pace,6700,174200,AWD,5,roomy,SUV,automatic,29,23
-2021 Toyota Corolla Hatchback,24950,163000,FWD,5,small,sedan,automatic,35,30
-2016 Ford Focus FWD,21700,60900,FWD,5,small,sedan,automatic,30,36
-2021 Honda CR-V AWD,8750,39100,AWD,5,roomy,SUV,automatic,29,39
-2014 Subaru Outback,6600,169800,AWD,5,roomy,wagon,automatic,26,0-1
-2016 Toyota Corolla,11200,44700,FWD,5,small,sedan,automatic,32,1-1
-2011 Mazda MX-5 Miata,6600,165200,RWD,2,small,convertible,manual,24,2-1
-2015 Mazda CX-5,11950,91800,AWD,5,roomy,SUV,automatic,27,3-1
-2013 Honda Accord,6100,178900,FWD,5,small,sedan,manual,28,4-1
-2013 Subaru Forester,8550,125800,AWD,5,roomy,SUV,automatic,23,5-1
-2015 Ferrari F12,26500,97300,RWD,2,small,coupe,automatic,13,6-1
-2006 BMW M3 Convertible,7300,103700,RWD,5,small,sedan,automatic,16,15-1
-2010 Mitsubishi Endeavor AWD,22950,81100,AWD,5,roomy,SUV,automatic,17,18-1
-2019 Jaguar XE,5300,141900,RWD,5,small,sedan,automatic,36,20-1
-2000 Chevrolet Cavalier,9450,104600,FWD,5,small,sedan,manual,24,21-1
-2018 Ford Fusion FWD,12650,178100,FWD,5,small,sedan,automatic,25,22-1
-2018 Jaguar F-Pace,13100,46300,AWD,5,roomy,SUV,automatic,29,23-1
-2021 Toyota Corolla Hatchback,26500,131800,FWD,5,small,sedan,automatic,35,30-1
-2016 Ford Focus FWD,17800,139400,FWD,5,small,sedan,automatic,30,36-1
-2021 Honda CR-V AWD,8550,42900,AWD,5,roomy,SUV,automatic,29,39-1
-2014 Subaru Outback,6950,162600,AWD,5,roomy,wagon,automatic,26,0-2
-2016 Toyota Corolla,4400,181200,FWD,5,small,sedan,automatic,32,1-2
-2011 Mazda MX-5 Miata,8000,136800,RWD,2,small,convertible,manual,24,2-2
-2015 Mazda CX-5,12200,87300,AWD,5,roomy,SUV,automatic,27,3-2
-2013 Honda Accord,7750,146300,FWD,5,small,sedan,manual,28,4-2
-2013 Subaru Forester,6150,174200,AWD,5,roomy,SUV,automatic,23,5-2
-2015 Ferrari F12,23950,148300,RWD,2,small,coupe,automatic,13,6-2
-2006 BMW M3 Convertible,6500,120000,RWD,5,small,sedan,automatic,16,15-2
-2010 Mitsubishi Endeavor AWD,21400,112100,AWD,5,roomy,SUV,automatic,17,18-2
-2019 Jaguar XE,6700,114100,RWD,5,small,sedan,automatic,36,20-2
-2000 Chevrolet Cavalier,8200,129200,FWD,5,small,sedan,manual,24,21-2
-2018 Ford Fusion FWD,17800,75600,FWD,5,small,sedan,automatic,25,22-2
-2018 Jaguar F-Pace,6200,183800,AWD,5,roomy,SUV,automatic,29,23-2
-2021 Toyota Corolla Hatchback,27850,104700,FWD,5,small,sedan,automatic,35,30-2
-2016 Ford Focus FWD,21000,75200,FWD,5,small,sedan,automatic,30,36-2
-2021 Honda CR-V AWD,6550,83500,AWD,5,roomy,SUV,automatic,29,39-2
-2014 Subaru Outback,13200,37900,AWD,5,roomy,wagon,automatic,26,0-3
-2016 Toyota Corolla,5450,159900,FWD,5,small,sedan,automatic,32,1-3
-2011 Mazda MX-5 Miata,9000,116900,RWD,2,small,convertible,manual,24,2-3
-2015 Mazda CX-5,12200,87200,AWD,5,roomy,SUV,automatic,27,3-3
-2013 Honda Accord,11650,67600,FWD,5,small,sedan,manual,28,4-3
-2013 Subaru Forester,8250,131800,AWD,5,roomy,SUV,automatic,23,5-3
-2015 Ferrari F12,23800,151700,RWD,2,small,coupe,automatic,13,6-3
-2006 BMW M3 Convertible,9500,59700,RWD,5,small,sedan,automatic,16,15-3
-2010 Mitsubishi Endeavor AWD,23750,65100,AWD,5,roomy,SUV,automatic,17,18-3
-2019 Jaguar XE,8450,79000,RWD,5,small,sedan,automatic,36,20-3
-2000 Chevrolet Cavalier,8500,123600,FWD,5,small,sedan,manual,24,21-3
-2018 Ford Fusion FWD,16950,91700,FWD,5,small,sedan,automatic,25,22-3
-2018 Jaguar F-Pace,12600,56300,AWD,5,roomy,SUV,automatic,29,23-3
-2021 Toyota Corolla Hatchback,28300,96400,FWD,5,small,sedan,automatic,35,30-3
-2016 Ford Focus FWD,19500,105200,FWD,5,small,sedan,automatic,30,36-3
-2021 Honda CR-V AWD,7600,61600,AWD,5,roomy,SUV,automatic,29,39-3
-2014 Subaru Outback,12550,50600,AWD,5,roomy,wagon,automatic,26,0-4
-2016 Toyota Corolla,11750,34200,FWD,5,small,sedan,automatic,32,1-4
-2011 Mazda MX-5 Miata,8550,125600,RWD,2,small,convertible,manual,24,2-4
-2015 Mazda CX-5,14100,48700,AWD,5,roomy,SUV,automatic,27,3-4
-2013 Honda Accord,7350,154100,FWD,5,small,sedan,manual,28,4-4
-2013 Subaru Forester,11150,74000,AWD,5,roomy,SUV,automatic,23,5-4
-2015 Ferrari F12,23650,154800,RWD,2,small,coupe,automatic,13,6-4
-2006 BMW M3 Convertible,8650,77400,RWD,5,small,sedan,automatic,16,15-4
-2010 Mitsubishi Endeavor AWD,21800,103900,AWD,5,roomy,SUV,automatic,17,18-4
-2019 Jaguar XE,4800,151700,RWD,5,small,sedan,automatic,36,20-4
-2000 Chevrolet Cavalier,11000,73700,FWD,5,small,sedan,manual,24,21-4
-2018 Ford Fusion FWD,18150,68100,FWD,5,small,sedan,automatic,25,22-4
-2018 Jaguar F-Pace,10650,95300,AWD,5,roomy,SUV,automatic,29,23-4
-2021 Toyota Corolla Hatchback,27050,120800,FWD,5,small,sedan,automatic,35,30-4
-2016 Ford Focus FWD,21400,67200,FWD,5,small,sedan,automatic,30,36-4
-2021 Honda CR-V AWD,4700,120400,AWD,5,roomy,SUV,automatic,29,39-4
-2014 Subaru Outback,6450,173300,AWD,5,roomy,wagon,automatic,26,0-5
-2016 Toyota Corolla,10250,63600,FWD,5,small,sedan,automatic,32,1-5
-2011 Mazda MX-5 Miata,6000,177000,RWD,2,small,convertible,manual,24,2-5
-2015 Mazda CX-5,11300,105000,AWD,5,roomy,SUV,automatic,27,3-5
-2013 Honda Accord,7950,141800,FWD,5,small,sedan,manual,28,4-5
-2013 Subaru Forester,11500,67300,AWD,5,roomy,SUV,automatic,23,5-5
-2015 Ferrari F12,26700,93900,RWD,2,small,coupe,automatic,13,6-5
-2006 BMW M3 Convertible,7400,101700,RWD,5,small,sedan,automatic,16,15-5
-2010 Mitsubishi Endeavor AWD,19950,141200,AWD,5,roomy,SUV,automatic,17,18-5
-2019 Jaguar XE,10050,46600,RWD,5,small,sedan,automatic,36,20-5
-2000 Chevrolet Cavalier,12300,47600,FWD,5,small,sedan,manual,24,21-5
-2018 Ford Fusion FWD,13300,164600,FWD,5,small,sedan,automatic,25,22-5
-2018 Jaguar F-Pace,7200,164100,AWD,5,roomy,SUV,automatic,29,23-5
-2021 Toyota Corolla Hatchback,24450,172900,FWD,5,small,sedan,automatic,35,30-5
-2016 Ford Focus FWD,17700,140600,FWD,5,small,sedan,automatic,30,36-5
-2021 Honda CR-V AWD,2800,165400,AWD,5,roomy,SUV,automatic,29,39-5
-2014 Subaru Outback,12350,55100,AWD,5,roomy,wagon,automatic,26,0-6
-2016 Toyota Corolla,5150,165800,FWD,5,small,sedan,automatic,32,1-6
-2011 Mazda MX-5 Miata,10000,97200,RWD,2,small,convertible,manual,24,2-6
-2015 Mazda CX-5,11400,102800,AWD,5,roomy,SUV,automatic,27,3-6
+name,price,miles,drive,seats,cargo,body,transmission,mpg,photo,fuel
+2014 Subaru Outback,9500,112000,AWD,5,roomy,wagon,automatic,26,0,gasoline
+2016 Toyota Corolla,8200,105000,FWD,5,small,sedan,automatic,32,1,gasoline
+2011 Mazda MX-5 Miata,10700,83000,RWD,2,small,convertible,manual,24,2,gasoline
+2015 Mazda CX-5,11800,95000,AWD,5,roomy,SUV,automatic,27,3,gasoline
+2013 Honda Accord,9000,121000,FWD,5,small,sedan,manual,28,4,gasoline
+2013 Subaru Forester,6900,159000,AWD,5,roomy,SUV,automatic,23,5,gasoline
+2015 Ferrari F12,162000,132600,RWD,2,small,coupe,automatic,13,6,gasoline
+2006 BMW M3 Convertible,9400,62100,RWD,4,small,convertible,automatic,16,15,gasoline
+2010 Mitsubishi Endeavor AWD,9900,44400,AWD,5,roomy,SUV,automatic,17,18,gasoline
+2019 Jaguar XE,15700,143800,RWD,5,small,sedan,automatic,36,20,gasoline
+2000 Chevrolet Cavalier,11350,66700,FWD,5,small,sedan,manual,24,21,gasoline
+2018 Ford Fusion FWD,16800,95100,FWD,5,small,sedan,automatic,25,22,gasoline
+2018 Jaguar F-Pace,6700,174200,AWD,5,roomy,SUV,automatic,29,23,gasoline
+2021 Toyota Corolla Hatchback,24950,163000,FWD,5,small,hatchback,automatic,35,30,gasoline
+2016 Ford Focus FWD,21700,60900,FWD,5,small,sedan,automatic,30,36,gasoline
+2021 Honda CR-V AWD,8750,39100,AWD,5,roomy,SUV,automatic,29,39,gasoline
+2014 Subaru Outback,6600,169800,AWD,5,roomy,wagon,automatic,26,0-1,gasoline
+2016 Toyota Corolla,11200,44700,FWD,5,small,sedan,automatic,32,1-1,gasoline
+2011 Mazda MX-5 Miata,6600,165200,RWD,2,small,convertible,manual,24,2-1,gasoline
+2015 Mazda CX-5,11950,91800,AWD,5,roomy,SUV,automatic,27,3-1,gasoline
+2013 Honda Accord,6100,178900,FWD,5,small,sedan,manual,28,4-1,gasoline
+2013 Subaru Forester,8550,125800,AWD,5,roomy,SUV,automatic,23,5-1,gasoline
+2015 Ferrari F12,178000,97300,RWD,2,small,coupe,automatic,13,6-1,gasoline
+2006 BMW M3 Convertible,7300,103700,RWD,4,small,convertible,automatic,16,15-1,gasoline
+2010 Mitsubishi Endeavor AWD,8700,81100,AWD,5,roomy,SUV,automatic,17,18-1,gasoline
+2019 Jaguar XE,15900,141900,RWD,5,small,sedan,automatic,36,20-1,gasoline
+2000 Chevrolet Cavalier,9450,104600,FWD,5,small,sedan,manual,24,21-1,gasoline
+2018 Ford Fusion FWD,12650,178100,FWD,5,small,sedan,automatic,25,22-1,gasoline
+2018 Jaguar F-Pace,13100,46300,AWD,5,roomy,SUV,automatic,29,23-1,gasoline
+2021 Toyota Corolla Hatchback,26500,131800,FWD,5,small,hatchback,automatic,35,30-1,gasoline
+2016 Ford Focus FWD,17800,139400,FWD,5,small,sedan,automatic,30,36-1,gasoline
+2021 Honda CR-V AWD,8550,42900,AWD,5,roomy,SUV,automatic,29,39-1,gasoline
+2014 Subaru Outback,6950,162600,AWD,5,roomy,wagon,automatic,26,0-2,gasoline
+2016 Toyota Corolla,4400,181200,FWD,5,small,sedan,automatic,32,1-2,gasoline
+2011 Mazda MX-5 Miata,8000,136800,RWD,2,small,convertible,manual,24,2-2,gasoline
+2015 Mazda CX-5,12200,87300,AWD,5,roomy,SUV,automatic,27,3-2,gasoline
+2013 Honda Accord,7750,146300,FWD,5,small,sedan,manual,28,4-2,gasoline
+2013 Subaru Forester,6150,174200,AWD,5,roomy,SUV,automatic,23,5-2,gasoline
+2015 Ferrari F12,155000,148300,RWD,2,small,coupe,automatic,13,6-2,gasoline
+2006 BMW M3 Convertible,6500,120000,RWD,4,small,convertible,automatic,16,15-2,gasoline
+2010 Mitsubishi Endeavor AWD,7600,112100,AWD,5,roomy,SUV,automatic,17,18-2,gasoline
+2019 Jaguar XE,17800,114100,RWD,5,small,sedan,automatic,36,20-2,gasoline
+2000 Chevrolet Cavalier,8200,129200,FWD,5,small,sedan,manual,24,21-2,gasoline
+2018 Ford Fusion FWD,17800,75600,FWD,5,small,sedan,automatic,25,22-2,gasoline
+2018 Jaguar F-Pace,6200,183800,AWD,5,roomy,SUV,automatic,29,23-2,gasoline
+2021 Toyota Corolla Hatchback,27850,104700,FWD,5,small,hatchback,automatic,35,30-2,gasoline
+2016 Ford Focus FWD,21000,75200,FWD,5,small,sedan,automatic,30,36-2,gasoline
+2021 Honda CR-V AWD,6550,83500,AWD,5,roomy,SUV,automatic,29,39-2,gasoline
+2014 Subaru Outback,13200,37900,AWD,5,roomy,wagon,automatic,26,0-3,gasoline
+2016 Toyota Corolla,5450,159900,FWD,5,small,sedan,automatic,32,1-3,gasoline
+2011 Mazda MX-5 Miata,9000,116900,RWD,2,small,convertible,manual,24,2-3,gasoline
+2015 Mazda CX-5,12200,87200,AWD,5,roomy,SUV,automatic,27,3-3,gasoline
+2013 Honda Accord,11650,67600,FWD,5,small,sedan,manual,28,4-3,gasoline
+2013 Subaru Forester,8250,131800,AWD,5,roomy,SUV,automatic,23,5-3,gasoline
+2015 Ferrari F12,153000,151700,RWD,2,small,coupe,automatic,13,6-3,gasoline
+2006 BMW M3 Convertible,9500,59700,RWD,4,small,convertible,automatic,16,15-3,gasoline
+2010 Mitsubishi Endeavor AWD,9200,65100,AWD,5,roomy,SUV,automatic,17,18-3,gasoline
+2019 Jaguar XE,20300,79000,RWD,5,small,sedan,automatic,36,20-3,gasoline
+2000 Chevrolet Cavalier,8500,123600,FWD,5,small,sedan,manual,24,21-3,gasoline
+2018 Ford Fusion FWD,16950,91700,FWD,5,small,sedan,automatic,25,22-3,gasoline
+2018 Jaguar F-Pace,12600,56300,AWD,5,roomy,SUV,automatic,29,23-3,gasoline
+2021 Toyota Corolla Hatchback,28300,96400,FWD,5,small,hatchback,automatic,35,30-3,gasoline
+2016 Ford Focus FWD,19500,105200,FWD,5,small,sedan,automatic,30,36-3,gasoline
+2021 Honda CR-V AWD,7600,61600,AWD,5,roomy,SUV,automatic,29,39-3,gasoline
+2014 Subaru Outback,12550,50600,AWD,5,roomy,wagon,automatic,26,0-4,gasoline
+2016 Toyota Corolla,11750,34200,FWD,5,small,sedan,automatic,32,1-4,gasoline
+2011 Mazda MX-5 Miata,8550,125600,RWD,2,small,convertible,manual,24,2-4,gasoline
+2015 Mazda CX-5,14100,48700,AWD,5,roomy,SUV,automatic,27,3-4,gasoline
+2013 Honda Accord,7350,154100,FWD,5,small,sedan,manual,28,4-4,gasoline
+2013 Subaru Forester,11150,74000,AWD,5,roomy,SUV,automatic,23,5-4,gasoline
+2015 Ferrari F12,152000,154800,RWD,2,small,coupe,automatic,13,6-4,gasoline
+2006 BMW M3 Convertible,8650,77400,RWD,4,small,convertible,automatic,16,15-4,gasoline
+2010 Mitsubishi Endeavor AWD,7900,103900,AWD,5,roomy,SUV,automatic,17,18-4,gasoline
+2019 Jaguar XE,15200,151700,RWD,5,small,sedan,automatic,36,20-4,gasoline
+2000 Chevrolet Cavalier,11000,73700,FWD,5,small,sedan,manual,24,21-4,gasoline
+2018 Ford Fusion FWD,18150,68100,FWD,5,small,sedan,automatic,25,22-4,gasoline
+2018 Jaguar F-Pace,10650,95300,AWD,5,roomy,SUV,automatic,29,23-4,gasoline
+2021 Toyota Corolla Hatchback,27050,120800,FWD,5,small,hatchback,automatic,35,30-4,gasoline
+2016 Ford Focus FWD,21400,67200,FWD,5,small,sedan,automatic,30,36-4,gasoline
+2021 Honda CR-V AWD,4700,120400,AWD,5,roomy,SUV,automatic,29,39-4,gasoline
+2014 Subaru Outback,6450,173300,AWD,5,roomy,wagon,automatic,26,0-5,gasoline
+2016 Toyota Corolla,10250,63600,FWD,5,small,sedan,automatic,32,1-5,gasoline
+2011 Mazda MX-5 Miata,6000,177000,RWD,2,small,convertible,manual,24,2-5,gasoline
+2015 Mazda CX-5,11300,105000,AWD,5,roomy,SUV,automatic,27,3-5,gasoline
+2013 Honda Accord,7950,141800,FWD,5,small,sedan,manual,28,4-5,gasoline
+2013 Subaru Forester,11500,67300,AWD,5,roomy,SUV,automatic,23,5-5,gasoline
+2015 Ferrari F12,180000,93900,RWD,2,small,coupe,automatic,13,6-5,gasoline
+2006 BMW M3 Convertible,7400,101700,RWD,4,small,convertible,automatic,16,15-5,gasoline
+2010 Mitsubishi Endeavor AWD,6600,141200,AWD,5,roomy,SUV,automatic,17,18-5,gasoline
+2019 Jaguar XE,22500,46600,RWD,5,small,sedan,automatic,36,20-5,gasoline
+2000 Chevrolet Cavalier,12300,47600,FWD,5,small,sedan,manual,24,21-5,gasoline
+2018 Ford Fusion FWD,13300,164600,FWD,5,small,sedan,automatic,25,22-5,gasoline
+2018 Jaguar F-Pace,7200,164100,AWD,5,roomy,SUV,automatic,29,23-5,gasoline
+2021 Toyota Corolla Hatchback,24450,172900,FWD,5,small,hatchback,automatic,35,30-5,gasoline
+2016 Ford Focus FWD,17700,140600,FWD,5,small,sedan,automatic,30,36-5,gasoline
+2021 Honda CR-V AWD,2800,165400,AWD,5,roomy,SUV,automatic,29,39-5,gasoline
+2014 Subaru Outback,12350,55100,AWD,5,roomy,wagon,automatic,26,0-6,gasoline
+2016 Toyota Corolla,5150,165800,FWD,5,small,sedan,automatic,32,1-6,gasoline
+2011 Mazda MX-5 Miata,10000,97200,RWD,2,small,convertible,manual,24,2-6,gasoline
+2015 Mazda CX-5,11400,102800,AWD,5,roomy,SUV,automatic,27,3-6,gasoline
+2017 Chrysler Pacifica,14500,105000,FWD,7,roomy,van,automatic,22,range-0-0,gasoline
+2017 Chrysler Pacifica,13650,115500,FWD,7,roomy,van,automatic,22,range-0-1,gasoline
+2017 Chrysler Pacifica,15200,96000,FWD,7,roomy,van,automatic,22,range-0-2,gasoline
+2022 Toyota Sienna,36900,52000,AWD,8,roomy,van,automatic,35,range-1-0,hybrid
+2022 Toyota Sienna,36150,61500,AWD,8,roomy,van,automatic,35,range-1-1,hybrid
+2022 Toyota Sienna,37000,50500,AWD,8,roomy,van,automatic,35,range-1-2,hybrid
+2016 Ford Transit,23000,116000,RWD,12,roomy,van,automatic,15,range-2-0,gasoline
+2016 Ford Transit,22050,128000,RWD,12,roomy,van,automatic,15,range-2-1,gasoline
+2016 Ford Transit,22700,119500,RWD,12,roomy,van,automatic,15,range-2-2,gasoline
+2014 Ford F-150,14900,138000,4WD,6,roomy,truck,automatic,17,range-3-0,gasoline
+2014 Ford F-150,13800,152000,4WD,6,roomy,truck,automatic,17,range-3-1,gasoline
+2014 Ford F-150,15000,137000,4WD,6,roomy,truck,automatic,17,range-3-2,gasoline
+2021 Toyota Tacoma,30900,63000,4WD,5,roomy,truck,automatic,20,range-4-0,gasoline
+2023 Rivian R1T,51000,35000,AWD,5,roomy,truck,automatic,73,range-5-0,electric
+2023 Rivian R1T,51000,35000,AWD,5,roomy,truck,automatic,73,range-5-1,electric
+2023 Rivian R1T,51300,31500,AWD,5,roomy,truck,automatic,73,range-5-2,electric
+2020 Nissan Leaf,10300,48000,FWD,5,small,hatchback,automatic,108,range-6-0,electric
+2020 Nissan Leaf,9800,54000,FWD,5,small,hatchback,automatic,108,range-6-1,electric
+2020 Nissan Leaf,10250,48500,FWD,5,small,hatchback,automatic,108,range-6-2,electric
+2022 Tesla Model 3,21500,57000,RWD,5,small,sedan,automatic,132,range-7-0,electric
+2022 Tesla Model 3,20600,68500,RWD,5,small,sedan,automatic,132,range-7-1,electric
+2015 Toyota Prius,8700,133000,FWD,5,small,hatchback,automatic,50,range-8-0,hybrid
+2015 Toyota Prius,9400,124000,FWD,5,small,hatchback,automatic,50,range-8-1,hybrid
+2015 Toyota Prius,8350,137500,FWD,5,small,hatchback,automatic,50,range-8-2,hybrid
+2018 Chevrolet Volt,13000,96000,FWD,5,small,hatchback,automatic,42,range-9-0,plug-in hybrid
+2018 Chevrolet Volt,12550,101500,FWD,5,small,hatchback,automatic,42,range-9-1,plug-in hybrid
+2015 Jeep Wrangler,16100,110000,4WD,4,roomy,SUV,manual,18,range-10-0,gasoline
+2015 Jeep Wrangler,16850,100500,4WD,4,roomy,SUV,manual,18,range-10-1,gasoline
+2015 Jeep Wrangler,15350,119500,4WD,4,roomy,SUV,manual,18,range-10-2,gasoline
+2018 Chevrolet Suburban,21200,121000,4WD,8,roomy,SUV,automatic,18,range-11-0,gasoline
+2018 Chevrolet Suburban,20250,133000,4WD,8,roomy,SUV,automatic,18,range-11-1,gasoline
+2018 Chevrolet Suburban,20750,126500,4WD,8,roomy,SUV,automatic,18,range-11-2,gasoline
+1999 Toyota Camry,2300,203000,FWD,5,small,sedan,automatic,23,range-12-0,gasoline
+1999 Toyota Camry,2500,200500,FWD,5,small,sedan,automatic,23,range-12-1,gasoline
+1999 Toyota Camry,1800,210000,FWD,5,small,sedan,automatic,23,range-12-2,gasoline
+2013 Honda Fit,6300,145000,FWD,5,small,hatchback,manual,29,range-13-0,gasoline
+2013 Honda Fit,5400,156000,FWD,5,small,hatchback,manual,29,range-13-1,gasoline
+2013 Honda Fit,5750,152000,FWD,5,small,hatchback,manual,29,range-13-2,gasoline
+2022 Porsche Taycan,61700,31000,AWD,4,small,sedan,automatic,79,range-14-0,electric
+2022 Porsche Taycan,60500,46000,AWD,4,small,sedan,automatic,79,range-14-1,electric
+2022 Porsche Taycan,61500,33500,AWD,4,small,sedan,automatic,79,range-14-2,electric
+1967 Ford Mustang,36500,81000,RWD,4,small,coupe,manual,14,range-15-0,gasoline
+1967 Ford Mustang,36400,82500,RWD,4,small,coupe,manual,14,range-15-1,gasoline
+1967 Ford Mustang,36400,82500,RWD,4,small,coupe,manual,14,range-15-2,gasoline
+2019 Ford Mustang,25600,67000,RWD,4,small,coupe,manual,18,range-16-0,gasoline
+2019 Ford Mustang,25300,71000,RWD,4,small,coupe,manual,18,range-16-1,gasoline
+2019 Ford Mustang,25950,62500,RWD,4,small,coupe,manual,18,range-16-2,gasoline
+2022 Porsche 911,109000,17000,RWD,4,small,coupe,automatic,20,range-17-0,gasoline
+2022 Porsche 911,108000,29500,RWD,4,small,coupe,automatic,20,range-17-1,gasoline
+2022 Porsche 911,108950,17500,RWD,4,small,coupe,automatic,20,range-17-2,gasoline
+2021 Lexus LC,67300,34000,RWD,4,small,convertible,automatic,18,range-18-0,gasoline
+2021 Lexus LC,66050,49500,RWD,4,small,convertible,automatic,18,range-18-1,gasoline
+2021 Lexus LC,67650,29500,RWD,4,small,convertible,automatic,18,range-18-2,gasoline
+2024 Kia EV9,44100,24000,AWD,7,roomy,SUV,automatic,83,range-19-0,electric
+2024 Kia EV9,44350,21000,AWD,7,roomy,SUV,automatic,83,range-19-1,electric
+2024 Kia EV9,44900,14000,AWD,7,roomy,SUV,automatic,83,range-19-2,electric
+2018 Volkswagen Golf,14400,102000,AWD,5,roomy,wagon,manual,24,range-20-0,gasoline
+2018 Volkswagen Golf,13700,111000,AWD,5,roomy,wagon,manual,24,range-20-1,gasoline
+2018 Volkswagen Golf,14250,104000,AWD,5,roomy,wagon,manual,24,range-20-2,gasoline
+2020 Mazda MX-5,21000,42000,RWD,2,small,convertible,manual,29,range-21-0,gasoline
+2020 Mazda MX-5,21200,39500,RWD,2,small,convertible,manual,29,range-21-1,gasoline
+2020 Mazda MX-5,21450,36500,RWD,2,small,convertible,manual,29,range-21-2,gasoline

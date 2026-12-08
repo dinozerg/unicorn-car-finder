@@ -34,3 +34,11 @@ class CaptureTests(unittest.TestCase):
         updated = apply_capture(raw, {"confirmed":{"seats":3}})
         self.assertEqual(updated["_context"], raw["_context"])
         self.assertEqual(apply_capture(updated, {"context":{"relationships":None}}), {"seats":3})
+
+    def test_volunteered_context_merges_corrects_and_withdraws(self):
+        raw = apply_capture({"_context":{"other_context":"Collects maps."}}, {
+            "volunteered_context":{"add":["Likes purple.", "Collects maps."]}})
+        self.assertEqual(raw["volunteered_context"], ["Collects maps.", "Likes purple."])
+        raw = apply_capture(raw, {"volunteered_context":{"remove":["Likes purple."],"add":["Likes teal."]}})
+        self.assertEqual(raw["volunteered_context"], ["Collects maps.", "Likes teal."])
+        self.assertEqual(effective(raw), {})

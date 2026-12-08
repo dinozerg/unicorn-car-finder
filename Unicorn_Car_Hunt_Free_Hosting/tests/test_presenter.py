@@ -49,7 +49,7 @@ class PresenterTests(unittest.TestCase):
             page = client.get("/presenter/records", headers=headers)
             self.assertEqual(page.status_code, 200)
             self.assertEqual(page.headers["cache-control"], "no-store")
-            for fragment in ["<b>4</b>", "<b>2</b>", "$12,000", "2/7 known", "Shortlist / verify", "Clarify context"]:
+            for fragment in ["<b>4</b>", "<b>2</b>", "$12,000", "2/8 known", "Shortlist / verify", "Clarify context"]:
                 self.assertIn(fragment, page.text)
             for private in [*NAMES, "private text"]:
                 self.assertNotIn(private, page.text)
@@ -169,7 +169,7 @@ class PresenterTests(unittest.TestCase):
         self.assertEqual(presenter.dealer_inventory(5), presenter.dealer_inventory(100)[:5])
         self.assertIn("2014 Subaru Outback", presenter.render([], "fit", lot=1, vehicle=999))
         public = TestClient(gateway.app)
-        for query in ["lot=0", "lot=101", "vehicle=101", "vehicle=-1"]:
+        for query in ["lot=0", "lot=163", "vehicle=163", "vehicle=-1"]:
             self.assertEqual(public.get("/dashboard?" + query).status_code, 422)
 
     def test_dashboard_rosters_are_identical(self):
@@ -190,6 +190,18 @@ class PresenterTests(unittest.TestCase):
         values = [50, None, 100, 50, 0]
         self.assertEqual(presenter.buyer_ranks(values, lambda n: -n if n is not None else None),
                          [2, "", 1, 2, 4])
+
+    def test_personal_and_selected_vehicle_fit(self):
+        inventory = presenter.dealer_inventory()
+        self.assertEqual(len({row["photo"] for row in inventory}), len(inventory))
+        card = presenter.best_match_card("Demo", {"fuel":"electric", "seats":7, "budget":55000})
+        self.assertIn("Kia EV9", card)
+        self.assertIn("100% fit", card)
+        self.assertIn("No listing", presenter.best_match_card("Demo", {"seats":15,"budget":100}))
+        records = [(NAMES[0], '{"drive":"RWD"}', None, {"name":"Demo","share_profile":True})]
+        for vehicle, count in [(1,0),(3,1)]:
+            page = presenter.render(records, "fit", public=True, vehicle=vehicle)
+            self.assertIn(f"<b>{count}</b>Buyers matching all known preferences for the {inventory[vehicle-1]['name']}", page)
 
     def test_read_failure_has_no_sensitive_detail(self):
         with patch.dict(os.environ, {"UNICORN_PRESENTER_IDS": "presenter"}), \

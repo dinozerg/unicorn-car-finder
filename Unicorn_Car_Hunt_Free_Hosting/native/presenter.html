@@ -15,26 +15,41 @@ main{display:grid;grid-template-areas:"header" "inventory" "roster" "rankings" "
 @media(max-width:700px){main{grid-template-areas:"header" "roster" "inventory" "rankings" "totals"}.listing-head{grid-template-columns:1fr;padding:14px;gap:10px}.listing-head img{height:185px}.compare-panel{padding:14px}.compare-metrics{font-size:14px}}
 .rank:not(:empty){display:inline-block;font-weight:700;color:#205347;margin-right:6px}.rank:not(:empty)+details{display:inline-block}.listing #roster{margin:0;padding:8px;min-width:0}.listing #roster .tablebox{max-width:100%}</style></head><body><main>
 <header><div><p>Unicorn Car Hunt · $view_label</p><h1>Classroom buyers</h1></div><form method="get" action="#roster" role="search"><label>Find by first name<input name="first_name" type="search" maxlength="60" value="$first_name"></label><label>Sort by<select name="sort">$options</select></label><input type="hidden" name="deal" value="$deal"><input type="hidden" name="lot" value="$lot"><input type="hidden" name="vehicle" value="$selected"><button>Find buyers</button></form></header>
-<section id="roster" aria-label="Buyer roster">$filter_status<div class="tablebox"><table class="roster"><thead><tr><th>Buyer</th><th>Buyer context</th><th>Fit</th><th>Criteria</th><th>Budget</th><th>Funding</th><th>Recommendation</th><th>Updated (UTC)</th>$manage_heading</tr></thead><tbody>$rows</tbody></table></div>
+<section id="roster" aria-label="Buyer roster">$personal_match$filter_status<div class="tablebox"><table class="roster"><thead><tr><th>Buyer</th><th>Buyer context</th><th>Fit</th><th>Criteria</th><th>Budget</th><th>Funding</th><th>Recommendation</th><th>Updated (UTC)</th>$manage_heading</tr></thead><tbody>$rows</tbody></table></div>
 
 <p>Fit compares each buyer’s known preferences with the $vehicle. Expand a name for details.</p>$manage_link</section>
 <section id="inventory" class="match"><h2>Match a vehicle to the class</h2>
-<form method="get" action="#inventory"><label>Cars in the lot<input name="lot" type="number" min="1" max="100" required value="$lot"></label><label>Vehicle<select name="vehicle">$vehicle_options</select></label><input type="hidden" name="first_name" value="$first_name"><input type="hidden" name="deal" value="$deal"><input type="hidden" name="sort" value="$sort"><button>Update matches</button></form>
+<form method="get" action="#inventory"><label>Cars in the lot<input name="lot" type="number" min="1" max="$capacity" required value="$lot"></label><label>Vehicle<select name="vehicle">$vehicle_options</select></label><input type="hidden" name="first_name" value="$first_name"><input type="hidden" name="deal" value="$deal"><input type="hidden" name="sort" value="$sort"><a class="shuffle" href="?$shuffle#inventory">⟳ Shuffle vehicle</a></form>
 <article class="listing"><div class="listing-head"><figure><img src="data:image/jpeg;base64,$photo" alt="$vehicle model reference photo">
 <figcaption><details><summary>Model photo</summary><a href="$photo_source">$photographer</a> · <a href="$license_url">$license</a></details></figcaption></figure>
-<div><small>Simulated vehicle listing</small><h2>$vehicle</h2><strong class="price">$$$price</strong><p>$miles miles · $specs</p><a class="shuffle" href="?$shuffle#inventory">⟳ Shuffle vehicle</a></div></div>
+<div><small>Simulated vehicle listing</small><h2>$vehicle</h2><strong class="price">$$$price</strong><p>$miles miles · $specs</p></div></div>
 <div role="tablist" aria-label="Order buyers for this vehicle">
 <button type="button" role="tab" aria-selected="true" aria-controls="panel-0" id="tab-0">No context</button>
 <button type="button" role="tab" tabindex="-1" aria-selected="false" aria-controls="panel-fit" id="tab-fit" data-order="fit">Highest fit</button>
 <button type="button" role="tab" tabindex="-1" aria-selected="false" aria-controls="panel-budget" id="tab-budget" data-order="budget">Highest budget</button></div>
-<div id="panel-0" class="compare-panel" role="tabpanel" aria-labelledby="tab-0"><p>I am looking for a car.</p><div class="compare-metrics"><div>Personal fit<strong>Unknown</strong></div><div>Purchase budget<strong>Unknown</strong></div></div><p>0/7 known preferences</p><div class="decision"><small>Decision</small><strong>Insufficient context</strong></div></div>
+<div id="panel-0" class="compare-panel" role="tabpanel" aria-labelledby="tab-0"><p>I am looking for a car.</p><div class="compare-metrics"><div>Personal fit<strong>Unknown</strong></div><div>Purchase budget<strong>Unknown</strong></div></div><p>0/8 known preferences</p><div class="decision"><small>Decision</small><strong>Insufficient context</strong></div></div>
 <div id="panel-fit" role="tabpanel" aria-labelledby="tab-fit" hidden></div><div id="panel-budget" role="tabpanel" aria-labelledby="tab-budget" hidden></div></article></section><section id="rankings">
 <details><summary>Constraint and funding details</summary><p>Buyers who meet known constraints rank first, followed by preference fit and number of known criteria. Equal results share a rank.</p>$ranking</details>
 $inventory_section
 <small>Simulated listings. Model data drawn from <a href="https://www.fueleconomy.gov/feg/download.shtml">FuelEconomy.gov</a>. Prices, mileage and configurations are classroom scenarios.</small></section>
-<section><h2>Classroom totals</h2><div class="numbers"><div><b>$total</b>Buyers with saved profiles</div><div><b>$budgeted</b>Buyers with a budget</div><div><b>$matched</b>Buyers matching all known Outback preferences</div></div>
-<h2>Vehicle preferences</h2><ul class="groups">$groups</ul><small>Refreshed at $refreshed</small></section>
+<section><h2>Classroom totals</h2><div class="numbers"><div><b>$total</b>Buyers with saved profiles</div><div><b>$budgeted</b>Buyers with a budget</div><div><b>$matched</b>Buyers matching all known preferences for the $vehicle</div></div>
+<small>Refreshed at $refreshed</small></section>
 </main><script>
+if (location.hash === '#my-match') {
+  const card = document.getElementById('my-match');
+  fetch('/api/my-match', {cache:'no-store'}).then(async response => {
+    if (!response.ok) return;
+    const result = await response.json();
+    const name = new URLSearchParams(location.search).get('first_name');
+    if (result.name === name) card.innerHTML = result.card;
+  }).catch(() => {}).finally(() => {
+    if (!card.textContent.trim()) card.textContent = 'Open your buyer in chat to see your personal match.';
+  });
+}
+const vehiclePicker = document.querySelector('#inventory select[name=vehicle]');
+vehiclePicker.form.addEventListener('change', () => {
+  if (vehiclePicker.form.checkValidity()) vehiclePicker.form.requestSubmit();
+});
 const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
 const roster = document.getElementById('roster');
 const home = document.createComment('Roster position');

@@ -15,7 +15,7 @@ APP_URL=os.environ.get('UNICORN_APP_URL','').rstrip('/')
 if not re.fullmatch(r'https://[a-zA-Z0-9.-]+\.databricksapps\.com',APP_URL):
     raise RuntimeError('Set UNICORN_APP_URL to the exact HTTPS native Databricks App origin.')
 COOKIE='unicorn_session'
-ROUTES={('POST','join'),('GET','start'),('GET','session'),('GET','health'),('GET','sharing'),('POST','sharing'),('POST','chat'),('POST','new-thread'),('POST','new-buyer')}
+ROUTES={('POST','join'),('GET','start'),('GET','session'),('GET','my-match'),('GET','health'),('GET','sharing'),('POST','sharing'),('POST','chat'),('POST','new-thread'),('POST','new-buyer')}
 app=FastAPI(docs_url=None,redoc_url=None,openapi_url=None)
 lock=threading.Lock(); window_start=time.monotonic(); requests_in_window=0
 # Global protection even when visitors repeatedly mint new anonymous sessions.
@@ -64,7 +64,7 @@ def classroom_rate_limit():
 
 
 @app.get('/dashboard')
-async def public_dashboard(sort: Literal['fit','coverage','readiness','name'] = 'fit', first_name: str = '', lot: int = Query(5, ge=1, le=100), vehicle: int = Query(1, ge=1, le=100), deal: int = Query(0, ge=0, le=99)):
+async def public_dashboard(sort: Literal['fit','coverage','readiness','name'] = 'fit', first_name: str = '', lot: int = Query(5, ge=1, le=162), vehicle: int = Query(1, ge=1, le=162), deal: int = Query(0, ge=0, le=161)):
     if limited := classroom_rate_limit():
         return limited
     try:

@@ -158,7 +158,7 @@ nameForm.addEventListener('submit', event => {
       document.querySelector('#freeform-hint').textContent = 'What would you like to add or change?';
     }
     const lookup = document.querySelector('#lookup');
-    lookup.href = '/dashboard?' + new URLSearchParams({first_name:saved.name, sort:'name'});
+    lookup.href = '/dashboard?' + new URLSearchParams({first_name:saved.name, sort:'name'}) + '#my-match';
     lookup.hidden = false;
     return true;
   }).catch(error => {

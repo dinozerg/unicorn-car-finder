@@ -194,6 +194,24 @@ def sharing_context(request):
     return request.app.state.agent.store, ("classroom", user)
 
 
+@app.get('/api/my-match')
+async def my_match(request: Request):
+    from presenter import best_match_card
+    from context_profile import effective
+    import json
+    user, _, new = get_session(request)
+    if new:
+        raise HTTPException(409, "Return to your buyer in chat first.")
+    store = request.app.state.agent.store
+    settings = await store.aget(("classroom", user), "sharing")
+    if not settings:
+        raise HTTPException(404, "No saved buyer here.")
+    record = await store.aget(("buyers", user), "structured_profile")
+    profile = effective(json.loads(record.value["content"])) if record else {}
+    name = settings.value["name"]
+    return {"name":name, "card":best_match_card(name, profile)}
+
+
 @app.get('/api/sharing')
 async def get_sharing(request: Request):
     store, namespace = sharing_context(request)

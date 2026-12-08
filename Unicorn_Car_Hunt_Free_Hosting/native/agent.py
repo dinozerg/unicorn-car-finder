@@ -19,7 +19,7 @@ from langgraph.graph import StateGraph, MessagesState, START, END
 import mlflow
 
 from context_profile import CAPTURE, INSTRUCTIONS, apply_capture, effective
-from engine import CARS, FIELDS, assess
+from engine import CARS, FIELDS, assess, dealer_inventory, rank_cars
 
 CANONICAL_FACTS = {'vehicle_history','driving_use','lifestyle','purchase_intent','favorite_vehicle','why_it_matters','location_climate','ownership_priorities'}
 INTENTS = {'not shopping','opportunistic','actively shopping','urgent','unknown'}
@@ -83,12 +83,24 @@ async def update_buyer_context(patch_json: str, config: RunnableConfig, store: A
         return 'Invalid profile update: '+str(exc)
 
 @tool
+async def find_unicorn_match(config: RunnableConfig, store: Annotated[BaseStore, InjectedStore]) -> str:
+    """Find this buyer's top match across the entire simulated dealer catalog using saved context."""
+    profile = effective(await read_profile(store, config["configurable"]["user_id"]))
+    car, result = rank_cars(profile, dealer_inventory())[0]
+    if not result["total"]:
+        return "Ask for a vehicle preference before identifying a top match."
+    if result["blocked"]:
+        return "No listing meets the known hard constraints."
+    return json.dumps({"car": car, "fit": result})
+
+
+@tool
 async def assess_vehicle(vehicle_id: str, config: RunnableConfig, store: Annotated[BaseStore, InjectedStore]) -> str:
     """Evaluate a simulated vehicle by ID against the confirmed profile. Returns deterministic
     fit and financial readiness checks; no guessed inputs. Known IDs: OUTBACK, COROLLA,
     MIATA, CX5, ACCORD, FORESTER. No external purchase or lending actions are possible.
     """
-    car=next((c for c in CARS if c['id']==vehicle_id.upper()),None)
+    car=next((c for c in CARS + dealer_inventory() if c['id']==vehicle_id.upper()),None)
     if not car: return 'Unknown simulated vehicle ID.'
     return json.dumps({'vehicle':car,**assess(car,effective(await read_profile(store,config['configurable']['user_id'])))})
 
@@ -102,7 +114,7 @@ def find_matching_vehicles(max_price: int | None = None, preferred_drive: str | 
 @tool
 def get_vehicle(vehicle_id: str) -> str:
     """Return the simulated inventory facts for one vehicle ID, such as OUTBACK."""
-    return json.dumps(next((c for c in CARS if c['id']==vehicle_id.upper()),None))
+    return json.dumps(next((c for c in CARS + dealer_inventory() if c['id']==vehicle_id.upper()),None))
 
 class Agent:
     # Training B3/B4 and generated app: async Lakebase memory + LangGraph.
@@ -133,11 +145,11 @@ class Agent:
                 for t in inventory_tools: t.name=t.name.replace('.','_')
             else:
                 inventory_tools=[find_matching_vehicles,get_vehicle]
-            all_tools=inventory_tools+[save_memory,recall_memories,get_buyer_context,update_buyer_context,assess_vehicle]
+            all_tools=inventory_tools+[find_unicorn_match,save_memory,recall_memories,get_buyer_context,update_buyer_context,assess_vehicle]
             model=ChatDatabricks(endpoint=self.llm_endpoint)
             self.extractor=model.bind_tools([CAPTURE], tool_choice="capture_profile")
             llm_with_tools=model.bind_tools(all_tools)
-            SYSTEM_PROMPT=cfg('SYSTEM_PROMPT') + ' The profile is already extracted before this turn. _inferred contains estimated preferences; label them as tentative and ask to confirm. Do not call update_buyer_context to restate an estimate.'
+            SYSTEM_PROMPT=cfg('SYSTEM_PROMPT') + ' For a personal best car across the lot call find_unicorn_match. The profile is already extracted before this turn. _inferred contains estimated preferences; label them as tentative and ask to confirm. Do not call update_buyer_context to restate an estimate.'
             async def agent_node(state: MessagesState):
                 system_message={'role':'system','content':SYSTEM_PROMPT}
                 response=await llm_with_tools.ainvoke([system_message]+state['messages'])
@@ -168,8 +180,10 @@ class Agent:
             raise ValueError("Missing structured context response")
         patch = calls[0]["args"]
         if fill_missing:
+            loose = patch.pop("volunteered_context", {})
             patch = {group: {k:v for k,v in changes.items() if k not in (raw.get("_context", {}) if group == "context" else effective(raw))}
                      for group, changes in patch.items()}
+            patch["volunteered_context"] = {"add": loose.get("add", [])}
         updated = apply_capture(raw, patch)
         if updated != raw:
             await self.store.aput(("buyers",user_id), PROFILE_KEY, {"content":json.dumps(updated)})
@@ -190,4 +204,10 @@ class Agent:
             item=await self.store.aget(('buyers',user_id),key)
             if item: facts[key]=item.value['content']
         facts.update(profile.get("_context", {}))
+        loose = list(profile.get("volunteered_context", []))
+        previous_note = facts.pop("other_context", None)
+        if previous_note and previous_note not in loose:
+            loose.append(previous_note)
+        if loose:
+            facts["volunteered_context"] = " · ".join(loose)
         return {'profile':effective(profile),'inferred':profile.get('_inferred',{}),'facts':facts,'target':assess(CARS[0],effective(profile))}

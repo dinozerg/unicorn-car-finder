@@ -19,12 +19,13 @@ TARGET = CARS[0]
 # kind, allowed values or numeric range, label. Null is unknown, never inferred as zero.
 FIELDS = {
     'budget': ('int', (1, 500000), 'Maximum purchase price ($)'),
+    'fuel': ('enum', ['gasoline', 'diesel', 'hybrid', 'plug-in hybrid', 'electric'], 'Preferred fuel or powertrain'),
     'drive': ('enum', ['AWD', 'FWD', 'RWD', '4WD'], 'Preferred drivetrain'),
     'seats': ('int', (1, 15), 'Minimum seats (required)'),
     'cargo': ('enum', ['roomy', 'small'], 'Preferred cargo space'),
     'body': ('enum', ['wagon', 'SUV', 'sedan', 'convertible', 'truck', 'coupe', 'hatchback', 'van'], 'Preferred body style'),
     'transmission': ('enum', ['automatic', 'manual'], 'Preferred transmission'),
-    'min_mpg': ('int', (1, 200), 'Minimum combined MPG (preference)'),
+    'min_mpg': ('int', (1, 200), 'Minimum combined MPG or MPGe (preference)'),
     'max_miles': ('int', (0, 500000), 'Maximum mileage (preference)'),
     'payment': ('enum', ['cash', 'finance', 'undecided'], 'Purchase method'),
     'cash': ('int', (0, 500000), 'Cash available for this purchase ($)'),
@@ -33,7 +34,7 @@ FIELDS = {
     'months': ('int', (1, 96), 'Loan term (months)'),
     'monthly_cap': ('int', (1, 10000), 'Maximum loan payment ($/month)'),
 }
-PREFERENCE_FIELDS = ('drive','seats','cargo','body','transmission','min_mpg','max_miles')
+PREFERENCE_FIELDS = ('drive','seats','cargo','body','transmission','min_mpg','max_miles','fuel')
 
 PRESETS = {
     'Snow-country commuter': ({'budget':12000,'drive':'AWD','seats':4,'cargo':'roomy','transmission':'automatic','max_miles':130000,'payment':'cash','cash':11000},
@@ -90,7 +91,10 @@ def assess(car, p):
     checks=[]
     for k in PREFERENCE_FIELDS:
         if k not in p: continue
-        actual = car['mpg'] if k=='min_mpg' else car['miles'] if k=='max_miles' else car[k]
+        if k == 'fuel':
+            actual = car.get('fuel', 'gasoline')
+        else:
+            actual = car['mpg'] if k=='min_mpg' else car['miles'] if k=='max_miles' else car[k]
         match = actual >= p[k] if k in ('seats','min_mpg') else actual <= p[k] if k=='max_miles' else actual == p[k]
         checks.append({'field':k, 'criterion':FIELDS[k][2], 'wanted':p[k], 'actual':actual,'match':match})
     n = len(checks)
@@ -148,9 +152,11 @@ def _catalog():
         return cars
 
 
-def dealer_inventory(size, deal=0):
+def dealer_inventory(size=None, deal=0):
     """A fixed lot always contains the same listings in the same order."""
-    if not 1 <= size <= 100:
-        raise ValueError("Choose between 1 and 100 cars")
     cars = _catalog()
+    if size is None:
+        size = len(cars)
+    if not 1 <= size <= len(cars):
+        raise ValueError(f"Choose between 1 and {len(cars)} cars")
     return (cars[deal:] + cars[:deal])[:size]
