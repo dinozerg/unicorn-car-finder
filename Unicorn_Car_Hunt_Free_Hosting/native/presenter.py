@@ -230,14 +230,17 @@ def best_match_card(name, profile, sold=()):
             f'<small>Compared {len(inventory)} listings. Lower price breaks equal fits.</small></div></div>')
 
 
-def render(records, sort, first_name="", public=False, lot=5, vehicle=1, manage=False, deal=0, sold=()):
+def render(records, sort, first_name="", public=False, lot=5, vehicle=1, manage=False, deal=0, sold=(), style=""):
     lot = int(lot)
     vehicle = min(int(vehicle), lot)
     inventory = dealer_inventory(lot, deal)
     remaining = available_cars(sold, lot, deal)
+    styles = sorted({item["body"] for item in remaining}, key=str.casefold)
+    style = style if style in styles else ""
+    filtered = [item for item in remaining if not style or item["body"] == style]
     car = inventory[vehicle - 1]
-    if car["id"] in sold and remaining:
-        car = remaining[0]
+    if filtered and car not in filtered:
+        car = min(filtered, key=lambda item: item["name"])
         vehicle = inventory.index(car) + 1
     sold_out = not remaining
     saved = [(row[0], row[1], row[2]) for row in records if row[1] is not None]
@@ -267,7 +270,11 @@ def render(records, sort, first_name="", public=False, lot=5, vehicle=1, manage=
     ranking = vehicle_ranking(class_rows)
     photo = model_photos()[car["photo"]]
     alternatives = [i for i, item in enumerate(inventory, 1) if item["id"] not in sold and item["photo"] != car["photo"]]
-    if alternatives:
+    if style:
+        options = [i for i, item in enumerate(inventory, 1)
+                   if i != vehicle and item["id"] not in sold and item["body"] == style]
+        next_vehicle, next_deal = secrets.choice(options) if options else vehicle, deal
+    elif alternatives:
         next_vehicle, next_deal = secrets.choice(alternatives), deal
     else:
         next_vehicle = 1
@@ -275,7 +282,7 @@ def render(records, sort, first_name="", public=False, lot=5, vehicle=1, manage=
         next_deal = secrets.choice(choices) if choices else deal
         if not choices:
             next_vehicle = vehicle
-    shuffle = urlencode(dict(vehicle=next_vehicle, deal=next_deal, lot=lot, sort=sort, first_name=first_name))
+    shuffle = urlencode(dict(vehicle=next_vehicle, deal=next_deal, lot=lot, sort=sort, first_name=first_name, style=style))
     rows = []
     visible = [row for row in sort_buyers(visible, sort)
                if row[0].casefold().startswith(first_name.strip().casefold())]
@@ -304,7 +311,7 @@ def render(records, sort, first_name="", public=False, lot=5, vehicle=1, manage=
         stamp = updated.astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M:%S") if updated else "—"
         meter = fit_meter(result, bool(inferred))
         budget = f'${profile["budget"]:,}' if "budget" in profile else "Unknown"
-        details = "".join(f"<li>{escape(FIELDS[k][2])}: {escape(", ".join(v) if isinstance(v, list) else str(v))}{' (inferred)' if k in inferred else ''}</li>" for k, v in profile.items())
+        details = "".join(f"<li>{escape(FIELDS[k][2])}: {escape(', '.join(v) if isinstance(v, list) else str(v))}{' (inferred)' if k in inferred else ''}</li>" for k, v in profile.items())
         details += "".join(f"<li>{escape(key.replace('_', ' ').capitalize())}: {escape(str(value))}</li>"
                            for key, value in sorted(facts.items()))
         context = []
@@ -329,14 +336,19 @@ def render(records, sort, first_name="", public=False, lot=5, vehicle=1, manage=
     by_year = sorted(enumerate(inventory, 1), key=lambda entry: int(entry[1]["name"][:4]))
     groups = {}
     for i, item in by_year:
-        if item["id"] in sold:
+        if item["id"] in sold or (style and item["body"] != style):
             continue
         body = item.get("body") or "Other"
         groups.setdefault(body, []).append(
             f'<option value="{i}" {"selected" if i == vehicle else ""}>{escape(item["name"])} · {item["id"]}</option>')
     vehicle_options = "".join(
-        f'<optgroup label="{escape(body.capitalize() if body != "SUV" else body)}">{"".join(groups[body])}</optgroup>'
+        f'<optgroup label="{escape(body.upper())}">{"".join(groups[body])}</optgroup>'
         for body in sorted(groups, key=str.casefold))
+    chips = []
+    for value in ["", *styles]:
+        params = urlencode(dict(lot=lot, deal=deal, vehicle=vehicle, first_name=first_name, sort=sort, style=value))
+        current = ' aria-current="true"' if value == style else ""
+        chips.append(f'<a href="?{escape(params)}#inventory"{current}>{escape(value.capitalize() if value and value != "SUV" else value or "All types")}</a>')
     if sold_out:
         vehicle_options = '<option>This lot is sold out</option>'
     inventory_section = (f'<details class="more"><summary>Best car per buyer · {lot:,} simulated cars</summary>'
@@ -348,7 +360,7 @@ def render(records, sort, first_name="", public=False, lot=5, vehicle=1, manage=
                      f'data-price="${car["price"]:,}"><label>Sell to buyer<select required name="buyer">'
                      '<option value="">Choose buyer</option>' + "".join(sale_options) +
                      '</select></label><button>Confirm sale…</button></form>')
-    return template.substitute(body=escape(car["body"]), sale_form=sale_form, listing_status="Sold · This lot is sold out" if sold_out else "Simulated vehicle listing", deal=deal, shuffle=escape(shuffle),
+    return template.substitute(chips="".join(chips), style=escape(style), body=escape(car["body"]), sale_form=sale_form, listing_status="Sold · This lot is sold out" if sold_out else "Simulated vehicle listing", deal=deal, shuffle=escape(shuffle),
                                photo=photo["jpeg"], photo_source=escape(photo["source"]),
                                photographer=escape(photo["author"]), license=escape(photo["license"]),
                                license_url=escape(photo["url"] or photo["source"]),
@@ -374,7 +386,7 @@ async def dashboard_page(request, sort, first_name, *, public, lot, vehicle, man
         records = await read_profiles(request.app.state.agent.store, public=public)
         sold = await sold_ids(request.app.state.agent.store)
         from starlette.concurrency import run_in_threadpool
-        html = await run_in_threadpool(render, records, sort, first_name, public, lot, vehicle, manage, deal, sold)
+        html = await run_in_threadpool(render, records, sort, first_name, public, lot, vehicle, manage, deal, sold, request.query_params.get("style", ""))
         return HTMLResponse(html, headers={"Cache-Control": "no-store"})
     except Exception:
         raise HTTPException(503, "Buyer profiles could not be loaded. Refresh to retry.") from None
