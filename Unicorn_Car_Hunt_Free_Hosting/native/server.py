@@ -73,6 +73,14 @@ def home():
 def health(request:Request):
     return {'status':'ready','backend':'Databricks LangGraph + Lakebase'}
 
+@app.get('/api/start')
+def start_session(request: Request, response: Response):
+    user, thread, new = get_session(request)
+    if new:
+        set_session(response, user, thread)
+    return {"ready": True}
+
+
 @app.get('/api/session')
 async def session(request:Request,response:Response):
     user,thread,new=get_session(request)

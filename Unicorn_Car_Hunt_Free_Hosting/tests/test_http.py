@@ -23,6 +23,14 @@ class HTTPTests(unittest.TestCase):
         self.assertEqual(a.get('/api/session').json()['profile'],x.json()['profile'])
         self.assertEqual(a.post('/api/new-buyer',json={}).status_code,200)
         self.assertNotEqual(a.get('/api/session').json()['profile'],x.json()['profile'])
+    def test_start_session_without_profile_lookup(self):
+        client = TestClient(server.app, base_url="https://native.example")
+        with patch.object(server.app.state, "agent", object(), create=True):
+            first = client.get("/api/start")
+            self.assertTrue(first.json()["ready"])
+            self.assertIn("unicorn_session=", first.headers["set-cookie"])
+            self.assertNotIn("set-cookie", client.get("/api/start").headers)
+
     def test_gateway(self):
         c=TestClient(gateway.app,base_url='https://public.example')
         self.assertEqual(c.get('/healthz').status_code,200)

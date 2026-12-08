@@ -15,7 +15,7 @@ APP_URL=os.environ.get('UNICORN_APP_URL','').rstrip('/')
 if not re.fullmatch(r'https://[a-zA-Z0-9.-]+\.databricksapps\.com',APP_URL):
     raise RuntimeError('Set UNICORN_APP_URL to the exact HTTPS native Databricks App origin.')
 COOKIE='unicorn_session'
-ROUTES={('GET','session'),('GET','health'),('GET','sharing'),('POST','sharing'),('POST','chat'),('POST','new-thread'),('POST','new-buyer')}
+ROUTES={('GET','start'),('GET','session'),('GET','health'),('GET','sharing'),('POST','sharing'),('POST','chat'),('POST','new-thread'),('POST','new-buyer')}
 app=FastAPI(docs_url=None,redoc_url=None,openapi_url=None)
 lock=threading.Lock(); window_start=time.monotonic(); requests_in_window=0
 # Global protection even when visitors repeatedly mint new anonymous sessions.

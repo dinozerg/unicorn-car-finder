@@ -21,7 +21,6 @@ button{background:#e9f4f0;color:#152322;font:600 23px/1 system-ui;border:0;borde
 #status{margin:0;color:#bbcacd;font-size:.9rem}#status:not(:empty){margin:6px 3px 8px}
 #name-form{margin-block:auto}
 .hint{text-align:center;color:#bdc5c8;font-size:.9rem;margin:12px 0 0}
-#skip{background:none;color:inherit;font:inherit;text-decoration:underline;width:auto;padding:0 7px}
 #lookup{display:block;color:#b0e6dc;font-size:.85rem;margin:6px auto 0;width:fit-content}
 #lookup[hidden]{display:none}
 #ideas{margin:12px auto 0;width:fit-content;max-width:100%;color:#bdc5c8;font-size:.92rem}
@@ -34,9 +33,8 @@ button{background:#e9f4f0;color:#152322;font:600 23px/1 system-ui;border:0;borde
 <body><main>
 <header><h1>Unicorn Car Hunt</h1><a id="lookup" target="_blank" rel="noopener" hidden>Find me on the dashboard ↗</a></header>
 <form id="name-form"><h2 class="opening"><label for="first-name">Type in your first name.<br>It can be anything.</label></h2>
-<div class="bar"><input id="first-name" placeholder="First name or nickname" aria-describedby="name-hint" maxlength="60" autocomplete="off" required>
-<button id="share" type="submit" aria-label="Share name on the public dashboard" disabled>↑</button></div>
-<p class="hint" id="name-hint">Share this name on the public dashboard. <button type="button" id="skip">Skip</button></p>
+<div class="bar"><input id="first-name" placeholder="Public dashboard name (optional)" maxlength="60" autocomplete="off">
+<button id="share" type="submit" aria-label="Continue">↑</button></div>
 <p class="hint" role="status" id="name-status"></p></form>
 <section id="messages" role="log" aria-live="polite" aria-label="Conversation"></section>
 <form id="composer" hidden><h2 class="opening"><label for="context">Tell me about yourself.</label></h2><p class="hint" id="freeform-hint">Write anything you like. I’ll pick out the details that matter for your car search.</p><p id="status" role="status"></p><div class="bar">
@@ -76,8 +74,14 @@ async function request(path, options) {
   const response = await fetch(path, {credentials:'same-origin', cache:'no-store', ...options});
   const body = await response.json().catch(() => ({}));
   if (!response.ok) {
-    if (response.status === 422 && path === '/api/sharing') throw new Error('Use a first name or nickname.');
+    if (response.status === 422 && path === '/api/sharing') throw new Error('Use letters, spaces, apostrophes or hyphens.');
     if (response.status === 409) initialized = false;
+    if (path === '/api/start' || path === '/api/sharing') {
+      if (response.status === 429) throw new Error('The classroom is busy. Try again shortly.');
+      if (response.status === 409) throw new Error('Your session expired. Tap the arrow to reconnect.');
+      throw new Error(path === '/api/start' ? 'Could not connect to the classroom. Tap the arrow to retry.'
+                                            : 'The name service is unavailable. Tap the arrow to retry.');
+    }
     throw new Error(response.status === 429 ? 'The classroom is busy or the turn limit was reached. Try again later.' :
                     response.status === 409 ? 'Your session expired. Tap Send to reconnect.' :
                     'Could not complete this message. Your text is still here.');
@@ -87,23 +91,21 @@ async function request(path, options) {
 const nameForm = document.querySelector('#name-form');
 const nameField = document.querySelector('#first-name');
 const share = document.querySelector('#share');
-const skip = document.querySelector('#skip');
 const nameStatus = document.querySelector('#name-status');
 function openChat() {
   nameForm.hidden = true;
   document.querySelector('#composer').hidden = false;
 }
-skip.addEventListener('click', openChat);
-nameField.addEventListener('input', () => { share.disabled = !nameField.value.trim(); });
 nameForm.addEventListener('submit', async event => {
   event.preventDefault();
   if (share.disabled) return;
   const name = nameField.value.trim();
-  share.disabled = skip.disabled = nameField.readOnly = true;
+  if (!name) { openChat(); return; }
+  share.disabled = nameField.readOnly = true;
   nameStatus.textContent = 'Saving…';
   try {
     if (!initialized) {
-      await request('/api/session');
+      await request('/api/start');
       initialized = true;
     }
     const saved = await request('/api/sharing', {method:'POST', headers:{'Content-Type':'application/json'},
@@ -113,10 +115,9 @@ nameForm.addEventListener('submit', async event => {
     lookup.hidden = false;
     openChat();
   } catch (error) {
-    nameStatus.textContent = error.message === 'Use a first name or nickname.' ?
-      'Use letters, spaces, apostrophes or hyphens.' : 'Could not save your name. Try again or skip.';
+    nameStatus.textContent = error instanceof TypeError ? 'Connection interrupted. Tap the arrow to retry.' : error.message;
   } finally {
-    share.disabled = skip.disabled = nameField.readOnly = false;
+    share.disabled = nameField.readOnly = false;
   }
 });
 field.addEventListener('input', updateComposer);
@@ -131,7 +132,7 @@ document.querySelector('#composer').addEventListener('submit', async event => {
   try {
     if (!initialized) {
       statusLine.textContent = 'Connecting…';
-      await request('/api/session');
+      await request('/api/start');
       initialized = true;
     }
     statusLine.textContent = 'Thinking…';
