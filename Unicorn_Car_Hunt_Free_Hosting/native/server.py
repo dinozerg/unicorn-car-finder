@@ -4,6 +4,7 @@ import os, secrets, time, uuid, threading, logging
 from pathlib import Path
 from typing import Literal
 from contextlib import asynccontextmanager
+from psycopg import OperationalError
 from fastapi import FastAPI, Request, Response, HTTPException
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
@@ -173,7 +174,11 @@ async def join_buyer(body: JoinRequest, request: Request, response: Response):
                 settings["share_profile"] = True
             elif current and "device" in current.value:
                 settings["device"] = current.value["device"]
-            await store.aput(namespace, "sharing", settings, index=False)
+            # Retry the same buyer key and settings if the connection drops during signup.
+            try:
+                await store.aput(namespace, "sharing", settings, index=False)
+            except OperationalError:
+                await store.aput(namespace, "sharing", settings, index=False)
         if new:
             set_session(response, user, thread)
     if body.mode == "new":

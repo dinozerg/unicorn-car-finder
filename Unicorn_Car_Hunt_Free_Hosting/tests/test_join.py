@@ -12,6 +12,18 @@ import server
 
 
 class JoinTests(unittest.IsolatedAsyncioTestCase):
+    async def test_closed_connection_retries_same_new_buyer(self):
+        from unittest.mock import AsyncMock
+        store = SimpleNamespace(aput=AsyncMock(side_effect=[server.OperationalError("connection closed"), None]))
+        transport = httpx.ASGITransport(app=server.app)
+        with patch.object(server.app.state, "agent", SimpleNamespace(store=store), create=True):
+            async with httpx.AsyncClient(transport=transport, base_url="https://classroom.example") as client:
+                response = await client.post("/api/join", json={"name":"Sam", "mode":"new"})
+                self.assertEqual(response.status_code, 200)
+                self.assertIn(server.COOKIE, client.cookies)
+                first, retry = store.aput.await_args_list
+                self.assertEqual(first, retry)
+
     async def test_classroom_arrival(self):
         saved = {}
         class Store:
