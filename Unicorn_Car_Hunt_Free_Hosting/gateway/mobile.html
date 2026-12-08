@@ -29,14 +29,13 @@ button{background:#e9f4f0;color:#152322;font:600 23px/1 system-ui;border:0;borde
 #messages:not(:empty) + form #ideas,#messages:not(:empty) + form #freeform-hint{display:none}
 #freeform-hint{margin:0 0 12px}
 #composer .opening{margin-bottom:8px}
-#saved-profile{font-size:.88rem;margin-bottom:6px}#saved-profile ul{max-height:19vh;overflow:auto}#demo-choice{display:block;margin:10px auto;text-align:center;color:#bdc5c8;font-size:.85rem}#demo-choice[hidden]{display:none}#demo-choice input{min-height:0;vertical-align:middle}
+#saved-profile{font-size:.88rem;margin-bottom:6px}#saved-profile ul{max-height:19vh;overflow:auto}
 </style></head>
 <body><main>
 <header><h1>Unicorn Car Hunt</h1><a id="lookup" target="_blank" rel="noopener" hidden>Find me on the dashboard ↗</a></header>
 <form id="name-form"><h2 class="opening"><label for="first-name">Type in your first name.<br>It can be anything.</label></h2>
 <div class="bar"><input id="first-name" maxlength="60" autocomplete="off">
 <button id="share" type="submit" aria-label="Continue">↑</button></div>
-<label id="demo-choice" hidden><input id="live-demo" type="checkbox"> Include my fictional preferences, budget and funding in the public demo</label>
 <p class="hint" role="status" id="name-status"></p></form>
 <section id="messages" role="log" aria-live="polite" aria-label="Conversation"></section>
 <form id="composer" hidden><h2 class="opening"><label for="context">Tell me about yourself.</label></h2><p class="hint" id="freeform-hint">Write anything you like. I’ll pick out the details that matter for your car search.</p><details id="saved-profile" hidden><summary>My structured profile</summary><ul></ul></details><p id="status" role="status"></p><div class="bar">
@@ -80,9 +79,9 @@ async function request(path, options) {
   const response = await fetch(path, {credentials:'same-origin', cache:'no-store', ...options});
   const body = await response.json().catch(() => ({}));
   if (!response.ok) {
-    if (response.status === 422 && path === '/api/sharing') throw new Error('Use letters, spaces, apostrophes or hyphens.');
+    if (response.status === 422 && path === '/api/join') throw new Error('Use letters, spaces, apostrophes or hyphens.');
     if (response.status === 409) initialized = false;
-    if (path === '/api/start' || path === '/api/sharing') {
+    if (path === '/api/start' || path === '/api/join') {
       if (response.status === 429) throw new Error('The classroom is busy. Try again shortly.');
       if (response.status === 409) throw new Error('Your session expired. Tap the arrow to reconnect.');
       throw new Error(path === '/api/start' ? 'Could not connect to the classroom. Tap the arrow to retry.'
@@ -98,39 +97,32 @@ const nameForm = document.querySelector('#name-form');
 const nameField = document.querySelector('#first-name');
 const share = document.querySelector('#share');
 const nameStatus = document.querySelector('#name-status');
-const demoChoice = document.querySelector('#demo-choice');
-const liveDemo = document.querySelector('#live-demo');
-nameField.addEventListener('input', () => {
-  demoChoice.hidden = !nameField.value.trim();
-  if (demoChoice.hidden) liveDemo.checked = false;
-});
 function openChat() {
   nameForm.hidden = true;
   document.querySelector('#composer').hidden = false;
 }
-nameForm.addEventListener('submit', async event => {
+let pendingJoin = null;
+nameForm.addEventListener('submit', event => {
   event.preventDefault();
-  if (share.disabled) return;
+  if (pendingJoin) return;
   const name = nameField.value.trim();
-  if (!name) { openChat(); return; }
-  share.disabled = nameField.readOnly = true;
-  nameStatus.textContent = 'Saving…';
-  try {
-    if (!initialized) {
-      await request('/api/start');
-      initialized = true;
-    }
-    const saved = await request('/api/sharing', {method:'POST', headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({name, share_profile:liveDemo.checked})});
+  openChat();
+  if (!name) return;
+  nameStatus.textContent = '';
+  pendingJoin = request('/api/join', {
+    method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name})
+  }).then(saved => {
+    initialized = true;
     const lookup = document.querySelector('#lookup');
     lookup.href = '/dashboard?' + new URLSearchParams({first_name:saved.name, sort:'name'});
     lookup.hidden = false;
-    openChat();
-  } catch (error) {
+    return true;
+  }).catch(error => {
     nameStatus.textContent = error instanceof TypeError ? 'Connection interrupted. Tap the arrow to retry.' : error.message;
-  } finally {
-    share.disabled = nameField.readOnly = false;
-  }
+    document.querySelector('#composer').hidden = true;
+    nameForm.hidden = false;
+    return false;
+  }).finally(() => { pendingJoin = null; });
 });
 const profilePanel = document.querySelector('#saved-profile');
 function showProfile(context) {
@@ -154,6 +146,10 @@ document.querySelector('#composer').addEventListener('submit', async event => {
   updateComposer();
   const pending = appendMessage('You', text, true);
   try {
+    if (pendingJoin) {
+      statusLine.textContent = 'Connecting…';
+      if (!await pendingJoin) { pending.remove(); statusLine.textContent = ''; return; }
+    }
     if (!initialized) {
       statusLine.textContent = 'Connecting…';
       await request('/api/start');

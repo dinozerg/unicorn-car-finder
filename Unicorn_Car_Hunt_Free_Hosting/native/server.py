@@ -87,6 +87,31 @@ async def session(request:Request,response:Response):
     if new: set_session(response,user,thread)
     return await request.app.state.agent.snapshot(user)
 
+class JoinRequest(BaseModel):
+    name: str = Field(max_length=60)
+
+
+def valid_name(name):
+    if not name or not name[0].isalpha() or not all(c.isalpha() or c in " ’'-" for c in name):
+        raise HTTPException(422, "Use a first name or nickname.")
+
+
+@app.post('/api/join')
+async def join_buyer(body: JoinRequest, request: Request, response: Response):
+    name = body.name.strip()
+    valid_name(name)
+    user, thread, new = get_session(request)
+    store = request.app.state.agent.store
+    namespace = ("classroom", user)
+    with buyer_write(user):
+        current = None if new else await store.aget(namespace, "sharing")
+        if not current or current.value.get("name") != name:
+            await store.aput(namespace, "sharing", {"name":name, "share_profile":False}, index=False)
+        if new:
+            set_session(response, user, thread)
+    return {"name":name}
+
+
 class Sharing(BaseModel):
     name: str = Field(default="", max_length=60)
     share_profile: bool = False
@@ -114,8 +139,7 @@ async def set_sharing(body: Sharing, request: Request):
         if not name:
             await store.adelete(namespace, "sharing")
             return Sharing().model_dump()
-        if not name[0].isalpha() or not all(c.isalpha() or c in " ’'-" for c in name):
-            raise HTTPException(422, "Use a first name or nickname.")
+        valid_name(name)
         settings = {"name": name, "share_profile": body.share_profile}
         await store.aput(namespace, "sharing", settings, index=False)
         return settings
