@@ -20,7 +20,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Query
 from fastapi.responses import HTMLResponse, RedirectResponse
 
 from context_profile import effective
-from engine import FIELDS, PREFERENCE_FIELDS, PRESETS, TARGET, assess, normalize, dealer_inventory, rank_cars
+from engine import FIELDS, PREFERENCE_FIELDS, TARGET, assess, normalize, dealer_inventory, rank_cars
 
 
 def require_presenter(request: Request):
@@ -154,18 +154,20 @@ def dealer_results(visible, size, deal=0):
     return "".join(rows) or '<tr><td colspan="2">No eligible profiles in this view.</td></tr>'
 
 
+def match_order(row):
+    result = row[2]
+    return result["blocked"], -result["score"], -result["total"]
+
+
 def vehicle_ranking(rows):
     if not rows:
         return "<p>No classroom buyers have shared vehicle preferences yet.</p>"
-    def order(row):
-        r = row[2]
-        return r["blocked"], -r["score"], -r["total"]
-    ranked = sorted(rows, key=lambda row: (order(row), row[0].casefold()))
+    ranked = sorted(rows, key=lambda row: (match_order(row), row[0].casefold()))
     items = []
     previous = None
     for index, row in enumerate(ranked, 1):
         label, _, result = row[:3]
-        key = order(row)
+        key = match_order(row)
         if key != previous:
             rank = index
         previous = key
@@ -184,31 +186,43 @@ def model_photos():
 
 
 def comparison_tabs(visible, car):
-    candidates = [(row[0], row[1], row[2], row[7] if len(row) > 7 else {})
-                  for row in visible if row[1]]
-    candidates.sort(key=lambda row: row[0].casefold())
-    if len(candidates) < 3:
-        for label, (profile, _) in list(PRESETS.items())[:3 - len(candidates)]:
-            candidates.append((label + " · example", profile, assess(car, profile), {}))
+    def leaders(rows, key):
+        if not rows:
+            return []
+        best = min(map(key, rows))
+        return sorted((row for row in rows if key(row) == best), key=lambda row: row[0].casefold())
+
+    matches = leaders([row for row in visible if row[2]["total"]], match_order)
+    budgets = leaders([row for row in visible if "budget" in row[1]], lambda row: -row[1]["budget"])
+    baseline = [("", {}, assess(car, {}))]
     tabs = []
     panels = []
-    for index, (name, profile, result, inferred) in enumerate(
-            [("No context", {}, assess(car, {}), {})] + candidates):
+    for index, (title, winners, empty) in enumerate([
+        ("No context", baseline, ""),
+        ("Highest match", matches, "No buyer has shared vehicle preferences yet."),
+        ("Highest budget", budgets, "No buyer has shared a purchase budget yet."),
+    ]):
         selected = index == 0
         tabs.append(f'<button type="button" role="tab" id="tab-{index}" aria-controls="panel-{index}" '
-                    f'aria-selected="{str(selected).lower()}" tabindex="{0 if selected else -1}">{escape(name)}</button>')
-        score = result["score"]
-        fit = "Unknown" if score is None else f"{score}%"
-        budget = f'${profile["budget"]:,}' if "budget" in profile else "Unknown"
-        decision = result["action"] if index else "Insufficient context"
-        context = " · ".join(escape(f'{FIELDS[k][2]}: {v}') + (' (inferred)' if k in inferred else '')
-                             for k, v in profile.items())
+                    f'aria-selected="{str(selected).lower()}" tabindex="{0 if selected else -1}">{title}</button>')
+        cards = []
+        for row in winners:
+            name, profile, result = row[:3]
+            inferred = row[7] if len(row) > 7 else {}
+            fit = "Unknown" if result["score"] is None else f'{result["score"]}%'
+            budget = f'${profile["budget"]:,}' if "budget" in profile else "Unknown"
+            heading = f'<h3>{escape(name)}</h3>' if index else ""
+            decision = result["action"] if index else "Insufficient context"
+            context = " · ".join(escape(f'{FIELDS[k][2]}: {v}') + (' (inferred)' if k in inferred else '')
+                                 for k, v in profile.items())
+            cards.append(f'{heading}<p>{context or "I am looking for a car."}</p><div class="compare-metrics">'
+                         f'<div>Personal fit<strong>{fit}</strong></div><div>Purchase budget<strong>{budget}</strong></div></div>'
+                         f'<p>{result["matches"]} matched · {result["total"]}/{len(PREFERENCE_FIELDS)} known preferences</p>'
+                         f'<div class="decision"><small>Decision</small><strong>{escape(decision)}</strong></div>')
+        tie = f'<p>{len(winners)} buyers tied</p>' if len(winners) > 1 else ""
         panels.append(f'<div class="compare-panel" id="panel-{index}" role="tabpanel" '
                       f'aria-labelledby="tab-{index}" tabindex="0" {"" if selected else "hidden"}>'
-                      f'<p>{context or "I am looking for a car."}</p><div class="compare-metrics">'
-                      f'<div>Personal fit<strong>{fit}</strong></div><div>Purchase budget<strong>{budget}</strong></div></div>'
-                      f'<p>{result["matches"]} matched · {result["total"]}/{len(PREFERENCE_FIELDS)} known preferences</p>'
-                      f'<div class="decision"><small>Decision</small><strong>{escape(decision)}</strong></div></div>')
+                      + tie + ("".join(cards) or f"<p>{empty}</p>") + '</div>')
     return '<div role="tablist" aria-label="Compare buyer context">' + "".join(tabs) + '</div>' + "".join(panels)
 
 
