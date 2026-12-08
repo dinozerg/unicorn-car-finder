@@ -15,7 +15,7 @@ main{padding:clamp(12px,2.2vw,32px)}header{padding:0 0 10px}header p{font-size:1
 <header><div><p>Unicorn Car Hunt · $view_label</p><h1>Classroom buyers</h1></div><a href="#inventory">Match a vehicle ↓</a></header>
 <section aria-label="Buyer roster"><details class="filters"><summary>Find or sort buyers</summary><form method="get"><label>Find by first name<input name="first_name" type="search" maxlength="60" value="$first_name"></label><label>Sort by<select name="sort">$options</select></label><input type="hidden" name="lot" value="$lot"><input type="hidden" name="vehicle" value="$selected"><button>Refresh dashboard</button>$show_all</form></details>$filter_status<div class="tablebox"><table class="roster"><thead><tr><th>Buyer</th><th>Buyer context</th><th>Fit</th><th>Criteria</th><th>Budget</th><th>Funding</th><th>Recommendation</th><th>Updated (UTC)</th>$manage_heading</tr></thead><tbody>$rows</tbody></table></div>
 
-<p>Fit compares each buyer’s known preferences with the $vehicle. Expand a name for details.</p>$manage_link$examples</section>
+<p>Fit compares each buyer’s known preferences with the $vehicle. Expand a name for details.</p>$manage_link</section>
 <section id="inventory" class="match"><h2>Match a vehicle to the class</h2>
 <form method="get" action="#inventory"><label>Cars in the lot<input name="lot" type="number" min="1" max="1000" required value="$lot"></label><label>Vehicle<select name="vehicle">$vehicle_options</select></label><input type="hidden" name="first_name" value="$first_name"><input type="hidden" name="sort" value="$sort"><button>Update matches</button></form>
 <div class="car"><h2>$vehicle</h2><p>$$$price · $miles miles · $specs</p></div>

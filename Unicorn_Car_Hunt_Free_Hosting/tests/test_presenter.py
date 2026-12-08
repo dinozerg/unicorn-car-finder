@@ -46,7 +46,7 @@ class PresenterTests(unittest.TestCase):
              patch.object(server.app.state, "agent", agent, create=True), \
              patch.object(presenter, "read_profiles", reader):
             headers = {"X-Forwarded-User": "demo-presenter"}
-            page = client.get("/presenter", headers=headers)
+            page = client.get("/presenter/records", headers=headers)
             self.assertEqual(page.status_code, 200)
             self.assertEqual(page.headers["cache-control"], "no-store")
             for fragment in ["<b>4</b>", "<b>2</b>", "$12,000", "2/7 known", "Shortlist / verify", "Clarify context"]:
@@ -54,7 +54,7 @@ class PresenterTests(unittest.TestCase):
             for private in [*NAMES, "private text"]:
                 self.assertNotIn(private, page.text)
             refreshed = client.get("/api/classroom?sort=coverage")
-            self.assertIn("Fictional example", refreshed.text)
+            self.assertNotIn("Fictional example", refreshed.text)
             self.assertEqual(reader.await_count, 2)
 
     def test_access_and_gateway_isolation(self):
@@ -153,7 +153,7 @@ class PresenterTests(unittest.TestCase):
         page = presenter.render(RECORDS, "fit", public=True, lot="1000")
         self.assertIn("1,000 simulated cars", page)
         self.assertIn("LOT-", page)
-        self.assertIn("Fictional example", page)
+        self.assertNotIn("Fictional example", page)
         self.assertNotIn(NAMES[0], page)
         blocked = presenter.dealer_results([("Test", {"budget":1, "drive":"AWD"}, {}, None, "buyer")], "100")
         self.assertIn("No listing meets", blocked)
@@ -171,6 +171,20 @@ class PresenterTests(unittest.TestCase):
         public = TestClient(gateway.app)
         for query in ["lot=0", "lot=1001", "vehicle=-1"]:
             self.assertEqual(public.get("/dashboard?" + query).status_code, 422)
+
+    def test_dashboard_rosters_are_identical(self):
+        import re
+        records = [(*row, {"name":name,"share_profile":shared}) for row,name,shared in
+                   zip(RECORDS, ["Frank","Barbie","","Sam"], [False,True,False,True])]
+        client = TestClient(server.app)
+        with patch.object(server.app.state, "agent", SimpleNamespace(store=object()), create=True), patch.dict(os.environ, {"UNICORN_PRESENTER_IDS":"demo"}), patch.object(
+                presenter, "read_profiles", AsyncMock(return_value=records)):
+            public = client.get("/api/classroom").text
+            admin = client.get("/presenter", headers={"X-Forwarded-User":"demo"}).text
+            self.assertIn("data-delete=", admin)
+            admin = re.sub(r'<td><button type="button" data-delete=.*?</button></td>', '', admin)
+            for pattern in [r'<tbody>.*?</tbody>', r'<ol class="ranking">.*?</ol>']:
+                self.assertEqual(re.findall(pattern, public), re.findall(pattern, admin))
 
     def test_read_failure_has_no_sensitive_detail(self):
         with patch.dict(os.environ, {"UNICORN_PRESENTER_IDS": "presenter"}), \

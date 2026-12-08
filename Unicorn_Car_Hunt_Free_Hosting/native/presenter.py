@@ -175,7 +175,7 @@ def vehicle_ranking(rows):
     return '<ol class="ranking">' + "".join(items) + "</ol>"
 
 
-def render(records, sort, first_name="", public=False, lot=5, vehicle=1):
+def render(records, sort, first_name="", public=False, lot=5, vehicle=1, manage=False):
     saved = [(row[0], row[1], row[2]) for row in records if row[1] is not None]
     buyers, distributions = build_view(saved, sort)
     by_label = {row[0]: row for row in buyers}
@@ -185,7 +185,7 @@ def render(records, sort, first_name="", public=False, lot=5, vehicle=1):
         name = settings.get("name", "")
         label = hashlib.sha256(namespace.encode()).hexdigest()[:10]
         facts = extra[1] if not public and len(extra) > 1 and extra[1] else {}
-        buyer_id = None if public else UUID(namespace.split(".", 1)[1])
+        buyer_id = None if public and not manage else UUID(namespace.split(".", 1)[1])
         if public and not name:
             continue
         if content is None or (public and settings.get("share_profile") is not True):
@@ -195,13 +195,6 @@ def render(records, sort, first_name="", public=False, lot=5, vehicle=1):
         else:
             _, profile, result, stamp = by_label[label]
             visible.append((name or label, profile, result, stamp, "buyer", buyer_id, facts, json.loads(content).get("_inferred", {})))
-    if public:
-        examples = [(name, PRESETS[preset][0]) for name, preset in
-                    [("Alex", "Snow-country commuter"), ("Jordan", "City student")]]
-        examples.append(("Riley", {"budget": 10000, "drive": "AWD", "payment": "finance",
-                                    "down": 2000, "apr": 6, "months": 48, "monthly_cap": 200}))
-        for name, profile in examples:
-            visible.append((name, profile, assess(TARGET, profile), None, "demo", None, {}))
     lot = int(lot)
     vehicle = min(int(vehicle), lot)
     inventory = dealer_inventory(lot)
@@ -213,17 +206,16 @@ def render(records, sort, first_name="", public=False, lot=5, vehicle=1):
     rows = []
     visible = [row for row in sort_buyers(visible, sort)
                if row[0].casefold().startswith(first_name.strip().casefold())]
-    example_rows = []
     for row in visible:
         label, profile, result, updated, kind, buyer_id, facts, *provenance = row
         inferred = provenance[0] if provenance else {}
         label = escape(label)
-        manage = (f'<td><button type="button" data-delete="{buyer_id}" data-label="{label}">Delete</button></td>'
+        actions = (f'<td><button type="button" data-delete="{buyer_id}" data-label="{label}">Delete</button></td>'
                   if buyer_id else "")
         if buyer_id and facts and not profile:
-            manage = manage.replace("</td>", f'<button type="button" data-structure="{buyer_id}">Structure saved facts</button></td>')
+            actions = actions.replace("</td>", f'<button type="button" data-structure="{buyer_id}">Structure saved facts</button></td>')
         if kind == "name_only":
-            rows.append(f"<tr><td>{label}</td><td class='context' colspan='7'>First name shared · profile details unavailable here</td>{manage}</tr>")
+            rows.append(f"<tr><td>{label}</td><td class='context' colspan='7'>First name shared · profile details unavailable here</td>{actions}</tr>")
             continue
         if kind == "demo":
             label += " · Fictional example"
@@ -240,12 +232,11 @@ def render(records, sort, first_name="", public=False, lot=5, vehicle=1):
             if key in profile:
                 context.append(escape(pattern.format(profile[key])))
         summary = " · ".join(context) or "Expand for saved details"
-        destination = example_rows if kind == "demo" else rows
-        destination.append(
+        rows.append(
             f'<tr><td><details><summary>{label}</summary><ul>{details or "<li>No confirmed fields</li>"}</ul></details></td>'
             f'<td class="context">{summary}<small class="phone-fit">{score} fit · {result["matches"]}/{result["total"]} matched</small></td><td>{score}{" · provisional" if inferred else ""}</td><td>{result["matches"]} matched · {result["total"]}/{len(PREFERENCE_FIELDS)} known</td>'
             f'<td>{budget}</td><td>{result["financial"]}</td><td>{result["action"]}</td>'
-            f'<td>{stamp}</td>{manage}</tr>'
+            f'<td>{stamp}</td>{actions}</tr>'
         )
     groups = []
     for field, counts in distributions.items():
@@ -261,13 +252,7 @@ def render(records, sort, first_name="", public=False, lot=5, vehicle=1):
     inventory_section = (f'<details class="more"><summary>Best car per buyer · {lot:,} simulated cars</summary>'
                          '<div class="tablebox"><table><thead><tr><th>Buyer</th><th>Best inventory match</th></tr></thead>'
                          f'<tbody>{dealer_results(visible, lot)}</tbody></table></div></details>')
-    examples = ""
-    if example_rows:
-        examples = ('<details class="more"><summary>Fictional examples</summary><div class="tablebox">'
-                    '<table class="roster"><thead><tr><th>Buyer</th><th>Buyer context</th><th>Fit</th><th>Criteria</th>'
-                    '<th>Budget</th><th>Funding</th><th>Recommendation</th><th>Updated (UTC)</th></tr></thead>'
-                    '<tbody>' + "".join(example_rows) + '</tbody></table></div></details>')
-    return template.substitute(examples=examples, view_label="Public classroom" if public else "Presenter", sort=escape(sort), lot=lot, selected=vehicle, vehicle_options=vehicle_options, ranking=ranking,
+    return template.substitute(view_label="Classroom" if public else "Manage saved records", sort=escape(sort), lot=lot, selected=vehicle, vehicle_options=vehicle_options, ranking=ranking,
                                inventory_section=inventory_section, vehicle=escape(car["name"]), price=f'{car["price"]:,}', miles=f'{car["miles"]:,}',
                                specs=f'{car["drive"]} · {car["transmission"]} · {car["seats"]} seats · {car["mpg"]} MPG',
                                filter_status=(f'<p>Showing names starting with <strong>{escape(first_name)}</strong> · '
@@ -277,17 +262,17 @@ def render(records, sort, first_name="", public=False, lot=5, vehicle=1):
                                total=len(buyers), matched=sum(r["total"] > 0 and r["matches"] == r["total"] for _, _, r, _ in buyers),
                                budgeted=sum("budget" in p for _, p, _, _ in buyers),
                                refreshed=datetime.now(timezone.utc).strftime("%H:%M:%S UTC"),
-                               manage_heading="" if public else "<th>Manage</th>",
-                               manage_link='<a href="/manage-buyers">Manage buyers · delete a row</a>' if public else "",
+                               manage_heading="" if public and not manage else "<th>Manage</th>",
+                               manage_link='<a href="/manage-buyers">Manage buyers · delete a row</a>' if public and not manage else ('<a href="/presenter/records">Manage all saved records</a>' if manage else ""),
                                first_name=escape(first_name, quote=True), options=options, rows="".join(rows) or '<tr><td colspan="8">No matching buyers.</td></tr>',
                                groups="".join(groups) if buyers else "<li>No preferences recorded.</li>")
 
 
-async def dashboard_page(request, sort, first_name, *, public, lot, vehicle):
+async def dashboard_page(request, sort, first_name, *, public, lot, vehicle, manage=False):
     try:
         records = await read_profiles(request.app.state.agent.store, public=public)
         from starlette.concurrency import run_in_threadpool
-        html = await run_in_threadpool(render, records, sort, first_name, public, lot, vehicle)
+        html = await run_in_threadpool(render, records, sort, first_name, public, lot, vehicle, manage)
         return HTMLResponse(html, headers={"Cache-Control": "no-store"})
     except Exception:
         raise HTTPException(503, "Buyer profiles could not be loaded. Refresh to retry.") from None
@@ -295,6 +280,11 @@ async def dashboard_page(request, sort, first_name, *, public, lot, vehicle):
 
 @router.get("/presenter", response_class=HTMLResponse, dependencies=[Depends(require_presenter)])
 async def dashboard(request: Request, sort: Sort = "fit", first_name: str = "", lot: int = Query(5, ge=1, le=1000), vehicle: int = Query(1, ge=1, le=1000)):
+    return await dashboard_page(request, sort, first_name, public=True, lot=lot, vehicle=vehicle, manage=True)
+
+
+@router.get("/presenter/records", response_class=HTMLResponse, dependencies=[Depends(require_presenter)])
+async def manage_records(request: Request, sort: Sort = "fit", first_name: str = "", lot: int = Query(5, ge=1, le=1000), vehicle: int = Query(1, ge=1, le=1000)):
     return await dashboard_page(request, sort, first_name, public=False, lot=lot, vehicle=vehicle)
 
 

@@ -170,6 +170,7 @@ async def join_buyer(body: JoinRequest, request: Request, response: Response):
             if body.mode == "new":
                 token = token or secrets.token_hex(32)
                 settings["device"] = device_hash(token)
+                settings["share_profile"] = True
             elif current and "device" in current.value:
                 settings["device"] = current.value["device"]
             await store.aput(namespace, "sharing", settings, index=False)
