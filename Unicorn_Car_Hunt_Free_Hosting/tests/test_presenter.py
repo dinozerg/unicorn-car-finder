@@ -196,7 +196,7 @@ class PresenterTests(unittest.TestCase):
         self.assertEqual(len({row["photo"] for row in inventory}), len(inventory))
         card = presenter.best_match_card("Demo", {"fuel":"electric", "seats":7, "budget":55000})
         self.assertIn("Kia EV9", card)
-        self.assertIn("100% fit", card)
+        self.assertIn('value="100" aria-label="Preference match"', card)
         self.assertIn("No listing", presenter.best_match_card("Demo", {"seats":15,"budget":100}))
         records = [(NAMES[0], '{"drive":"RWD"}', None, {"name":"Demo","share_profile":True})]
         for vehicle, count in [(1,0),(3,1)]:

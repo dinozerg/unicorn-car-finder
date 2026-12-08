@@ -194,6 +194,16 @@ def buyer_ranks(rows, value):
     return [ranks.get(key, "") for key in values]
 
 
+def fit_meter(result, provisional=False):
+    score = result["score"]
+    if score is None:
+        return '<span class="fit-score">Unknown fit</span>'
+    qualifier = " · provisional" if provisional else ""
+    return (f'<span class="fit-score"><b>{score}%</b>{qualifier}'
+            f'<meter min="0" max="100" value="{score}" aria-label="Preference match">{score}%</meter>'
+            f'<small>{result["matches"]} of {result["total"]} matched</small></span>')
+
+
 def best_match_card(name, profile):
     eligible = any(key in profile for key in PREFERENCE_FIELDS)
     heading = f"<h2>{escape(name)}’s top vehicle match</h2>"
@@ -210,7 +220,7 @@ def best_match_card(name, profile):
             f'<figcaption><a href="{escape(photo["source"])}">{escape(photo["author"])}</a> · '
             f'<a href="{escape(photo["url"] or photo["source"])}">{escape(photo["license"])}</a></figcaption></figure>'
             f'<div><h3>{escape(car["name"])}</h3><p>${car["price"]:,} · {car["miles"]:,} miles · {car["fuel"]}</p>'
-            f'<strong>{result["score"]}% fit · {result["matches"]}/{result["total"]} preferences matched</strong>'
+            f'{fit_meter(result)}'
             f'<p>{reasons}</p><p>{result["action"]} · {result["financial"]}</p>'
             f'<small>Compared {len(inventory)} listings. Lower price breaks equal fits.</small></div></div>')
 
@@ -275,7 +285,7 @@ def render(records, sort, first_name="", public=False, lot=5, vehicle=1, manage=
         if kind == "demo":
             label += " · Fictional example"
         stamp = updated.astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M:%S") if updated else "—"
-        score = "Unknown" if result["score"] is None else f'{result["score"]}%'
+        meter = fit_meter(result, bool(inferred))
         budget = f'${profile["budget"]:,}' if "budget" in profile else "Unknown"
         details = "".join(f"<li>{escape(FIELDS[k][2])}: {escape(str(v))}{' (inferred)' if k in inferred else ''}</li>" for k, v in profile.items())
         details += "".join(f"<li>{escape(key.replace('_', ' ').capitalize())}: {escape(str(value))}</li>"
@@ -289,7 +299,7 @@ def render(records, sort, first_name="", public=False, lot=5, vehicle=1, manage=
         summary = " · ".join(context) or "Expand for saved details"
         rows.append(
             f'{row_start}<details><summary>{label}</summary><ul>{details or "<li>No confirmed fields</li>"}</ul></details></td>'
-            f'<td class="context">{summary}<small class="phone-fit">{score} fit · {result["matches"]}/{result["total"]} matched</small></td><td>{score}{" · provisional" if inferred else ""}</td><td>{result["matches"]} matched · {result["total"]}/{len(PREFERENCE_FIELDS)} known</td>'
+            f'<td class="context">{summary}<span class="phone-fit">{meter}</span></td><td>{meter}</td><td>{result["matches"]} matched · {result["total"]}/{len(PREFERENCE_FIELDS)} known</td>'
             f'<td>{budget}</td><td>{result["financial"]}</td><td>{result["action"]}</td>'
             f'<td>{stamp}</td>{actions}</tr>'
         )
