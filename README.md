@@ -1,14 +1,16 @@
 # Unicorn Car Finder
 
-A buyer describes the job their next car needs to do. Unicorn Car Finder turns that conversation into a profile, finds a vehicle in a simulated lot, and shows how much evidence supports the match. The dealer can select one car and see which buyers in the classroom have the strongest match.
+**A FIN 471 project in AI context engineering by Brock, Drew and Lucas.** Used-car shoppers often enter the same filters on every site. Here, a buyer describes what they need and what they can spend. The app remembers those details and uses the latest ones each time it compares vehicles.
+
+In the presentation, one dealer has a **$10,000 AWD SUV**. Claire wants an SUV for the mountains and has a $10,000 budget. Dan has $80,000 and wants a truck. Claire is the more promising match because the SUV fits both her intended use and her budget.
+
+[Classroom presentation (PDF)](docs/classroom-presentation.pdf) · [One-page executive summary (PDF)](docs/executive-summary.pdf) · [Try the buyer app](https://unicorn-car-hunt.onrender.com/join)
 
 ## DEMOS
 
-Three recorded walkthroughs, about one minute each. Each link opens an MP4.
-
-- **[1 · Mobile buyer walkthrough](https://github.com/dinozerg/unicorn-car-hunt/raw/refs/heads/main/media/unicorn-car-finder-demo.mp4)** (1:15). Follow Larry from his first-name prompt to a Ford F-150 matched to his farm work.
-- **[2 · Databricks context prompts](https://github.com/dinozerg/unicorn-car-hunt/raw/refs/heads/main/media/databricks-context-prompts.mp4)** (1:08). Keep the Subaru fixed, change the buyer’s cash and purchase limit, and watch the recommendation change while vehicle fit stays at 100%.
-- **[3 · Dealership dashboard](https://github.com/dinozerg/unicorn-car-hunt/raw/refs/heads/main/media/dealership-dashboard.mp4)** (0:44). Select a listing, compare ranked buyers and expand a row to inspect the preferences behind its score.
+- **[Mobile buyer](https://github.com/dinozerg/unicorn-car-hunt/raw/refs/heads/main/media/unicorn-car-finder-demo.mp4)** (1:15). Larry describes his farm work, reviews his saved profile and finds a Ford F-150.
+- **[Databricks context prompts](https://github.com/dinozerg/unicorn-car-hunt/raw/refs/heads/main/media/databricks-context-prompts.mp4)** (1:08). Lower the buyer’s budget and see the recommendation change for the same Subaru.
+- **[Dealership dashboard](https://github.com/dinozerg/unicorn-car-hunt/raw/refs/heads/main/media/dealership-dashboard.mp4)** (0:44). Pick one vehicle, rank the buyers and open a row to see why it matched.
 
 <p>
   <a href="media/mobile-home.png"><img src="media/mobile-home.png" width="23%" alt="First-name prompt and existing-buyer lookup"></a>
@@ -17,52 +19,61 @@ Three recorded walkthroughs, about one minute each. Each link opens an MP4.
   <a href="media/walkthrough-match.jpg"><img src="media/walkthrough-match.jpg" width="23%" alt="Larry’s top match, a 2014 Ford F-150"></a>
 </p>
 
-Larry says he hauls bales and has **$20,000 for a down payment**. His saved profile distinguishes the truck he explicitly requested from the roomy cargo space the assistant inferred. Both criteria match a **$12,700 Ford F-150**. The result shows **100% fit · 2 of 2 matched** and **funding not established**. Larry has yet to say how he will pay or set an overall purchase limit.
+## How the project meets the FIN 471 criteria
 
-### Two views of the same decision
+| Grading criterion | What the team demonstrated |
+| --- | --- |
+| **FinTech idea and innovation (40 pts)** | The slides connect used-car shopping to the “market for lemons.” A seller may know more about a car’s condition than a buyer. Buyer context helps answer a different part of the purchase decision. Does the car suit the buyer, and does it fit their budget? Condition still needs independent verification. [Presentation, slides 3–5 and 10–14](docs/classroom-presentation.pdf) |
+| **Prototype development and functionality (90 pts)** | A buyer can join by phone, describe their needs, return to a saved profile and find their top match. A presenter can rank buyers for one listing and record a simulated sale that removes it from the lot. [Buyer app](https://unicorn-car-hunt.onrender.com/join) · [Classroom dashboard](https://unicorn-car-hunt.onrender.com/dashboard) |
+| **Testing, validation and feasibility (50 pts)** | The same Outback produced **21 holds, 8 shortlists and 1 recommendation to explore alternatives** across 30 simulated buyers. The engine and app have 37 automated tests. These results show the rules respond to different buyers. Real sales would require verified listings, ownership costs and privacy controls. [Validation and test results](#validation-and-test-results) |
+| **Final presentation and communication (50 pts)** | The slides explain the buyer and seller perspectives, walk through a financing example, and use a QR code to bring the class into the working app. The three recordings let a reviewer replay each view. [Slide deck](docs/classroom-presentation.pdf) · [Demos](#demos) |
+| **Teamwork, deliverables and reflection (20 pts)** | Brock, Drew and Lucas are credited in the slides. The repository includes the working code, recordings, presentation, executive summary and a reflection on what the team learned. [Executive summary](docs/executive-summary.pdf) · [Project reflection](#project-reflection) |
 
-**Databricks context demo.** The buyer lowers the purchase cap on the same $9,500 Outback. The before-and-after panel keeps fit at 100%, shows the new $4,000 cap and changes the decision to **Hold**. [Watch the context demo](https://github.com/dinozerg/unicorn-car-hunt/raw/refs/heads/main/media/databricks-context-prompts.mp4)
+## What changes when the buyer shares more?
 
-[![Databricks conversation and decision panel showing 100% fit, a $4,000 purchase cap and a cash shortfall](media/context-prompt-preview.jpg)](media/context-prompt-preview.jpg)
+**A preference and a spending limit answer different questions.** In the mobile demo, Larry asks for a truck and volunteers a $20,000 down payment. The app saves the truck preference and marks roomy cargo space as an inference from hauling bales. A $12,700 Ford F-150 matches both known preferences. His funding status stays open until he explains how he plans to pay.
 
-**Dealer dashboard.** Larry appears on the other side of the comparison. The Outback has room for cargo, but its wagon body differs from the truck he requested. It meets one of his two preferences. His row shows **50%**. The presenter can inspect the evidence for each buyer before assigning a simulated sale. [Watch the dashboard demo](https://github.com/dinozerg/unicorn-car-hunt/raw/refs/heads/main/media/dealership-dashboard.mp4)
+In the Databricks demo, a buyer lowers the purchase cap to **$4,000**. The **$9,500 Outback** still matches every known vehicle preference, but the recommendation changes to **Hold**.
 
-[![Selected Subaru Outback above the Best fit buyer table, with ranked buyers, match percentages, criteria and funding](media/dashboard-preview.jpg)](media/dashboard-preview.jpg)
+[![Databricks decision panel showing 100% fit, a $4,000 purchase cap and a cash shortfall](media/context-prompt-preview.jpg)](media/context-prompt-preview.jpg)
 
-## Run the classroom demo
+**The dealer can ask the question in reverse.** Select that Outback and Larry’s fit drops to **50%**. Its roomy cargo area matches, while its wagon body differs from the truck he wants.
 
-| View | Entry point | What to try |
-| --- | --- | --- |
-| Student phone | [Join as a buyer](https://unicorn-car-hunt.onrender.com/join) · [Project the QR code](https://unicorn-car-hunt.onrender.com/join-qr.png) | Use a fictional first name. Select any body styles and describe a need. After a refresh, use the same name and **Existing buyer on this browser** to recall the profile. |
-| Public dashboard | [Classroom buyers](https://unicorn-car-hunt.onrender.com/dashboard) | Open **Find me on the dashboard** from the phone to see a top match in a new tab. Select a different vehicle to update the class rankings. |
-| Databricks buyer demo | [Preset context prompts](https://unicorn-car-hunt-7474647346299801.aws.databricksapps.com/) | Sign in to Databricks. Choose a preset, edit the text and send it. Change one financial constraint and compare the decisions. |
-| Dealer controls | [Presenter dashboard](https://unicorn-car-hunt-7474647346299801.aws.databricksapps.com/presenter) · [Manage saved records](https://unicorn-car-hunt-7474647346299801.aws.databricksapps.com/presenter/records) | Sign in as an authorized presenter. Set **Cars in the lot** to **1** after the class joins, select a buyer and confirm the sale. The purchase appears in the buyer’s profile and the listing leaves available inventory. |
+[![Dealer dashboard showing the selected Outback and its ranked buyers, with the criteria and funding behind each result](media/dashboard-preview.jpg)](media/dashboard-preview.jpg)
 
-The default lot contains **300 distinct year, make and model combinations** across eight body styles. The dashboard accepts 1–1,000 listings and keeps a stable ID for each unit. **Best fit buyer** ranks known vehicle preferences. **Highest budget** ranks buyers who specified both a budget and an interest in the selected body style. The default 300 average about $25,466, with a median of $22,000. The mix includes everyday commuters, work trucks and a Lamborghini Huracán. Asking prices and mileage are simulated. [View the Huracán](https://unicorn-car-hunt.onrender.com/dashboard?lot=300&vehicle=17&tab=fit#inventory) · [Inspect the catalog](Unicorn_Car_Hunt_Free_Hosting/native/dealer_catalog.csv)
+## Try it in class
 
-## Executive summary · FIN 471
+- **Join or return.** Use a fictional first name. To recall a saved profile, use the same browser and select **Existing buyer on this browser**. **Find me on the dashboard** opens the buyer’s match in a new tab. [Join by phone](https://unicorn-car-hunt.onrender.com/join) · [Classroom QR code](https://unicorn-car-hunt.onrender.com/join-qr.png)
+- **Compare buyers.** The default lot has 300 distinct year, make and model combinations across eight body styles. Select a listing for **Best fit buyer**, or rank budgets among buyers who want that body style. [Public dashboard](https://unicorn-car-hunt.onrender.com/dashboard) · [Example Lamborghini listing](https://unicorn-car-hunt.onrender.com/dashboard?lot=300&vehicle=17&tab=fit#inventory)
+- **Run the presenter demo.** Sign in to Databricks to edit a preset prompt and compare before and after. An authorized presenter can also reduce the lot to one car after buyers join, select a buyer and confirm the sale. [Context prompts](https://unicorn-car-hunt-7474647346299801.aws.databricksapps.com/) · [Presenter dashboard](https://unicorn-car-hunt-7474647346299801.aws.databricksapps.com/presenter) · [Manage records](https://unicorn-car-hunt-7474647346299801.aws.databricksapps.com/presenter/records)
 
-Vehicle shopping combines a fit decision with a financing decision. A marketplace can filter listings by seat count and price. The harder question is how “I haul bales” translates into a preference the buyer can confirm, or what “I have $20,000 down” tells a dealer about readiness to buy. The prototype captures each fact once, lets the buyer correct it and uses the same evidence on both sides of the transaction.
+## Project reflection
 
-The engine checks up to eight vehicle preferences — body style, drivetrain, fuel, transmission, minimum seats, cargo space, maximum mileage and minimum fuel economy. It divides matches by the number of known preferences, displays that denominator and flags estimates as provisional. The following comparison holds the five-seat, AWD **2014 Subaru Outback** and its **$9,500** asking price constant.
+The hardest design choice was deciding what to remember. Larry’s phrase “haul bales” supports a tentative cargo preference. His $20,000 down payment says nothing about the maximum price he is willing to pay. Showing **2 of 2 known preferences matched** alongside the funding status lets a buyer see both what the assistant learned and what it still needs to ask.
 
-| Buyer context | Vehicle fit | Funding at asking price | Decision |
-| --- | --- | --- | --- |
-| “I’m looking for a car.” | Unknown | Unknown | Clarify context |
-| Wants AWD and at least five seats. Cash and purchase limit are $12,000. | 100% · 2 of 2 | Cash covers price | Shortlist / verify |
-| Same vehicle preferences. Cash and purchase limit drop to $7,000. | 100% · 2 of 2 | $2,500 short | Hold — constraint fails |
+## Technical deep dive
 
-For financing, the engine uses the down payment, APR and term to estimate a monthly payment and checks it against a stated cap. Taxes, fees, insurance and repairs are outside the estimate. A real purchase would also require verifying condition, availability and financing terms. [Fit and payment calculations](Unicorn_Car_Hunt_Free_Hosting/native/engine.py)
+### How context reaches the model
 
-## Context engineering architecture
-
-Four inputs shape a decision. System instructions define what the assistant can infer. The current conversation captures revisions. Saved buyer memory carries preferences across sessions. The selected listing supplies the specifications and asking price against which the engine can test those preferences.
+Slide 14 describes context engineering as choosing what the model sees each time it responds. In this app that includes instructions, the current conversation, facts the buyer has already shared and the selected listing. If the buyer corrects a detail, the next comparison uses the revised profile. [Classroom presentation](docs/classroom-presentation.pdf)
 
 ![System instructions, short-term conversation, long-term buyer memory and retrieved vehicle data feed the context engineering process](media/context-inputs.png)
 
 1. **Extract.** The Render gateway forwards the buyer’s message to the Databricks App. A LangGraph workflow calls Claude Sonnet 4.6 through Databricks Model Serving. The extractor receives the previous profile and current message, then proposes field updates. [Agent workflow](Unicorn_Car_Hunt_Free_Hosting/native/agent.py)
 2. **Validate and persist.** Python checks allowed fields and values. Explicit corrections override older values. Qualitative estimates retain an inferred label. Volunteered details that do not fit a field are stored in the profile’s `volunteered_context` list. Lakebase stores both conversation checkpoints and longer-lived buyer memory, so a returning buyer can start a fresh thread with their saved profile. [Profile schema and update rules](Unicorn_Car_Hunt_Free_Hosting/native/context_profile.py)
 3. **Rank and explain.** Python evaluates available listings against the profile or buyers against a selected listing. The dashboard exposes the criteria, funding status and resulting action. A confirmed sale updates the buyer’s profile and marks the listing sold in one database transaction. [Rankings](Unicorn_Car_Hunt_Free_Hosting/native/presenter.py) · [Sale transaction](Unicorn_Car_Hunt_Free_Hosting/native/sales.py)
+
+### How fit and affordability are calculated
+
+The engine checks body style, drivetrain, fuel, transmission, minimum seats, cargo space, maximum mileage and minimum fuel economy. Fit is the share of **known** preferences the vehicle matches. With no known preferences, the result is **Unknown**.
+
+| Same $9,500 AWD Outback | Fit | Funding | Recommendation |
+| --- | --- | --- | --- |
+| Buyer has shared no vehicle preferences or budget | Unknown | Unknown | Clarify context |
+| Buyer wants AWD and at least five seats, with $12,000 in cash and a $12,000 purchase cap | 100% (2 of 2) | Cash covers asking price | Shortlist / verify |
+| Same preferences, with cash and cap both reduced to $7,000 | 100% (2 of 2) | $2,500 short | Hold |
+
+For financing, the engine calculates a monthly payment from the asking price, down payment, APR and term, then compares it with the buyer’s stated monthly limit. In the presentation, a $10,000 loan at 11% for 60 months costs about $217 per month. The estimate excludes taxes, fees, insurance and repairs. [Presentation, slides 17–19](docs/classroom-presentation.pdf) · [Decision engine](Unicorn_Car_Hunt_Free_Hosting/native/engine.py)
 
 ### Deployment requirements
 
@@ -92,20 +103,17 @@ The original marketplace comparison explains why the project starts with the buy
 
 The delivered app uses the decision engine shown on the left. The team implemented the public QR entry point with Render and FastAPI, enabled Lakebase persistence and bundled the inventory with the app. The deployment requirements above describe the running design.
 
-## Validation and project notes
+### Validation and test results
 
-- **Test coverage.** The 11 engine tests and 26 application tests cover financial constraints, missing preferences, profile corrections, same-browser recovery, selected-vehicle ranking, inventory uniqueness and presenter permissions. [Engine tests](Unicorn_Car_Hunt_Free_Hosting/native/test_engine.py) · [Application tests](Unicorn_Car_Hunt_Free_Hosting/tests/)
-- **Controlled cohort.** Evaluating the same Outback against 30 synthetic buyers produced 21 holds, eight shortlists for verification and one recommendation to explore alternatives. The cohort exercises the rules under different constraints. Actual purchase behavior would need a study with real buyers. [Cohort data](Unicorn_Car_Hunt_Free_Hosting/native/simulated_buyers.csv)
-- **Classroom checks.** In the project’s live checks, same-browser lookup recovered a fictional buyer’s AWD preference and $12,000 budget after refresh. Reducing the lot from 300 to one preserved the buyer count. Selecting a different vehicle updated fit, and shuffling preserved the ranking tab.
-- **Design lesson.** Showing the denominator makes a 100% score interpretable. Keeping a down payment distinct from a purchase cap makes the funding result explainable. A commercial pilot would also need real listing and condition data, measured latency and cost, consent and retention rules, and review of inferred preferences for bias. Classroom participants use fictional details. The prototype provides no credit or insurance decisions.
+- **Reproducible results.** The 30-buyer cohort holds the vehicle constant and varies preferences and finances. The 11 engine tests and 26 application tests cover missing information, financial constraints, profile updates, same-browser recovery, inventory uniqueness, ranking and presenter access. [Cohort data](Unicorn_Car_Hunt_Free_Hosting/native/simulated_buyers.csv) · [Engine tests](Unicorn_Car_Hunt_Free_Hosting/native/test_engine.py) · [Application tests](Unicorn_Car_Hunt_Free_Hosting/tests/)
+- **Classroom checks.** A same-browser lookup restored AWD and a $12,000 budget after refresh. Changing the lot from 300 vehicles to one preserved the buyer count. Selecting another listing updated fit, and shuffling preserved the ranking tab.
+- **Inventory and limits.** The simulated lot supports 1–1,000 listings with stable IDs. Prices in the default lot average $25,466, with a median of $22,000. A real pilot would need actual asking prices, inspections, consent and retention rules, checks for biased inferences, and measured service cost and latency under load. The classroom prototype uses fictional details and makes no credit decisions. [Vehicle catalog](Unicorn_Car_Hunt_Free_Hosting/native/dealer_catalog.csv)
 
-Run the two test suites from the repository root with the project dependencies installed.
+Run both suites from the repository root with the project dependencies installed.
 
 ```bash
 python -m unittest discover -s Unicorn_Car_Hunt_Free_Hosting/tests
 (cd Unicorn_Car_Hunt_Free_Hosting/native && python -m unittest test_engine)
 ```
-
-**Course submission.** This repository contains the implementation, recordings, architecture and validation evidence for the FIN 471 group project. The assignment also calls for slides, a standalone one-page executive summary and each member’s account of their contribution. Those are separate submissions.
 
 **Credits and data.** The agent adapts the Databricks classroom Lakebase memory example. Development used OpenAI Codex. EPA/DOE vehicle data informed the catalog’s model years and specifications. Photos illustrate models and may recur across years. Each photo record identifies its source, creator and license. [FuelEconomy.gov data](https://www.fueleconomy.gov/feg/download.shtml) · [Photo credits](Unicorn_Car_Hunt_Free_Hosting/native/dealer_photos.json)
