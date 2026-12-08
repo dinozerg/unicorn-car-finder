@@ -24,6 +24,12 @@ button{background:#e9f4f0;color:#152322;font:600 23px/1 system-ui;border:0;borde
 #skip{background:none;color:inherit;font:inherit;text-decoration:underline;width:auto;padding:0 7px}
 #lookup{display:block;color:#b0e6dc;font-size:.85rem;margin:6px auto 0;width:fit-content}
 #lookup[hidden]{display:none}
+#ideas{margin:12px auto 0;width:fit-content;max-width:100%;color:#bdc5c8;font-size:.92rem}
+#ideas summary{cursor:pointer;text-align:center;padding:6px}
+#ideas ul{margin:6px 0;padding-left:22px;line-height:1.5}
+#messages:not(:empty) + form #ideas,#messages:not(:empty) + form #freeform-hint{display:none}
+#freeform-hint{margin:0 0 12px}
+#composer .opening{margin-bottom:8px}
 </style></head>
 <body><main>
 <header><h1>Unicorn Car Hunt</h1><a id="lookup" target="_blank" rel="noopener" hidden>Find me on the dashboard ↗</a></header>
@@ -33,9 +39,15 @@ button{background:#e9f4f0;color:#152322;font:600 23px/1 system-ui;border:0;borde
 <p class="hint" id="name-hint">Share this name on the public dashboard. <button type="button" id="skip">Skip</button></p>
 <p class="hint" role="status" id="name-status"></p></form>
 <section id="messages" role="log" aria-live="polite" aria-label="Conversation"></section>
-<form id="composer" hidden><h2 class="opening"><label for="context">What do you like to do for fun?</label></h2><p id="status" role="status"></p><div class="bar">
-<textarea id="context" rows="1" maxlength="1200" aria-label="Message" placeholder="Message…"></textarea>
-<button id="send" type="submit" aria-label="Send" disabled>↑</button></div></form>
+<form id="composer" hidden><h2 class="opening"><label for="context">Tell me about yourself.</label></h2><p class="hint" id="freeform-hint">Write anything you like. I’ll pick out the details that matter for your car search.</p><p id="status" role="status"></p><div class="bar">
+<textarea id="context" rows="1" maxlength="1200" aria-label="Message" aria-describedby="freeform-hint" placeholder="Type anything…"></textarea>
+<button id="send" type="submit" aria-label="Send" disabled>↑</button></div>
+<details id="ideas"><summary>Need a starting point?</summary>
+<ul><li>What do you like to do for fun?</li>
+<li>What’s a typical week like? Who or what usually comes along?</li>
+<li>What area do you live in, and what are the roads or weather like?</li>
+<li>What stage of life are you in? Share your age if you like.</li>
+<li>What would you feel comfortable spending, if you bought a car?</li></ul></details></form>
 </main><script>
 const field = document.querySelector('#context');
 const send = document.querySelector('#send');
