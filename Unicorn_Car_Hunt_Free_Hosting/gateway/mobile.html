@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#101820">
+<title>Unicorn Car Hunt</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,system-ui,sans-serif;color:#eef5f7;background:#101820}
+*{box-sizing:border-box}body{margin:0}main{width:min(100%,680px);margin:auto;height:100vh;height:100dvh;display:flex;flex-direction:column;padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+header{padding:calc(18px + env(safe-area-inset-top)) 0 14px;border-bottom:1px solid #31454b}h1{margin:0;font-size:clamp(22px,5vw,29px);letter-spacing:-.04em}
+#messages{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px 0}
+.message{max-width:90%;width:fit-content;margin:10px 0;padding:12px 14px;background:#20313b;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+.mine{margin-left:auto;background:#17594e}.speaker{display:block;font-size:.75rem;font-weight:700;color:#b0e6dc;margin-bottom:3px}
+form{padding:4px 0 max(14px,env(safe-area-inset-bottom));flex:none}
+.bar{display:flex;align-items:flex-end;gap:8px;background:#192a34;border:1px solid #65807e;border-radius:20px;padding:8px}.bar:focus-within{outline:2px solid #83e6cf}
+textarea{flex:1;min-width:0;resize:none;max-height:28vh;min-height:46px;margin:0;padding:10px 5px;border:0;background:transparent;color:inherit;font:inherit;font-size:16px;line-height:1.4;outline:0}textarea::placeholder{color:#becdcf}
+button{background:#83e6cf;color:#102721;font:inherit;font-weight:700;border:0;border-radius:14px;min-height:46px;padding:0 15px}button:disabled{opacity:.5}
+#status{margin:0;color:#bbcacd;font-size:.9rem}#status:not(:empty){margin:6px 3px 8px}
+</style></head>
+<body><main>
+<header><h1>Unicorn Car Hunt</h1></header>
+<section id="messages" role="log" aria-live="polite" aria-label="Conversation"></section>
+<form id="composer"><p id="status" role="status"></p><div class="bar">
+<textarea id="context" rows="2" maxlength="1200" aria-label="Your fictional buyer context" placeholder="Tell me about your fictional buyer and what matters in a car…"></textarea>
+<button id="send" type="submit" disabled>Send</button></div></form>
+</main><script>
+const field = document.querySelector('#context');
+const send = document.querySelector('#send');
+const messages = document.querySelector('#messages');
+const statusLine = document.querySelector('#status');
+let initialized = false;
+let busy = false;
+
+function updateComposer() {
+  send.disabled = busy || !field.value.trim();
+  field.style.height = 'auto';
+  field.style.height = field.scrollHeight + 'px';
+}
+function appendMessage(speaker, text, mine) {
+  const bubble = document.createElement('p');
+  bubble.className = mine ? 'message mine' : 'message';
+  const label = document.createElement('span');
+  label.className = 'speaker';
+  label.textContent = speaker;
+  bubble.append(label, document.createTextNode(text));
+  messages.append(bubble);
+  messages.scrollTop = messages.scrollHeight;
+  return bubble;
+}
+async function request(path, options) {
+  const response = await fetch(path, {credentials:'same-origin', cache:'no-store', ...options});
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    if (response.status === 409) initialized = false;
+    throw new Error(response.status === 429 ? 'The classroom is busy or the turn limit was reached. Try again later.' :
+                    response.status === 409 ? 'Your session expired. Tap Send to reconnect.' :
+                    'Could not complete this message. Your text is still here.');
+  }
+  return body;
+}
+field.addEventListener('input', updateComposer);
+document.querySelector('#composer').addEventListener('submit', async event => {
+  event.preventDefault();
+  const text = field.value.trim();
+  if (!text || busy) return;
+  busy = true;
+  field.readOnly = true;
+  updateComposer();
+  const pending = appendMessage('You', text, true);
+  try {
+    if (!initialized) {
+      statusLine.textContent = 'Connecting…';
+      await request('/api/session');
+      initialized = true;
+    }
+    statusLine.textContent = 'Thinking…';
+    const result = await request('/api/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({message:text})});
+    if (typeof result.answer !== 'string') throw new Error('No reply was received. Your text is still here.');
+    appendMessage('Unicorn Car Hunt', result.answer, false);
+    field.value = '';
+    statusLine.textContent = '';
+  } catch (error) {
+    pending.remove();
+    statusLine.textContent = error instanceof TypeError ? 'Connection interrupted. Your text is still here.' : error.message;
+  } finally {
+    busy = false;
+    field.readOnly = false;
+    updateComposer();
+  }
+});
+</script></body></html>

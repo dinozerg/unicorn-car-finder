@@ -25,6 +25,14 @@ MAX_PER_MINUTE=int(os.getenv('UNICORN_GATEWAY_REQUESTS_PER_MINUTE','180'))
 def home():
     return FileResponse(Path(__file__).with_name('chat.html'),headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY'})
 
+@app.get('/join')
+def mobile_chat():
+    return FileResponse(Path(__file__).with_name('mobile.html'), headers={'Cache-Control':'no-store'})
+
+@app.get('/join-qr.png')
+def mobile_qr():
+    return FileResponse(Path(__file__).with_name('join-qr.png'), media_type='image/png')
+
 @app.get('/presenter-sign-in')
 def presenter_sign_in():
     return RedirectResponse('/dashboard', status_code=303, headers={'Cache-Control':'no-store'})
