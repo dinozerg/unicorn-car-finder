@@ -155,7 +155,7 @@ class Agent:
     async def close(self):
         await self.stack.aclose()
     async def run_agent(self,query,thread_id,user_id):
-        config={'configurable':{'thread_id':thread_id,'user_id':user_id},'recursion_limit':16}
+        config={'configurable':{'thread_id':thread_id,'user_id':user_id},'metadata':{'user_id':user_id},'recursion_limit':16}
         result=await self.graph.ainvoke({'messages':[{'role':'user','content':query}]},config)
         content=result['messages'][-1].content
         if isinstance(content,list):

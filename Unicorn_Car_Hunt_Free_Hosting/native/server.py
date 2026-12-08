@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request, Response, HTTPException
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
-from presenter import router as presenter_router
+from presenter import buyer_write, router as presenter_router
 from itsdangerous import URLSafeTimedSerializer, BadSignature
 
 COOKIE = 'unicorn_session'
@@ -110,14 +110,15 @@ async def get_sharing(request: Request):
 async def set_sharing(body: Sharing, request: Request):
     store, namespace = sharing_context(request)
     name = body.name.strip()
-    if not name:
-        await store.adelete(namespace, "sharing")
-        return Sharing().model_dump()
-    if not name[0].isalpha() or not all(c.isalpha() or c in " ’'-" for c in name):
-        raise HTTPException(422, "Use a first name or nickname.")
-    settings = {"name": name, "share_profile": body.share_profile}
-    await store.aput(namespace, "sharing", settings, index=False)
-    return settings
+    with buyer_write(namespace[1]):
+        if not name:
+            await store.adelete(namespace, "sharing")
+            return Sharing().model_dump()
+        if not name[0].isalpha() or not all(c.isalpha() or c in " ’'-" for c in name):
+            raise HTTPException(422, "Use a first name or nickname.")
+        settings = {"name": name, "share_profile": body.share_profile}
+        await store.aput(namespace, "sharing", settings, index=False)
+        return settings
 
 
 @app.post('/api/new-thread')
@@ -149,9 +150,10 @@ async def chat(body:ChatRequest,request:Request,response:Response):
                 raise HTTPException(429,'Classroom demonstration turn limit reached.')
             total+=1; counts[user]=counts.get(user,0)+1; busy.add(user); admitted=True
         start=time.monotonic()
-        answer=await request.app.state.agent.run_agent(message,thread,user)
-        return {'answer':answer, 'context':await request.app.state.agent.snapshot(user),
-                'elapsed_ms':round((time.monotonic()-start)*1000)}
+        with buyer_write(user):
+            answer=await request.app.state.agent.run_agent(message,thread,user)
+            return {'answer':answer, 'context':await request.app.state.agent.snapshot(user),
+                    'elapsed_ms':round((time.monotonic()-start)*1000)}
     except HTTPException: raise
     except Exception:
         logger.error('Agent turn failed; inspect restricted workspace logs and traces.')

@@ -2,6 +2,7 @@
 import hashlib
 import json
 import os
+from contextlib import contextmanager
 from collections import Counter
 from datetime import datetime, timezone
 from html import escape
@@ -10,12 +11,13 @@ from string import Template
 from uuid import UUID
 from typing import Literal
 
+LotSize = Literal["1", "100", "1000"]
 Sort = Literal["fit", "coverage", "readiness", "name"]
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 
-from engine import FIELDS, PREFERENCE_FIELDS, PRESETS, TARGET, assess, normalize
+from engine import FIELDS, PREFERENCE_FIELDS, PRESETS, TARGET, assess, normalize, dealer_inventory, rank_cars
 
 
 def require_presenter(request: Request):
@@ -23,6 +25,22 @@ def require_presenter(request: Request):
     identities = request.headers.getlist("x-forwarded-user")
     if len(identities) != 1 or identities[0] not in allowed:
         raise HTTPException(403, "Presenter access required")
+
+
+# The classroom app runs one async worker. Reserve the buyer across each
+# mutating operation so deletion cannot race a running turn or sharing update.
+active_buyers = set()
+
+
+@contextmanager
+def buyer_write(buyer):
+    if buyer in active_buyers:
+        raise HTTPException(409, "This buyer is being updated. Try again shortly.")
+    active_buyers.add(buyer)
+    try:
+        yield
+    finally:
+        active_buyers.remove(buyer)
 
 
 router = APIRouter()
@@ -54,8 +72,13 @@ private_query = f"""
           AND (expires_at IS NULL OR expires_at > CURRENT_TIMESTAMP)
         GROUP BY prefix
     )
+    , owners AS (
+        SELECT DISTINCT 'buyers.' || (metadata ->> 'user_id') AS prefix
+        FROM unicorn_memory.checkpoints
+        WHERE (metadata ->> 'user_id') ~ '^[0-9a-f]{{8}}(-[0-9a-f]{{4}}){{3}}-[0-9a-f]{{12}}$'
+    )
     SELECT prefix, content, updated_at, settings, facts.facts
-    FROM dashboard FULL JOIN facts USING (prefix) ORDER BY prefix
+    FROM dashboard FULL JOIN facts USING (prefix) FULL JOIN owners USING (prefix) ORDER BY prefix
 """
 
 
@@ -103,7 +126,32 @@ def sort_buyers(buyers, sort):
     return sorted(buyers, key=order)
 
 
-def render(records, sort, first_name="", public=False):
+def dealer_results(visible, size):
+    inventory = dealer_inventory(int(size))
+    rows = []
+    for label, profile, _, _, kind, *_ in visible:
+        if kind == "name_only":
+            continue
+        buyer = escape(label) + (" · Fictional example" if kind == "demo" else "")
+        if not any(key in profile for key in PREFERENCE_FIELDS):
+            detail = "More vehicle preferences needed."
+        else:
+            car, result = rank_cars(profile, inventory)[0]
+            if result["blocked"]:
+                detail = "No listing meets the buyer’s known hard constraints."
+            else:
+                checks = ", ".join(escape(check["criterion"]) for check in result["checks"] if check["match"])
+                detail = (f'<strong>{escape(car["name"])}</strong> · {car["id"]} · '
+                          f'${car["price"]:,} · {car["miles"]:,} miles<br>'
+                          f'{result["matches"]}/{result["total"]} known preferences match ({result["score"]}%)'
+                          f' · {result["financial"]} · {result["action"]}')
+                if checks:
+                    detail += f"<br>Matches: {checks}"
+        rows.append(f"<tr><td>{buyer}</td><td>{detail}</td></tr>")
+    return "".join(rows) or '<tr><td colspan="2">No eligible profiles in this view.</td></tr>'
+
+
+def render(records, sort, first_name="", public=False, lot="1"):
     saved = [(row[0], row[1], row[2]) for row in records if row[1] is not None]
     buyers, distributions = build_view(saved, sort)
     by_label = {row[0]: row for row in buyers}
@@ -117,9 +165,9 @@ def render(records, sort, first_name="", public=False):
         if public and not name:
             continue
         if content is None or (public and settings.get("share_profile") is not True):
-            if name or facts:
+            if name or facts or not public:
                 visible.append((name or label, {}, assess(TARGET, {}), None,
-                                "buyer" if facts else "name_only", buyer_id, facts))
+                                "buyer" if facts or not name else "name_only", buyer_id, facts))
         else:
             _, profile, result, stamp = by_label[label]
             visible.append((name or label, profile, result, stamp, "buyer", buyer_id, facts))
@@ -131,10 +179,10 @@ def render(records, sort, first_name="", public=False):
         for name, profile in examples:
             visible.append((name, profile, assess(TARGET, profile), None, "demo", None, {}))
     rows = []
-    for row in sort_buyers(visible, sort):
+    visible = [row for row in sort_buyers(visible, sort)
+               if row[0].casefold().startswith(first_name.strip().casefold())]
+    for row in visible:
         label, profile, result, updated, kind, buyer_id, facts = row
-        if first_name and not label.casefold().startswith(first_name.strip().casefold()):
-            continue
         label = escape(label)
         manage = (f'<td><button type="button" data-delete="{buyer_id}" data-label="{label}">Delete</button></td>'
                   if buyer_id else "")
@@ -163,7 +211,15 @@ def render(records, sort, first_name="", public=False):
     options = "".join(f'<option value="{key}" {"selected" if key == sort else ""}>{text}</option>'
                       for key, text in [("fit", "Highest fit"), ("coverage", "Most known criteria"),
                                         ("readiness", "Financial readiness"), ("name", "First name A–Z")])
-    return template.substitute(vehicle=TARGET["name"], price=f'{TARGET["price"]:,}', miles=f'{TARGET["miles"]:,}',
+    lot_options = "".join(f'<option value="{n}" {"selected" if str(n) == lot else ""}>{n:,}</option>'
+                          for n in (1, 100, 1000))
+    inventory_section = ""
+    if lot != "1":
+        inventory_section = (f'<section><h2>Dealer lot · {int(lot):,} simulated cars</h2>'
+                             '<p>Best candidate per buyer. Known hard constraints come first, then preference fit, then price. Buyers can match the same listing.</p>'
+                             '<div class="tablebox"><table><thead><tr><th>Buyer</th><th>Best inventory match</th></tr></thead>'
+                             f'<tbody>{dealer_results(visible, lot)}</tbody></table></div></section>')
+    return template.substitute(lot_options=lot_options, inventory_section=inventory_section, vehicle=TARGET["name"], price=f'{TARGET["price"]:,}', miles=f'{TARGET["miles"]:,}',
                                total=len(buyers), matched=sum(r["total"] > 0 and r["matches"] == r["total"] for _, _, r, _ in buyers),
                                budgeted=sum("budget" in p for _, p, _, _ in buyers),
                                refreshed=datetime.now(timezone.utc).strftime("%H:%M:%S UTC"),
@@ -173,32 +229,45 @@ def render(records, sort, first_name="", public=False):
                                groups="".join(groups) if buyers else "<li>No preferences recorded.</li>")
 
 
-async def dashboard_page(request, sort, first_name, *, public):
+async def dashboard_page(request, sort, first_name, *, public, lot):
     try:
         records = await read_profiles(request.app.state.agent.store, public=public)
-        return HTMLResponse(render(records, sort, first_name, public), headers={"Cache-Control": "no-store"})
+        from starlette.concurrency import run_in_threadpool
+        html = await run_in_threadpool(render, records, sort, first_name, public, lot)
+        return HTMLResponse(html, headers={"Cache-Control": "no-store"})
     except Exception:
         raise HTTPException(503, "Buyer profiles could not be loaded. Refresh to retry.") from None
 
 
 @router.get("/presenter", response_class=HTMLResponse, dependencies=[Depends(require_presenter)])
-async def dashboard(request: Request, sort: Sort = "fit", first_name: str = ""):
-    return await dashboard_page(request, sort, first_name, public=False)
+async def dashboard(request: Request, sort: Sort = "fit", first_name: str = "", lot: LotSize = "1"):
+    return await dashboard_page(request, sort, first_name, public=False, lot=lot)
 
 
 @router.get("/api/classroom", response_class=HTMLResponse)
-async def classroom(request: Request, sort: Sort = "fit", first_name: str = ""):
-    return await dashboard_page(request, sort, first_name, public=True)
+async def classroom(request: Request, sort: Sort = "fit", first_name: str = "", lot: LotSize = "1"):
+    return await dashboard_page(request, sort, first_name, public=True, lot=lot)
 
 @router.delete("/presenter/buyers/{buyer_id}", dependencies=[Depends(require_presenter)])
 async def delete_buyer(buyer_id: UUID, request: Request):
-    # Both namespaces are removed in one SQL statement. Duplicate first names
-    # never affect selection, and repeating a completed deletion is harmless.
-    async with request.app.state.agent.store._lakebase.connection() as connection:
-        await connection.execute(
-            "DELETE FROM unicorn_memory.store WHERE prefix IN (%s, %s)",
-            (f"buyers.{buyer_id}", f"classroom.{buyer_id}"),
-        )
+    user = str(buyer_id)
+    with buyer_write(user):
+        async with request.app.state.agent.store._lakebase.connection() as connection:
+            async with connection.transaction():
+                from psycopg.rows import tuple_row
+                async with connection.cursor(row_factory=tuple_row) as cursor:
+                    await cursor.execute(
+                        "SELECT DISTINCT thread_id FROM unicorn_memory.checkpoints "
+                        "WHERE metadata ->> 'user_id' = %s", (user,))
+                    threads = [row[0] for row in await cursor.fetchall()]
+                    for table in ("checkpoint_writes", "checkpoint_blobs", "checkpoints"):
+                        await cursor.execute(
+                            f"DELETE FROM unicorn_memory.{table} WHERE thread_id = ANY(%s::text[])",
+                            (threads,))
+                    # The store_vectors foreign key cascades on deletion.
+                    await cursor.execute(
+                        "DELETE FROM unicorn_memory.store WHERE prefix IN (%s, %s)",
+                        (f"buyers.{user}", f"classroom.{user}"))
     return {"deleted": True}
 
 @router.get("/manage-buyers")

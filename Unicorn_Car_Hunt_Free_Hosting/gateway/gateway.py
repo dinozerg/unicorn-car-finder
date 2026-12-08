@@ -64,13 +64,13 @@ def classroom_rate_limit():
 
 
 @app.get('/dashboard')
-async def public_dashboard(sort: Literal['fit','coverage','readiness','name'] = 'fit', first_name: str = ''):
+async def public_dashboard(sort: Literal['fit','coverage','readiness','name'] = 'fit', first_name: str = '', lot: Literal['1','100','1000'] = '1'):
     if limited := classroom_rate_limit():
         return limited
     try:
         headers = await run_in_threadpool(auth_headers)
         async with httpx.AsyncClient(timeout=30, follow_redirects=False) as client:
-            page = await client.get(APP_URL + '/api/classroom', params={'sort': sort, 'first_name': first_name[:60]}, headers=headers)
+            page = await client.get(APP_URL + '/api/classroom', params={'sort': sort, 'first_name': first_name[:60], 'lot': lot}, headers=headers)
         if page.status_code == 200 and page.headers.get('content-type','').split(';')[0] == 'text/html':
             return Response(page.content, media_type='text/html', headers={
                 'Cache-Control':'no-store', 'X-Content-Type-Options':'nosniff', 'X-Frame-Options':'DENY'

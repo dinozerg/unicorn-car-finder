@@ -88,7 +88,7 @@ class PresenterTests(unittest.TestCase):
             self.assertEqual(page.status_code, 200)
             self.assertIn("Classroom buyers", page.text)
             upstream.get.assert_awaited_once_with(gateway.APP_URL + "/api/classroom",
-                                                  params={"sort": "coverage", "first_name": ""},
+                                                  params={"sort": "coverage", "first_name": "", "lot": "1"},
                                                   headers={"Authorization": "Bearer service"})
             upstream.get.return_value = httpx.Response(302)
             self.assertEqual(public.get("/dashboard").status_code, 503)
@@ -122,7 +122,13 @@ class PresenterTests(unittest.TestCase):
         self.assertNotIn('data-delete="', public)
 
         client = TestClient(server.app)
-        connection = AsyncMock()
+        from unittest.mock import MagicMock
+        connection = MagicMock()
+        db = connection.__aenter__.return_value
+        db.transaction = MagicMock()
+        db.cursor = MagicMock()
+        cursor = db.cursor.return_value.__aenter__.return_value
+        cursor.fetchall.return_value = [("old-thread",), ("new-thread",)]
         pool = SimpleNamespace(connection=lambda: connection)
         store = SimpleNamespace(_lakebase=pool)
         path = "/presenter/buyers/" + buyer_id
@@ -131,9 +137,26 @@ class PresenterTests(unittest.TestCase):
             self.assertEqual(client.delete(path).status_code, 403)
             self.assertEqual(client.delete(path, headers={"X-Forwarded-User":"gateway"}).status_code, 403)
             self.assertEqual(client.delete(path, headers={"X-Forwarded-User":"instructor"}).status_code, 200)
-            delete = connection.__aenter__.return_value.execute
-            self.assertEqual(delete.await_args.args[1], (NAMES[0], "classroom." + buyer_id))
+            calls = cursor.execute.await_args_list
+            self.assertEqual(calls[0].args[1], (buyer_id,))
+            for call, table in zip(calls[1:4], ("checkpoint_writes", "checkpoint_blobs", "checkpoints")):
+                self.assertIn("unicorn_memory." + table + " WHERE thread_id", call.args[0])
+                self.assertEqual(call.args[1], (["old-thread", "new-thread"],))
+            self.assertEqual(calls[-1].args[1], (NAMES[0], "classroom." + buyer_id))
             self.assertEqual(TestClient(gateway.app).delete(path).status_code, 404)
+
+    def test_dealer_lot(self):
+        small = presenter.dealer_inventory(100)
+        large = presenter.dealer_inventory(1000)
+        self.assertEqual(small, large[:100])
+        self.assertEqual(len({car["id"] for car in large}), 1000)
+        page = presenter.render(RECORDS, "fit", public=True, lot="1000")
+        self.assertIn("1,000 simulated cars", page)
+        self.assertIn("LOT-", page)
+        self.assertIn("Fictional example", page)
+        self.assertNotIn(NAMES[0], page)
+        blocked = presenter.dealer_results([("Test", {"budget":1, "drive":"AWD"}, {}, None, "buyer")], "100")
+        self.assertIn("No listing meets", blocked)
 
     def test_read_failure_has_no_sensitive_detail(self):
         with patch.dict(os.environ, {"UNICORN_PRESENTER_IDS": "presenter"}), \

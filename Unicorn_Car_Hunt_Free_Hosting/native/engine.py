@@ -113,8 +113,8 @@ def assess(car, p):
     return dict(score=score, matches=matches, total=n, checks=checks, budget=budget, financial=financial, blocked=bool(blocked or seat_fail), payment=payment, action=action)
 
 
-def rank_cars(p):
-    pairs=[(c,assess(c,p)) for c in CARS]
+def rank_cars(p, inventory=CARS):
+    pairs=[(c,assess(c,p)) for c in inventory]
     return sorted(pairs,key=lambda pair:(pair[1]['blocked'], -(pair[1]['score'] if pair[1]['score'] is not None else -1),pair[0]['price']))
 
 
@@ -130,3 +130,22 @@ def cohort():
         a=assess(TARGET,p)
         rows.append({'Buyer':f'B{i+1:02}', 'Fit (%)':a['score'], 'Matches':f"{a['matches']}/{a['total']}", 'Budget ($)':p['budget'], 'Cash ($)':p['cash'], 'Drivetrain':p['drive'], 'Seats':p['seats'], 'Action':a['action'], '_blocked':a['blocked']})
     return sorted(rows,key=lambda r:(r['_blocked'],-r['Fit (%)'],r['Buyer']))
+
+
+def dealer_inventory(size):
+    """Repeatable fictional listings; larger lots extend the same catalogue."""
+    if size not in (1, 100, 1000):
+        raise ValueError("Choose 1, 100 or 1,000 simulated cars")
+    rng = random.Random(471)
+    templates = CARS + [
+        dict(name='2015 Honda Odyssey', price=10500, miles=120000, drive='FWD', seats=8, cargo='roomy', body='van', transmission='automatic', mpg=22),
+        dict(name='2016 Ford F-150', price=15500, miles=130000, drive='4WD', seats=5, cargo='roomy', body='truck', transmission='automatic', mpg=18),
+        dict(name='2015 Honda Fit', price=8800, miles=90000, drive='FWD', seats=5, cargo='small', body='hatchback', transmission='manual', mpg=33),
+    ]
+    cars = [dict(TARGET, id='LOT-0001')]
+    for number in range(2, size + 1):
+        base = templates[(number - 2) % len(templates)]
+        miles = rng.randrange(30000, 190001, 100)
+        price = round((base['price'] + (base['miles'] - miles) * .045 + rng.randint(-900, 900)) / 50) * 50
+        cars.append(dict(base, id=f'LOT-{number:04}', miles=miles, price=max(2500, price)))
+    return cars
