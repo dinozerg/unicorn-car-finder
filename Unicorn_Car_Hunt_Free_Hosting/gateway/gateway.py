@@ -5,6 +5,8 @@ Run one worker for this classroom version. The native app enforces signed sessio
 import os, re, time, threading
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
+from starlette.concurrency import run_in_threadpool
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 import httpx
@@ -25,7 +27,7 @@ def home():
 
 @app.get('/presenter-sign-in')
 def presenter_sign_in():
-    return RedirectResponse(APP_URL + '/presenter', status_code=303, headers={'Cache-Control':'no-store'})
+    return RedirectResponse('/dashboard', status_code=303, headers={'Cache-Control':'no-store'})
 
 @lru_cache(maxsize=1)
 def workspace_client():
@@ -39,17 +41,39 @@ def auth_headers():
 def healthz():
     return {'status':'gateway ready'}
 
-@app.api_route('/api/{route}',methods=['GET','POST'])
-async def forward(route:str,request:Request):
+def classroom_rate_limit():
     global window_start, requests_in_window
-    if (request.method,route) not in ROUTES:
-        return JSONResponse({'detail':'Not found'},status_code=404)
     with lock:
         now=time.monotonic()
         if now-window_start>=60: window_start=now; requests_in_window=0
         if requests_in_window>=MAX_PER_MINUTE:
             return JSONResponse({'detail':'Classroom is busy; retry shortly.'},status_code=429)
         requests_in_window+=1
+
+
+@app.get('/dashboard')
+async def public_dashboard(sort: Literal['fit','coverage','readiness'] = 'fit'):
+    if limited := classroom_rate_limit():
+        return limited
+    try:
+        headers = await run_in_threadpool(auth_headers)
+        async with httpx.AsyncClient(timeout=30, follow_redirects=False) as client:
+            page = await client.get(APP_URL + '/api/classroom', params={'sort': sort}, headers=headers)
+        if page.status_code == 200 and page.headers.get('content-type','').split(';')[0] == 'text/html':
+            return Response(page.content, media_type='text/html', headers={
+                'Cache-Control':'no-store', 'X-Content-Type-Options':'nosniff', 'X-Frame-Options':'DENY'
+            })
+    except (httpx.HTTPError, OSError):
+        pass
+    return Response('Classroom dashboard temporarily unavailable. Please refresh to retry.',
+                    status_code=503, media_type='text/plain')
+
+@app.api_route('/api/{route}',methods=['GET','POST'])
+async def forward(route:str,request:Request):
+    if (request.method,route) not in ROUTES:
+        return JSONResponse({'detail':'Not found'},status_code=404)
+    if limited := classroom_rate_limit():
+        return limited
     data=b''
     if request.method=='POST':
         if not request.headers.get('content-type','').startswith('application/json'):
@@ -59,7 +83,6 @@ async def forward(route:str,request:Request):
             if len(data)>8192: return JSONResponse({'detail':'Request too large'},status_code=413)
     try:
         # SDK manages OAuth refresh; perform blocking token work outside the event loop.
-        from starlette.concurrency import run_in_threadpool
         headers=await run_in_threadpool(auth_headers)
         headers['Accept']='application/json'
         if request.method=='POST': headers['Content-Type']='application/json'

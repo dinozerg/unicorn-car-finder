@@ -31,7 +31,14 @@ The student-facing website is hosted on Render; the AI agent, tools, and both ki
 - Signed anonymous session cookie (24h), per-user turn cap 15, total 400, simultaneous 8, gateway 180 requests/minute. These are classroom safeguards, not production distributed controls or a hard cost cap. Limits reset on process restart. A temporary signing key is generated at startup; to retain anonymous identities across backend restarts, store a strong secret in a Databricks secret resource and map it to `UNICORN_SESSION_SECRET`. The new-thread action retains memory; new-buyer creates a separate identity, not a deletion. Use fictional inputs, restrict trace access, and delete the classroom memory project after demo if no longer needed.
 - No live inventory, no consumer-credit eligibility model, no verified affordability or purchase advice. No tax, insurance or repair costs. Paid hosting does not eliminate trial quotas, model limits, or startup failures.
 
-## Presenter dashboard
+## Classroom dashboard
+
+Render serves the public classroom view at `/dashboard`. It fetches the fixed
+read-only native `/api/classroom` endpoint using the gateway service identity.
+Anyone can expand a fictional buyer to view validated preferences and finances.
+Chat messages, memory notes and raw buyer identifiers stay outside this view.
+
+### Direct presenter access
 
 Open `/presenter` on the authenticated Databricks App. Set
 `UNICORN_PRESENTER_IDS` in the native app configuration to the space-separated

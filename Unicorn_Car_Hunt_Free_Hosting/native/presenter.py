@@ -22,7 +22,7 @@ def require_presenter(request: Request):
         raise HTTPException(403, "Presenter access required")
 
 
-router = APIRouter(dependencies=[Depends(require_presenter)])
+router = APIRouter()
 template = Template(Path(__file__).with_name("presenter.html").read_text())
 query = """
     SELECT prefix, value::jsonb ->> 'content', updated_at
@@ -94,13 +94,15 @@ def render(records, sort):
                       for key, text in [("fit", "Highest fit"), ("coverage", "Most known criteria"),
                                         ("readiness", "Financial readiness")])
     return template.substitute(vehicle=TARGET["name"], price=f'{TARGET["price"]:,}', miles=f'{TARGET["miles"]:,}',
-                               total=len(buyers), budgeted=sum("budget" in p for _, p, _, _ in buyers),
+                               total=len(buyers), matched=sum(r["total"] > 0 and r["matches"] == r["total"] for _, _, r, _ in buyers),
+                               budgeted=sum("budget" in p for _, p, _, _ in buyers),
                                refreshed=datetime.now(timezone.utc).strftime("%H:%M:%S UTC"),
                                options=options, rows="".join(rows) or '<tr><td colspan="7">No saved buyer profiles yet.</td></tr>',
                                groups="".join(groups) if buyers else "<li>No preferences recorded.</li>")
 
 
-@router.get("/presenter", response_class=HTMLResponse)
+@router.get("/presenter", response_class=HTMLResponse, dependencies=[Depends(require_presenter)])
+@router.get("/api/classroom", response_class=HTMLResponse)
 async def dashboard(request: Request, sort: Literal["fit", "coverage", "readiness"] = "fit"):
     try:
         records = await read_profiles(request.app.state.agent.store)

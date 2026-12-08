@@ -7,6 +7,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
+import httpx
 from fastapi.testclient import TestClient
 
 root = Path(__file__).resolve().parents[1]
@@ -52,7 +53,7 @@ class PresenterTests(unittest.TestCase):
                 self.assertIn(fragment, page.text)
             for private in [*NAMES, "private text"]:
                 self.assertNotIn(private, page.text)
-            refreshed = client.get("/presenter?sort=coverage", headers=headers)
+            refreshed = client.get("/api/classroom?sort=coverage")
             self.assertIn("No saved buyer profiles", refreshed.text)
             self.assertEqual(reader.await_count, 2)
 
@@ -71,9 +72,27 @@ class PresenterTests(unittest.TestCase):
                 self.assertEqual(public.get(path, headers={"X-Forwarded-User":"presenter"}).status_code, 404)
             sign_in = public.get("/presenter-sign-in", follow_redirects=False)
             self.assertEqual(sign_in.status_code, 303)
-            self.assertEqual(sign_in.headers["location"], gateway.APP_URL + "/presenter")
+            self.assertEqual(sign_in.headers["location"], "/dashboard")
             self.assertNotIn("set-cookie", sign_in.headers)
             auth.assert_not_called()
+
+    def test_public_dashboard(self):
+        public = TestClient(gateway.app)
+        upstream = AsyncMock()
+        upstream.get.return_value = httpx.Response(200, text="<h1>Classroom buyers</h1>",
+                                                   headers={"content-type": "text/html"})
+        with patch.object(gateway, "auth_headers", return_value={"Authorization": "Bearer service"}), \
+             patch.object(gateway.httpx, "AsyncClient") as factory:
+            factory.return_value.__aenter__.return_value = upstream
+            page = public.get("/dashboard?sort=coverage")
+            self.assertEqual(page.status_code, 200)
+            self.assertIn("Classroom buyers", page.text)
+            upstream.get.assert_awaited_once_with(gateway.APP_URL + "/api/classroom",
+                                                  params={"sort": "coverage"},
+                                                  headers={"Authorization": "Bearer service"})
+            upstream.get.return_value = httpx.Response(302)
+            self.assertEqual(public.get("/dashboard").status_code, 503)
+            self.assertEqual(public.get("/dashboard?sort=other").status_code, 422)
 
     def test_read_failure_has_no_sensitive_detail(self):
         with patch.dict(os.environ, {"UNICORN_PRESENTER_IDS": "presenter"}), \
