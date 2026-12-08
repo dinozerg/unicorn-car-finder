@@ -245,7 +245,7 @@ def render(records, sort, first_name="", public=False, lot=5, vehicle=1, manage=
         if content is None or (public and settings.get("share_profile") is not True):
             if name or facts or not public:
                 visible.append((name or label, {}, assess(car, {}), None,
-                                "buyer" if facts or not name else "name_only", buyer_id, facts))
+                                "record_only" if facts or not name else "name_only", buyer_id, facts))
         else:
             _, profile, result, stamp = by_label[label]
             visible.append((name or label, profile, result, stamp, "buyer", buyer_id, facts, json.loads(content).get("_inferred", {})))
@@ -263,6 +263,7 @@ def render(records, sort, first_name="", public=False, lot=5, vehicle=1, manage=
     rows = []
     visible = [row for row in sort_buyers(visible, sort)
                if row[0].casefold().startswith(first_name.strip().casefold())]
+    saved_profiles = [row for row in visible if row[4] == "buyer"]
     exact = [row for row in visible if row[0].casefold() == first_name.strip().casefold()]
     personal_match = '<div id="my-match" aria-live="polite">'
     if len(exact) == 1 and exact[0][1]:
@@ -324,8 +325,9 @@ def render(records, sort, first_name="", public=False, lot=5, vehicle=1, manage=
                                               f'<a href="?lot={lot}&amp;vehicle={vehicle}&amp;deal={deal}">Show all buyers</a></p>'
                                               if first_name.strip() else ""),
                                show_all=f'<a href="?lot={lot}&amp;vehicle={vehicle}&amp;deal={deal}">Show all buyers</a>' if first_name.strip() else "",
-                               total=len(buyers), matched=sum(r["total"] > 0 and r["matches"] == r["total"] for _, _, r, _ in buyers),
-                               budgeted=sum("budget" in p for _, p, _, _ in buyers),
+                               total=len(saved_profiles), matched=sum(result["total"] > 0 and result["matches"] == result["total"]
+                                                                    for _, _, result, *_ in saved_profiles),
+                               budgeted=sum("budget" in p for _, p, *_ in saved_profiles),
                                refreshed=datetime.now(timezone.utc).strftime("%H:%M:%S UTC"),
                                manage_heading="" if public and not manage else "<th>Manage</th>",
                                manage_link='<a href="/manage-buyers">Manage buyers · delete a row</a>' if public and not manage else ('<a href="/presenter/records">Manage all saved records</a>' if manage else ""),

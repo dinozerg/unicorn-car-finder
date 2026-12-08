@@ -100,6 +100,12 @@ class PresenterTests(unittest.TestCase):
                    (*opted_in, {"name":"Anne-Marie", "share_profile":True})]
         public = presenter.render(records, "name", public=True)
         self.assertNotIn(presenter.hashlib.sha256(untouched[0].encode()).hexdigest()[:10], public)
+        self.assertIn("<b>1</b>Buyers with saved profiles", public)
+        self.assertIn("<b>1</b>Buyers with a budget", public)
+        for prefix in ("Zoe", "missing"):
+            page = presenter.render(records, "fit", prefix, public=True)
+            for label in ("Buyers with saved profiles", "Buyers with a budget", "Buyers matching all known preferences"):
+                self.assertIn("<b>0</b>" + label, page)
         self.assertIn("First name shared", public)
         self.assertLess(public.index("<summary>Anne-Marie"), public.index(">Zoe<"))
         filtered = presenter.render(records, "name", "aNn", public=True)
