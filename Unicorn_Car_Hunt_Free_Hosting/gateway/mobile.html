@@ -3,27 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<meta name="theme-color" content="#101820">
+<meta name="theme-color" content="#101112">
 <title>Unicorn Car Hunt</title>
 <style>
-:root{color-scheme:dark;font-family:Inter,system-ui,sans-serif;color:#eef5f7;background:#101820}
+:root{color-scheme:dark;font-family:Inter,system-ui,sans-serif;color:#eef5f7;background:#101112}
 *{box-sizing:border-box}body{margin:0}main{width:min(100%,680px);margin:auto;height:100vh;height:100dvh;display:flex;flex-direction:column;padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
-header{padding:calc(18px + env(safe-area-inset-top)) 0 14px;border-bottom:1px solid #31454b}h1{margin:0;font-size:clamp(22px,5vw,29px);letter-spacing:-.04em}
+header{text-align:center;padding:calc(16px + env(safe-area-inset-top)) 0 12px}h1{margin:0;font-size:19px;font-weight:650;letter-spacing:-.025em}
+.opening{text-align:center;margin:0 0 18px;font-size:clamp(21px,5.4vw,30px);line-height:1.2;font-weight:600;letter-spacing:-.04em}
+#messages:empty{display:none}#messages:empty + form{margin-block:auto}#messages:not(:empty) + form .opening{display:none}
 #messages{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px 0}
 .message{max-width:90%;width:fit-content;margin:10px 0;padding:12px 14px;background:#20313b;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
 .mine{margin-left:auto;background:#17594e}.speaker{display:block;font-size:.75rem;font-weight:700;color:#b0e6dc;margin-bottom:3px}
 form{padding:4px 0 max(14px,env(safe-area-inset-bottom));flex:none}
-.bar{display:flex;align-items:flex-end;gap:8px;background:#192a34;border:1px solid #65807e;border-radius:20px;padding:8px}.bar:focus-within{outline:2px solid #83e6cf}
+.bar{display:flex;align-items:flex-end;gap:8px;background:#27292a;border:1px solid #424546;border-radius:28px;padding:4px 5px 4px 14px}.bar:focus-within{outline:2px solid #83e6cf}
 textarea{flex:1;min-width:0;resize:none;max-height:28vh;min-height:46px;margin:0;padding:10px 5px;border:0;background:transparent;color:inherit;font:inherit;font-size:16px;line-height:1.4;outline:0}textarea::placeholder{color:#becdcf}
-button{background:#83e6cf;color:#102721;font:inherit;font-weight:700;border:0;border-radius:14px;min-height:46px;padding:0 15px}button:disabled{opacity:.5}
+button{background:#e9f4f0;color:#152322;font:600 23px/1 system-ui;border:0;border-radius:50%;height:44px;width:44px;flex:none;cursor:pointer}button:disabled{opacity:.5}
 #status{margin:0;color:#bbcacd;font-size:.9rem}#status:not(:empty){margin:6px 3px 8px}
 </style></head>
 <body><main>
 <header><h1>Unicorn Car Hunt</h1></header>
 <section id="messages" role="log" aria-live="polite" aria-label="Conversation"></section>
-<form id="composer"><p id="status" role="status"></p><div class="bar">
-<textarea id="context" rows="2" maxlength="1200" aria-label="Your fictional buyer context" placeholder="Tell me about your fictional buyer and what matters in a car…"></textarea>
-<button id="send" type="submit" disabled>Send</button></div></form>
+<form id="composer"><h2 class="opening"><label for="context">What do you like to do for fun?</label></h2><p id="status" role="status"></p><div class="bar">
+<textarea id="context" rows="1" maxlength="1200" aria-label="Message" placeholder="Message…"></textarea>
+<button id="send" type="submit" aria-label="Send" disabled>↑</button></div></form>
 </main><script>
 const field = document.querySelector('#context');
 const send = document.querySelector('#send');
