@@ -10,11 +10,12 @@ Three recorded walkthroughs, about one minute each. Each link opens an MP4.
 - **[2 · Databricks context prompts](https://github.com/dinozerg/unicorn-car-hunt/raw/refs/heads/main/media/databricks-context-prompts.mp4)** (1:08). Keep the Subaru fixed, change the buyer’s cash and purchase limit, and watch the recommendation change while vehicle fit stays at 100%.
 - **[3 · Dealership dashboard](https://github.com/dinozerg/unicorn-car-hunt/raw/refs/heads/main/media/dealership-dashboard.mp4)** (0:44). Select a listing, compare ranked buyers and expand a row to inspect the preferences behind its score.
 
-### From a buyer’s words to a vehicle match
-
-| 1. Join | 2. Describe the job | 3. Review saved context | 4. Find a match |
-| --- | --- | --- | --- |
-| [![Mobile home screen with a first-name prompt and existing-buyer lookup](media/mobile-home.png)](media/mobile-home.png) | [![Larry selects Truck and describes hauling bales and having a down payment](media/buyer-request.jpg)](media/buyer-request.jpg) | [![Returning buyer Larry sees his farm work, inferred cargo preference, truck preference and down payment](media/returning-buyer-profile.png)](media/returning-buyer-profile.png) | [![Larry’s top vehicle match is a 2014 Ford F-150](media/walkthrough-match.jpg)](media/walkthrough-match.jpg) |
+<p>
+  <a href="media/mobile-home.png"><img src="media/mobile-home.png" width="23%" alt="First-name prompt and existing-buyer lookup"></a>
+  <a href="media/buyer-request.jpg"><img src="media/buyer-request.jpg" width="23%" alt="Larry describes hauling bales and his down payment"></a>
+  <a href="media/returning-buyer-profile.png"><img src="media/returning-buyer-profile.png" width="23%" alt="Larry’s saved truck preference, inferred cargo needs and down payment"></a>
+  <a href="media/walkthrough-match.jpg"><img src="media/walkthrough-match.jpg" width="23%" alt="Larry’s top match, a 2014 Ford F-150"></a>
+</p>
 
 Larry says he hauls bales and has **$20,000 for a down payment**. His saved profile distinguishes the truck he explicitly requested from the roomy cargo space the assistant inferred. Both criteria match a **$12,700 Ford F-150**. The result shows **100% fit · 2 of 2 matched** and **funding not established**. Larry has yet to say how he will pay or set an overall purchase limit.
 
