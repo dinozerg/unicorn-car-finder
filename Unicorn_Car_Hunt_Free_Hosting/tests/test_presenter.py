@@ -185,6 +185,18 @@ class PresenterTests(unittest.TestCase):
         blocked = presenter.dealer_results([("Test", {"budget":1, "drive":"AWD"}, {}, None, "buyer")], large)
         self.assertIn("No listing meets", blocked)
 
+    def test_demo_lot_has_distinct_years_and_models(self):
+        photos = presenter.model_photos()
+        for deal in (0, 17, 802, 999):
+            cars = presenter.dealer_inventory(300, deal)
+            self.assertEqual(len({car["name"] for car in cars}), 300)
+            self.assertEqual(cars[:100], presenter.dealer_inventory(100, deal))
+            self.assertTrue(all(car["photo"] in photos for car in cars))
+        self.assertEqual({car["body"] for car in cars}, set(presenter.FIELDS["body"][1]))
+        default = presenter.dealer_inventory(300)
+        self.assertEqual(default[0]["name"], "2014 Subaru Outback")
+        self.assertEqual(sum("Lamborghini" in car["name"] for car in default), 1)
+
     def test_selected_vehicle_matches_whole_class(self):
         import json
         records = [(NAMES[i], json.dumps({"drive": drive}), None, {"name": name, "share_profile": True})

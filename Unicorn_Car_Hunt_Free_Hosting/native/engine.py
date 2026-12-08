@@ -151,32 +151,10 @@ def cohort():
 def _catalog():
     with Path(__file__).with_name("dealer_catalog.csv").open(encoding="utf-8") as source:
         cars = []
-        for index, row in enumerate(csv.DictReader(source), 1):
+        for row in csv.DictReader(source):
             for key in ("price", "miles", "seats", "mpg"):
                 row[key] = int(row[key])
-            cars.append(dict(row, id=f"LOT-{index:04}"))
-        # Keep original lot IDs stable. Each subsequent unit uses its model photo.
-        models = tuple(cars)
-        rng = random.Random(471)
-        while len(cars) < 1000:
-            base = models[len(cars) % len(models)]
-            miles = max(500, base["miles"] + rng.randrange(-35000, 35001, 100))
-            adjustment = max(.65, min(1.35, 1 - (miles - base["miles"]) / 240000))
-            price = max(1000, round(base["price"] * adjustment / 50) * 50)
-            cars.append(dict(base, id=f"LOT-{len(cars)+1:04}", miles=miles, price=price))
-        # Give the 100-car classroom lot a representative of every body style.
-        # Exchange duplicate types at the end of the lot after assigning permanent IDs.
-        lot_size = 100
-        for body in FIELDS["body"][1]:
-            if any(car["body"] == body for car in cars[:lot_size]):
-                continue
-            incoming = next((i for i in range(lot_size, len(cars)) if cars[i]["body"] == body), None)
-            if incoming is None:
-                continue
-            for i in reversed(range(6, lot_size)):
-                if any(other["body"] == cars[i]["body"] for other in cars[:i]):
-                    cars[i], cars[incoming] = cars[incoming], cars[i]
-                    break
+            cars.append(row)
         return cars
 
 
@@ -187,4 +165,16 @@ def dealer_inventory(size=None, deal=0):
         size = len(cars)
     if not 1 <= size <= len(cars):
         raise ValueError(f"Choose between 1 and {len(cars)} cars")
-    return (cars[deal:] + cars[:deal])[:size]
+    if not deal:
+        return cars[:size]
+    # A rotated lot also offers one of each year/model before repeat units.
+    rotated = cars[deal:] + cars[:deal]
+    first_units, repeats = [], []
+    seen = set()
+    for car in rotated:
+        if car["name"] in seen:
+            repeats.append(car)
+        else:
+            seen.add(car["name"])
+            first_units.append(car)
+    return (first_units + repeats)[:size]
