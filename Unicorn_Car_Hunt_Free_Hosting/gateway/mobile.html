@@ -67,7 +67,11 @@ function appendMessage(speaker, text, mine) {
   label.textContent = speaker;
   bubble.append(label, document.createTextNode(text));
   messages.append(bubble);
-  messages.scrollTop = messages.scrollHeight;
+  if (mine) {
+    messages.scrollTop = messages.scrollHeight;
+  } else {
+    messages.scrollTop += bubble.getBoundingClientRect().top - messages.getBoundingClientRect().top - 8;
+  }
   return bubble;
 }
 async function request(path, options) {
