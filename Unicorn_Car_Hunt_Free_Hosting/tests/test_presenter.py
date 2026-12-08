@@ -109,7 +109,7 @@ class PresenterTests(unittest.TestCase):
             self.assertEqual(page.status_code, 200)
             self.assertIn("Classroom buyers", page.text)
             upstream.get.assert_awaited_once_with(gateway.APP_URL + "/api/classroom",
-                                                  params={"sort": "coverage", "first_name": "", "lot": 5, "vehicle": 1, "deal": 0},
+                                                  params={"sort": "coverage", "first_name": "", "lot": 300, "vehicle": 1, "deal": 0},
                                                   headers={"Authorization": "Bearer service"})
             upstream.get.return_value = httpx.Response(302)
             self.assertEqual(public.get("/dashboard").status_code, 503)

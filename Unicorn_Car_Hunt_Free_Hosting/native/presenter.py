@@ -230,7 +230,7 @@ def best_match_card(name, profile, sold=()):
             f'<small>Compared {len(inventory)} listings. Lower price breaks equal fits.</small></div></div>')
 
 
-def render(records, sort, first_name="", public=False, lot=5, vehicle=1, manage=False, deal=0, sold=(), style=""):
+def render(records, sort, first_name="", public=False, lot=300, vehicle=1, manage=False, deal=0, sold=(), style=""):
     lot = int(lot)
     vehicle = min(int(vehicle), lot)
     inventory = dealer_inventory(lot, deal)
@@ -397,17 +397,17 @@ async def dashboard_page(request, sort, first_name, *, public, lot, vehicle, man
 
 
 @router.get("/presenter", response_class=HTMLResponse, dependencies=[Depends(require_presenter)])
-async def dashboard(request: Request, sort: Sort = "fit", first_name: str = "", lot: int = Query(5, ge=1, le=len(dealer_inventory())), vehicle: int = Query(1, ge=1, le=len(dealer_inventory())), deal: int = Query(0, ge=0, le=len(dealer_inventory())-1)):
+async def dashboard(request: Request, sort: Sort = "fit", first_name: str = "", lot: int = Query(300, ge=1, le=len(dealer_inventory())), vehicle: int = Query(1, ge=1, le=len(dealer_inventory())), deal: int = Query(0, ge=0, le=len(dealer_inventory())-1)):
     return await dashboard_page(request, sort, first_name, public=True, lot=lot, deal=deal, vehicle=vehicle, manage=True)
 
 
 @router.get("/presenter/records", response_class=HTMLResponse, dependencies=[Depends(require_presenter)])
-async def manage_records(request: Request, sort: Sort = "fit", first_name: str = "", lot: int = Query(5, ge=1, le=len(dealer_inventory())), vehicle: int = Query(1, ge=1, le=len(dealer_inventory())), deal: int = Query(0, ge=0, le=len(dealer_inventory())-1)):
+async def manage_records(request: Request, sort: Sort = "fit", first_name: str = "", lot: int = Query(300, ge=1, le=len(dealer_inventory())), vehicle: int = Query(1, ge=1, le=len(dealer_inventory())), deal: int = Query(0, ge=0, le=len(dealer_inventory())-1)):
     return await dashboard_page(request, sort, first_name, public=False, lot=lot, deal=deal, vehicle=vehicle)
 
 
 @router.get("/api/classroom", response_class=HTMLResponse)
-async def classroom(request: Request, sort: Sort = "fit", first_name: str = "", lot: int = Query(5, ge=1, le=len(dealer_inventory())), vehicle: int = Query(1, ge=1, le=len(dealer_inventory())), deal: int = Query(0, ge=0, le=len(dealer_inventory())-1)):
+async def classroom(request: Request, sort: Sort = "fit", first_name: str = "", lot: int = Query(300, ge=1, le=len(dealer_inventory())), vehicle: int = Query(1, ge=1, le=len(dealer_inventory())), deal: int = Query(0, ge=0, le=len(dealer_inventory())-1)):
     return await dashboard_page(request, sort, first_name, public=True, lot=lot, deal=deal, vehicle=vehicle)
 
 @router.delete("/presenter/buyers/{buyer_id}", dependencies=[Depends(require_presenter)])
