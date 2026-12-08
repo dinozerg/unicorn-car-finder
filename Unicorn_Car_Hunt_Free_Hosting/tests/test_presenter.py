@@ -69,6 +69,10 @@ class PresenterTests(unittest.TestCase):
         with patch.object(gateway, "auth_headers") as auth:
             for path in ["/presenter", "/api/presenter"]:
                 self.assertEqual(public.get(path, headers={"X-Forwarded-User":"presenter"}).status_code, 404)
+            sign_in = public.get("/presenter-sign-in", follow_redirects=False)
+            self.assertEqual(sign_in.status_code, 303)
+            self.assertEqual(sign_in.headers["location"], gateway.APP_URL + "/presenter")
+            self.assertNotIn("set-cookie", sign_in.headers)
             auth.assert_not_called()
 
     def test_read_failure_has_no_sensitive_detail(self):

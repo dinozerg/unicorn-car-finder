@@ -6,7 +6,7 @@ import os, re, time, threading
 from functools import lru_cache
 from pathlib import Path
 from fastapi import FastAPI, Request
-from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 import httpx
 
 APP_URL=os.environ.get('UNICORN_APP_URL','').rstrip('/')
@@ -22,6 +22,10 @@ MAX_PER_MINUTE=int(os.getenv('UNICORN_GATEWAY_REQUESTS_PER_MINUTE','180'))
 @app.get('/')
 def home():
     return FileResponse(Path(__file__).with_name('chat.html'),headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY'})
+
+@app.get('/presenter-sign-in')
+def presenter_sign_in():
+    return RedirectResponse(APP_URL + '/presenter', status_code=303, headers={'Cache-Control':'no-store'})
 
 @lru_cache(maxsize=1)
 def workspace_client():
