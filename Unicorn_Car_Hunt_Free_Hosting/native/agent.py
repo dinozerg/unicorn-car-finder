@@ -121,9 +121,9 @@ class Agent:
             mlflow.langchain.autolog()
         self.stack=AsyncExitStack()
         try:
-            self.store=await self.stack.enter_async_context(AsyncDatabricksStore(project=self.project,branch=self.branch,workspace_client=WorkspaceClient(),embedding_endpoint=self.embedding_endpoint,embedding_dims=int(cfg('EMBEDDING_DIMS'))))
+            self.store=await self.stack.enter_async_context(AsyncDatabricksStore(project=self.project,branch=self.branch,workspace_client=WorkspaceClient(),embedding_endpoint=self.embedding_endpoint,embedding_dims=int(cfg('EMBEDDING_DIMS')),schema='unicorn_memory'))
             await self.store.setup()
-            self.checkpointer=await self.stack.enter_async_context(AsyncCheckpointSaver(project=self.project,branch=self.branch))
+            self.checkpointer=await self.stack.enter_async_context(AsyncCheckpointSaver(project=self.project,branch=self.branch,schema='unicorn_memory'))
             await self.checkpointer.setup()
             if os.getenv('UNICORN_USE_UC','false').lower()=='true':
                 names=[f"{cfg('CATALOG_NAME')}.{cfg('SCHEMA_NAME')}.{cfg(k)}" for k in ('TOOL1','TOOL2')]
