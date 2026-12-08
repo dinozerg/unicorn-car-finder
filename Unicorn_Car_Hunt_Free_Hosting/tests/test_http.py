@@ -1,0 +1,48 @@
+import sys, os, unittest, importlib, types
+from pathlib import Path
+from unittest.mock import patch
+from fastapi.testclient import TestClient
+import httpx
+p=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(p/'native'));sys.path.insert(0,str(p/'gateway'))
+os.environ['UNICORN_APP_URL']='https://unicorn-test.aws.databricksapps.com'
+import server,gateway
+class FakeAgent:
+    async def snapshot(self,user): return {'profile': {'test_user':user},'facts':{},'target':{}}
+    async def run_agent(self,m,t,u): return 'test result'
+server.app.state.agent=FakeAgent()
+class HTTPTests(unittest.TestCase):
+    def test_native_session_and_reset(self):
+        a,b=[TestClient(server.app,base_url='https://native.example') for _ in range(2)]
+        x=a.get('/api/session'); y=b.get('/api/session')
+        self.assertEqual(x.status_code,200); self.assertEqual(y.status_code,200)
+        self.assertNotEqual(x.json()['profile'],y.json()['profile'])
+        self.assertIn('HttpOnly',x.headers['set-cookie'])
+        self.assertEqual(a.post('/api/chat',json={'message':'test'}).json()['answer'],'test result')
+        self.assertEqual(a.post('/api/new-thread',json={}).status_code,200)
+        self.assertEqual(a.get('/api/session').json()['profile'],x.json()['profile'])
+        self.assertEqual(a.post('/api/new-buyer',json={}).status_code,200)
+        self.assertNotEqual(a.get('/api/session').json()['profile'],x.json()['profile'])
+    def test_gateway(self):
+        c=TestClient(gateway.app,base_url='https://public.example')
+        self.assertEqual(c.get('/healthz').status_code,200)
+        self.assertEqual(c.get('/').status_code,200)
+        self.assertEqual(c.get('/api/unknown').status_code,404)
+        self.assertEqual(c.post('/api/chat',content='x').status_code,415)
+        calls=[]
+        class Upstream:
+            def __init__(self,**kwargs): pass
+            async def __aenter__(self): return self
+            async def __aexit__(self,*a): pass
+            async def request(self,method,url,**kwargs):
+                calls.append((method,url,kwargs))
+                return httpx.Response(200,json={'ok':True},headers={'set-cookie':'unicorn_session=testtoken; Path=/; Secure; HttpOnly'})
+        with patch.object(gateway,'auth_headers',return_value={'Authorization':'Bearer mock-secret'}),patch.object(gateway.httpx,'AsyncClient',Upstream):
+            result=c.get('/api/session',headers={'Authorization':'Bearer attacker'})
+            self.assertEqual(result.status_code,200)
+            self.assertEqual(calls[0][2]['headers']['Authorization'],'Bearer mock-secret')
+            self.assertIn('unicorn_session=testtoken',result.headers['set-cookie'])
+            self.assertEqual(c.post('/api/chat',json={'message':'test'}).status_code,200)
+            self.assertEqual(calls[-1][2]['headers']['Cookie'],'unicorn_session=testtoken')
+            self.assertNotIn('mock-secret',result.text)
+if __name__=='__main__': unittest.main(verbosity=2)

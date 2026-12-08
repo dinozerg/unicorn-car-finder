@@ -1,0 +1,23 @@
+test_baseline_unknown (test_engine.Tests.test_baseline_unknown) ... ok
+test_budget_shock (test_engine.Tests.test_budget_shock) ... ok
+test_cohort (test_engine.Tests.test_cohort) ... ok
+test_context_override_clear (test_engine.Tests.test_context_override_clear) ... ok
+test_enthusiast (test_engine.Tests.test_enthusiast) ... ok
+test_financing (test_engine.Tests.test_financing) ... ok
+test_fit_and_readiness (test_engine.Tests.test_fit_and_readiness) ... ok
+test_invalid_fields (test_engine.Tests.test_invalid_fields) ... ok
+test_no_assumed_funding (test_engine.Tests.test_no_assumed_funding) ... ok
+test_seats (test_engine.Tests.test_seats) ... ok
+test_student (test_engine.Tests.test_student) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.001s
+
+OK
+test_gateway (__main__.HTTPTests.test_gateway) ... ok
+test_native_session_and_reset (__main__.HTTPTests.test_native_session_and_reset) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.039s
+
+OK

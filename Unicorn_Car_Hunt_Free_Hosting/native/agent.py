@@ -1,0 +1,170 @@
+"""Adapted from Databricks Academy, Hands On: Building AI Apps with Lakebase-Powered
+Memory (2026), notebook cells B1c, B3a/B3b/B3, B4, C. The graph and memory API
+patterns are preserved. Buyer-specific tool/domain logic and guardrails are new.
+"""
+import json
+import os
+import asyncio
+from contextlib import AsyncExitStack
+from pathlib import Path
+from typing import Annotated
+
+from databricks.sdk import WorkspaceClient
+from databricks_langchain import AsyncDatabricksStore, AsyncCheckpointSaver, ChatDatabricks, UCFunctionToolkit
+from langchain_core.tools import tool
+from langchain_core.runnables import RunnableConfig
+from langgraph.store.base import BaseStore
+from langgraph.prebuilt import InjectedStore, ToolNode
+from langgraph.graph import StateGraph, MessagesState, START, END
+import mlflow
+
+from engine import CARS, FIELDS, assess, merge, rank_cars
+
+CANONICAL_FACTS = {'vehicle_history','driving_use','lifestyle','purchase_intent','favorite_vehicle','why_it_matters','location_climate','ownership_priorities'}
+INTENTS = {'not shopping','opportunistic','actively shopping','urgent','unknown'}
+PROFILE_KEY = 'structured_profile'
+profile_lock = asyncio.Lock()
+
+# Training notebook B3: same namespace, put, and semantic search APIs.
+@tool
+async def save_memory(key: str, value: str, config: RunnableConfig, store: Annotated[BaseStore, InjectedStore]) -> str:
+    """Save a confirmed durable fact. Keys: vehicle_history, driving_use, lifestyle,
+    purchase_intent, favorite_vehicle, why_it_matters, location_climate, ownership_priorities.
+    Never store identifiers or sensitive personal information. Overwrite a corrected fact.
+    """
+    if key not in CANONICAL_FACTS or not value.strip() or len(value)>500:
+        return 'Invalid key or value. Use a canonical key and a short fictional fact.'
+    if key == 'purchase_intent' and value not in INTENTS:
+        return 'Use not shopping, opportunistic, actively shopping, urgent, or unknown.'
+    user_id = config['configurable']['user_id']
+    namespace = ('buyers', user_id)
+    await store.aput(namespace, key, {'content': value})
+    return f"Saved '{key}' = '{value}' to long-term memory."
+
+@tool
+async def recall_memories(query: str, config: RunnableConfig, store: Annotated[BaseStore, InjectedStore]) -> str:
+    """Search this buyer's long-term memory for relevant facts using semantic search."""
+    user_id = config['configurable']['user_id']
+    namespace = ('buyers', user_id)
+    results = await store.asearch(namespace, query=query[:500], limit=5)
+    if not results:
+        return 'No memories found for this buyer.'
+    lines = [f"  [{item.key}]: {item.value['content']}" for item in results]
+    return 'Recalled memories:\n' + '\n'.join(lines)
+
+async def read_profile(store, user_id):
+    item = await store.aget(('buyers',user_id), PROFILE_KEY)
+    return json.loads(item.value['content']) if item else {}
+
+@tool
+async def get_buyer_context(config: RunnableConfig, store: Annotated[BaseStore, InjectedStore]) -> str:
+    """Read the current confirmed structured buyer profile. Missing fields mean unknown."""
+    return json.dumps(await read_profile(store,config['configurable']['user_id']))
+
+@tool
+async def update_buyer_context(patch_json: str, config: RunnableConfig, store: Annotated[BaseStore, InjectedStore]) -> str:
+    """Merge confirmed buyer constraints as JSON object; unspecified fields persist, null clears.
+    Keys: budget, drive (AWD/FWD/RWD/4WD), seats, cargo (roomy/small), body, transmission
+    (manual/automatic), min_mpg, max_miles, payment (cash/finance/undecided), cash, down,
+    apr (percent), months, monthly_cap. Only save explicit user facts, not model guesses.
+    """
+    user_id=config['configurable']['user_id']; namespace=('buyers',user_id)
+    try:
+        patch=json.loads(patch_json)
+        if not isinstance(patch,dict) or not patch or len(patch)>len(FIELDS): raise ValueError('Expected a nonempty object')
+        async with profile_lock:
+            old=await read_profile(store,user_id)
+            updated=merge(old,patch)
+            await store.aput(namespace,PROFILE_KEY,{'content':json.dumps(updated,sort_keys=True)})
+        return json.dumps({'before':old,'after':updated})
+    except (ValueError,TypeError,KeyError) as exc:
+        return 'Invalid profile update: '+str(exc)
+
+@tool
+async def assess_vehicle(vehicle_id: str, config: RunnableConfig, store: Annotated[BaseStore, InjectedStore]) -> str:
+    """Evaluate a simulated vehicle by ID against the confirmed profile. Returns deterministic
+    fit and financial readiness checks; no guessed inputs. Known IDs: OUTBACK, COROLLA,
+    MIATA, CX5, ACCORD, FORESTER. No external purchase or lending actions are possible.
+    """
+    car=next((c for c in CARS if c['id']==vehicle_id.upper()),None)
+    if not car: return 'Unknown simulated vehicle ID.'
+    return json.dumps({'vehicle':car,**assess(car,await read_profile(store,config['configurable']['user_id']))})
+
+# Local inventory tools are the first deployable substitute for the lab's UC functions.
+# Switch UNICORN_USE_UC=true after installing the supplied SQL functions and granting access.
+@tool
+def find_matching_vehicles(max_price: int | None = None, preferred_drive: str | None = None, min_seats: int | None = None) -> str:
+    """Find simulated vehicles using explicit price, drivetrain, and seating constraints. Unknown constraints should be null."""
+    return json.dumps([c for c in CARS if (max_price is None or c['price'] <= max_price) and (preferred_drive is None or c['drive'].casefold() == preferred_drive.casefold()) and (min_seats is None or c['seats'] >= min_seats)])
+
+@tool
+def get_vehicle(vehicle_id: str) -> str:
+    """Return the simulated inventory facts for one vehicle ID, such as OUTBACK."""
+    return json.dumps(next((c for c in CARS if c['id']==vehicle_id.upper()),None))
+
+class Agent:
+    # Training B3/B4 and generated app: async Lakebase memory + LangGraph.
+    # The pool is retained for the app lifetime rather than recreated for each turn.
+    async def start(self):
+        model_config=mlflow.models.ModelConfig(development_config=str(Path(__file__).with_name('agent_config.yaml')))
+        cfg=lambda k: os.environ.get(k) or model_config.get(k)
+        self.project=cfg('LAKEBASE_AUTOSCALING_PROJECT')
+        self.branch=cfg('LAKEBASE_AUTOSCALING_BRANCH')
+        self.llm_endpoint=cfg('LLM_ENDPOINT_NAME')
+        self.embedding_endpoint=cfg('EMBEDDING_ENDPOINT')
+        if not all([self.project,self.branch,self.llm_endpoint,self.embedding_endpoint]):
+            raise RuntimeError('Configure Lakebase project and both serving endpoints first.')
+        experiment=cfg('MLFLOW_EXPERIMENT_ID')
+        if experiment:
+            mlflow.set_tracking_uri('databricks')
+            mlflow.set_experiment(experiment_id=str(experiment))
+            mlflow.langchain.autolog()
+        self.stack=AsyncExitStack()
+        try:
+            self.store=await self.stack.enter_async_context(AsyncDatabricksStore(project=self.project,branch=self.branch,workspace_client=WorkspaceClient(),embedding_endpoint=self.embedding_endpoint,embedding_dims=int(cfg('EMBEDDING_DIMS'))))
+            await self.store.setup()
+            self.checkpointer=await self.stack.enter_async_context(AsyncCheckpointSaver(project=self.project,branch=self.branch))
+            await self.checkpointer.setup()
+            if os.getenv('UNICORN_USE_UC','false').lower()=='true':
+                names=[f"{cfg('CATALOG_NAME')}.{cfg('SCHEMA_NAME')}.{cfg(k)}" for k in ('TOOL1','TOOL2')]
+                inventory_tools=UCFunctionToolkit(function_names=names).tools
+                for t in inventory_tools: t.name=t.name.replace('.','_')
+            else:
+                inventory_tools=[find_matching_vehicles,get_vehicle]
+            all_tools=inventory_tools+[save_memory,recall_memories,get_buyer_context,update_buyer_context,assess_vehicle]
+            llm_with_tools=ChatDatabricks(endpoint=self.llm_endpoint).bind_tools(all_tools)
+            SYSTEM_PROMPT=cfg('SYSTEM_PROMPT')
+            async def agent_node(state: MessagesState):
+                system_message={'role':'system','content':SYSTEM_PROMPT}
+                response=await llm_with_tools.ainvoke([system_message]+state['messages'])
+                return {'messages':[response]}
+            def should_continue(state: MessagesState):
+                last_message=state['messages'][-1]
+                if getattr(last_message,'tool_calls',None): return 'tools'
+                return END
+            workflow=StateGraph(MessagesState)
+            workflow.add_node('agent',agent_node)
+            workflow.add_node('tools',ToolNode(all_tools))
+            workflow.add_edge(START,'agent')
+            workflow.add_conditional_edges('agent',should_continue,['tools',END])
+            workflow.add_edge('tools','agent')
+            self.graph=workflow.compile(checkpointer=self.checkpointer,store=self.store)
+        except BaseException:
+            await self.stack.aclose()
+            raise
+    async def close(self):
+        await self.stack.aclose()
+    async def run_agent(self,query,thread_id,user_id):
+        config={'configurable':{'thread_id':thread_id,'user_id':user_id},'recursion_limit':16}
+        result=await self.graph.ainvoke({'messages':[{'role':'user','content':query}]},config)
+        content=result['messages'][-1].content
+        if isinstance(content,list):
+            content='\n'.join(str(x.get('text','')) if isinstance(x,dict) else str(x) for x in content)
+        return str(content)
+    async def snapshot(self,user_id):
+        profile=await read_profile(self.store,user_id)
+        facts={}
+        for key in sorted(CANONICAL_FACTS):
+            item=await self.store.aget(('buyers',user_id),key)
+            if item: facts[key]=item.value['content']
+        return {'profile':profile,'facts':facts,'target':assess(CARS[0],profile)}

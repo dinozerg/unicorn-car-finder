@@ -1,0 +1,8 @@
+command: ['uvicorn', 'server:app', '--host', '0.0.0.0']
+env:
+  - name: LLM_ENDPOINT_NAME
+    valueFrom: model
+  - name: EMBEDDING_ENDPOINT
+    valueFrom: embedding
+  - name: UNICORN_COOKIE_SECURE
+    value: 'true'

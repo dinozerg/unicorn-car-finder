@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: unicorn-car-hunt
+    runtime: python
+    plan: free
+    rootDir: gateway
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn gateway:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /healthz
+    envVars:
+      - key: UNICORN_APP_URL
+        sync: false
+      - key: DATABRICKS_HOST
+        sync: false
+      - key: DATABRICKS_CLIENT_ID
+        sync: false
+      - key: DATABRICKS_CLIENT_SECRET
+        sync: false
+      - key: DATABRICKS_AUTH_TYPE
+        value: oauth-m2m

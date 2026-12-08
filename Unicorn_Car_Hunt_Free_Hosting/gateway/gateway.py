@@ -1,0 +1,75 @@
+"""Public, tightly scoped gateway to the native Databricks App's API.
+Never forward user authorization headers, accept arbitrary destinations, or expose credentials.
+Run one worker for this classroom version. The native app enforces signed sessions and turn quotas.
+"""
+import os, re, time, threading
+from functools import lru_cache
+from pathlib import Path
+from fastapi import FastAPI, Request
+from fastapi.responses import FileResponse, JSONResponse, Response
+import httpx
+
+APP_URL=os.environ.get('UNICORN_APP_URL','').rstrip('/')
+if not re.fullmatch(r'https://[a-zA-Z0-9.-]+\.databricksapps\.com',APP_URL):
+    raise RuntimeError('Set UNICORN_APP_URL to the exact HTTPS native Databricks App origin.')
+COOKIE='unicorn_session'
+ROUTES={('GET','session'),('GET','health'),('POST','chat'),('POST','new-thread'),('POST','new-buyer')}
+app=FastAPI(docs_url=None,redoc_url=None,openapi_url=None)
+lock=threading.Lock(); window_start=time.monotonic(); requests_in_window=0
+# Global protection even when visitors repeatedly mint new anonymous sessions.
+MAX_PER_MINUTE=int(os.getenv('UNICORN_GATEWAY_REQUESTS_PER_MINUTE','180'))
+
+@app.get('/')
+def home():
+    return FileResponse(Path(__file__).with_name('chat.html'),headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY'})
+
+@lru_cache(maxsize=1)
+def workspace_client():
+    from databricks.sdk import WorkspaceClient
+    return WorkspaceClient()
+
+def auth_headers():
+    return dict(workspace_client().config.authenticate())
+
+@app.get('/healthz')
+def healthz():
+    return {'status':'gateway ready'}
+
+@app.api_route('/api/{route}',methods=['GET','POST'])
+async def forward(route:str,request:Request):
+    global window_start, requests_in_window
+    if (request.method,route) not in ROUTES:
+        return JSONResponse({'detail':'Not found'},status_code=404)
+    with lock:
+        now=time.monotonic()
+        if now-window_start>=60: window_start=now; requests_in_window=0
+        if requests_in_window>=MAX_PER_MINUTE:
+            return JSONResponse({'detail':'Classroom is busy; retry shortly.'},status_code=429)
+        requests_in_window+=1
+    data=b''
+    if request.method=='POST':
+        if not request.headers.get('content-type','').startswith('application/json'):
+            return JSONResponse({'detail':'JSON required'},status_code=415)
+        async for chunk in request.stream():
+            data+=chunk
+            if len(data)>8192: return JSONResponse({'detail':'Request too large'},status_code=413)
+    try:
+        # SDK manages OAuth refresh; perform blocking token work outside the event loop.
+        from starlette.concurrency import run_in_threadpool
+        headers=await run_in_threadpool(auth_headers)
+        headers['Accept']='application/json'
+        if request.method=='POST': headers['Content-Type']='application/json'
+        cookie=request.cookies.get(COOKIE)
+        if cookie and re.fullmatch(r'[A-Za-z0-9_.\-]+',cookie): headers['Cookie']=f'{COOKIE}={cookie}'
+        async with httpx.AsyncClient(timeout=110.0,follow_redirects=False) as client:
+            upstream=await client.request(request.method,APP_URL+'/api/'+route,headers=headers,content=data)
+        if upstream.is_redirect or upstream.status_code in (401,403) or 'application/json' not in upstream.headers.get('content-type',''):
+            return JSONResponse({'detail':'Databricks backend unavailable. Presenter: verify OAuth and CAN USE permission.'},status_code=503)
+        response=Response(upstream.content,status_code=upstream.status_code,media_type='application/json',headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'})
+        # Forward only our signed session cookie, never Databricks platform cookies.
+        for item in upstream.headers.get_list('set-cookie'):
+            if item.startswith(COOKIE+'=') and not re.search(r';\s*domain=',item,re.I):
+                response.headers.append('set-cookie',item)
+        return response
+    except Exception:
+        return JSONResponse({'detail':'Cannot reach the Databricks agent. Presenter: check gateway and app.'},status_code=503)

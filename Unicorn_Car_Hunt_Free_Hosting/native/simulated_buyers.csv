@@ -1,0 +1,31 @@
+Buyer,Fit (%),Matches,Budget ($),Cash ($),Drivetrain,Seats,Action
+B01,100,6/6,12000,11000,AWD,4,Shortlist / verify
+B05,100,6/6,9500,9500,AWD,2,Shortlist / verify
+B26,100,6/6,9500,12000,AWD,5,Shortlist / verify
+B13,83,5/6,9500,12000,AWD,5,Shortlist / verify
+B19,83,5/6,9500,12000,AWD,4,Shortlist / verify
+B29,83,5/6,14000,15000,AWD,5,Shortlist / verify
+B14,67,4/6,14000,15000,AWD,5,Shortlist / verify
+B23,67,4/6,14000,12000,AWD,4,Shortlist / verify
+B30,50,3/6,11000,15000,FWD,5,Explore alternatives
+B17,100,6/6,7000,8500,AWD,2,Hold — constraint fails
+B06,83,5/6,8500,15000,AWD,5,Hold — constraint fails
+B07,83,5/6,8500,12000,AWD,5,Hold — constraint fails
+B08,83,5/6,7000,6500,AWD,5,Hold — constraint fails
+B10,83,5/6,7000,6500,RWD,5,Hold — constraint fails
+B18,83,5/6,8500,12000,AWD,4,Hold — constraint fails
+B20,83,5/6,7000,8500,AWD,5,Hold — constraint fails
+B02,67,4/6,7000,12000,AWD,5,Hold — constraint fails
+B03,67,4/6,8500,9500,AWD,5,Hold — constraint fails
+B04,67,4/6,8500,12000,AWD,4,Hold — constraint fails
+B11,67,4/6,7000,15000,FWD,4,Hold — constraint fails
+B21,67,4/6,7000,12000,FWD,5,Hold — constraint fails
+B24,67,4/6,8500,15000,AWD,6,Hold — constraint fails
+B25,67,4/6,11000,8500,RWD,5,Hold — constraint fails
+B09,50,3/6,11000,6500,RWD,4,Hold — constraint fails
+B12,50,3/6,8500,6500,RWD,2,Hold — constraint fails
+B16,50,3/6,7000,8500,FWD,5,Hold — constraint fails
+B22,50,3/6,7000,9500,AWD,6,Hold — constraint fails
+B27,50,3/6,8500,15000,FWD,2,Hold — constraint fails
+B28,17,1/6,8500,6500,FWD,4,Hold — constraint fails
+B15,0,0/6,8500,8500,FWD,6,Hold — constraint fails
