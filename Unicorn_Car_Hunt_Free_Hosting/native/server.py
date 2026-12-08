@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request, Response, HTTPException
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
+from presenter import router as presenter_router
 from itsdangerous import URLSafeTimedSerializer, BadSignature
 
 COOKIE = 'unicorn_session'
@@ -31,6 +32,7 @@ async def lifespan(app):
         await app.state.agent.close()
 
 app=FastAPI(lifespan=lifespan,docs_url=None,redoc_url=None,openapi_url=None)
+app.include_router(presenter_router)
 
 @app.middleware('http')
 async def protect(request, call_next):

@@ -6,3 +6,6 @@ env:
     valueFrom: embedding
   - name: UNICORN_COOKIE_SECURE
     value: 'true'
+  # Space-separated X-Forwarded-User IDs of authorized human presenters.
+  - name: UNICORN_PRESENTER_IDS
+    value: ''

@@ -6,7 +6,7 @@ The student-facing website is hosted on Render; the AI agent, tools, and both ki
 
 1. Create a Lakebase Autoscaling project `unicorn-car-hunt`, branch `production`, database `databricks_postgres`. Verify project and branch IDs and edit the notebook config if different.
 2. Import `Unicorn_Car_Hunt_Deploy.ipynb` (Workspace > Import), attach serverless compute, run the setup cells. They discover serving endpoints, create app source files in your workspace folder and test deterministic engine. Check that both chosen endpoints exist and are READY. The training defaults are Claude Sonnet 4.6 and GTE Large EN (1024 dimensions). If the embedding model changes, check its dimensions before editing config. A different vector size requires a new memory index/schema.
-3. Compute > Apps (or app switcher > Databricks Apps) > Create custom app `unicorn-car-hunt`. Select Medium. Add resources: serving endpoint key `model` with CAN QUERY; embedding endpoint key `embedding` with CAN QUERY; Lakebase database resource key `postgres` with CAN CONNECT AND CREATE. Verify the app service principal can create and use PostgreSQL schema/tables. If necessary use the Lakebase SQL editor and grant CREATE, USAGE on schema public to the app role (client ID). The gateway service principal is separate and needs no database permission.
+3. Compute > Apps (or app switcher > Databricks Apps) > Create custom app `unicorn-car-hunt`. Select Medium. Add resources: serving endpoint key `model` with CAN QUERY; embedding endpoint key `embedding` with CAN QUERY; Lakebase database resource key `postgres` with CAN CONNECT AND CREATE. Verify the app service principal can create and use PostgreSQL schema/tables. Use the existing unicorn_memory schema for the store and checkpointer. The gateway service principal is separate and needs no database permission.
 4. Deploy using the source path printed by the notebook. Wait for app status Running and open the authenticated URL. Test a profile and new-thread recall. Inspect logs if startup fails. Keep App authorization (not user authorization), and restrict app access.
 5. Optional MLflow: create a workspace experiment, grant the app SP CAN EDIT on it, add the experiment resource under key `experiment`, then add `- name: MLFLOW_EXPERIMENT_ID` and `valueFrom: experiment` to the app.yaml env list and redeploy. Without this, tracing is not enabled. If an experiment is not needed tonight, skip it. Optional UC: the SQL in `native/uc_tools.sql` is provided as a later integration; use the matching inventory table with appropriate schema, table, function and warehouse permissions, then set UNICORN_USE_UC=true and CATALOG_NAME/SCHEMA_NAME. The local Python tools work without UC or SQL compute.
 6. Create a separate workspace service principal `unicorn-gateway` in Settings > Identity and access > Service principals (or Account Console), assign it to the workspace, grant it CAN USE on the app, and create an OAuth secret. Do not grant workspace admin, model, or database permissions to the gateway SP. Do not share the secret in chat or commit it to GitHub. Databricks docs: https://docs.databricks.com/aws/en/dev-tools/databricks-apps/connect-local and https://docs.databricks.com/aws/en/dev-tools/auth/oauth-m2m .
@@ -30,3 +30,27 @@ The student-facing website is hosted on Render; the AI agent, tools, and both ki
 - Based on the supplied training's `Classroom-Setup-Lakebase-Memory.py` generated app and notebook B3/B4: `ChatDatabricks`, `AsyncCheckpointSaver`, `AsyncDatabricksStore`, `StateGraph`, `MessagesState`, `ToolNode`, scoped `thread_id` and `user_id`. The generated app's sync memory-tool bodies were adapted to async calls; pools are shared over app lifetime; the car scoring, gateway and UI are new. Requirements preserve lab's key pinned versions. No conference data or setup dependencies.
 - Signed anonymous session cookie (24h), per-user turn cap 15, total 400, simultaneous 8, gateway 180 requests/minute. These are classroom safeguards, not production distributed controls or a hard cost cap. Limits reset on process restart. A temporary signing key is generated at startup; to retain anonymous identities across backend restarts, store a strong secret in a Databricks secret resource and map it to `UNICORN_SESSION_SECRET`. The new-thread action retains memory; new-buyer creates a separate identity, not a deletion. Use fictional inputs, restrict trace access, and delete the classroom memory project after demo if no longer needed.
 - No live inventory, no consumer-credit eligibility model, no verified affordability or purchase advice. No tax, insurance or repair costs. Paid hosting does not eliminate trial quotas, model limits, or startup failures.
+
+## Presenter dashboard
+
+Open `/presenter` on the authenticated Databricks App. Set
+`UNICORN_PRESENTER_IDS` in the native app configuration to the space-separated
+Databricks user identifiers of the human presenters (the full
+`X-Forwarded-User` values). The default empty list denies access.
+Use the existing Databricks Apps reverse proxy as the sole ingress to the
+native server. It supplies the authenticated identity. Keep the gateway
+service principal out of the list. Render exposes only its student route allowlist.
+
+Refresh reads the current, unexpired structured buyer records in one Lakebase
+SELECT and applies the existing Python engine to the simulated Outback.
+Fit sorting breaks ties by the number of known criteria. Financial readiness
+sorting places buyers with confirmed funding first and known shortfalls last.
+All displayed update times are UTC. Expand a buyer label to inspect its
+validated fields. Counts cover all saved profiles in the configured memory schema.
+
+Before deploying over an existing app, compare its current source with this
+checkout and set the presenter IDs in the chosen deployment source.
+The notebook embeds a copy of the native files and writes into the workspace
+source directory. For live acceptance, compare dashboard totals with the count
+of active structured profiles in Lakebase, check model-serving traffic across
+isolated refreshes, and verify presenter and student access with separate identities.

@@ -38,9 +38,10 @@ class HTTPTests(unittest.TestCase):
                 calls.append((method,url,kwargs))
                 return httpx.Response(200,json={'ok':True},headers={'set-cookie':'unicorn_session=testtoken; Path=/; Secure; HttpOnly'})
         with patch.object(gateway,'auth_headers',return_value={'Authorization':'Bearer mock-secret'}),patch.object(gateway.httpx,'AsyncClient',Upstream):
-            result=c.get('/api/session',headers={'Authorization':'Bearer attacker'})
+            result=c.get('/api/session',headers={'Authorization':'Bearer attacker','X-Forwarded-User':'presenter'})
             self.assertEqual(result.status_code,200)
             self.assertEqual(calls[0][2]['headers']['Authorization'],'Bearer mock-secret')
+            self.assertNotIn('X-Forwarded-User',calls[0][2]['headers'])
             self.assertIn('unicorn_session=testtoken',result.headers['set-cookie'])
             self.assertEqual(c.post('/api/chat',json={'message':'test'}).status_code,200)
             self.assertEqual(calls[-1][2]['headers']['Cookie'],'unicorn_session=testtoken')

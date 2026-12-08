@@ -1,0 +1,80 @@
+import json
+import os
+import sys
+import unittest
+from datetime import datetime, timezone
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, patch
+
+from fastapi.testclient import TestClient
+
+root = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(root / "native"), str(root / "gateway")]
+os.environ.setdefault("UNICORN_APP_URL", "https://unicorn-test.aws.databricksapps.com")
+import gateway
+import presenter
+import server
+
+NOW = datetime.now(timezone.utc)
+NAMES = [f"buyers.00000000-0000-4000-8000-{i:012}" for i in range(4)]
+RECORDS = [
+    (NAMES[0], json.dumps({"drive": "AWD", "seats": 4, "budget": 12000, "cash": 11000, "payment": "cash"}), NOW),
+    (NAMES[1], '{"drive":"AWD","note":"private text"}', NOW),
+    (NAMES[2], '{"body":"sedan","budget":8000}', NOW),
+    (NAMES[3], '{}', NOW),
+]
+
+
+class PresenterTests(unittest.TestCase):
+    def test_sorting_and_counts(self):
+        buyers, counts = presenter.build_view(RECORDS, "fit")
+        self.assertEqual([row[2]["score"] for row in buyers], [100, 100, 0, None])
+        self.assertEqual([row[2]["total"] for row in buyers], [2, 1, 1, 0])
+        self.assertEqual(counts["drive"], {"AWD": 2, "Unknown": 2})
+        self.assertEqual(presenter.build_view(RECORDS, "coverage")[0][0][1]["seats"], 4)
+        readiness, _ = presenter.build_view(RECORDS, "readiness")
+        self.assertEqual(readiness[0][2]["financial"], "Cash covers asking price")
+        self.assertEqual(readiness[-1][2]["budget"], "Over cap")
+
+    def test_refresh_only_reads_store(self):
+        client = TestClient(server.app)
+        reader = AsyncMock(side_effect=[RECORDS, []])
+        agent = SimpleNamespace(store=object())  # No model, graph or snapshot API.
+        with patch.dict(os.environ, {"UNICORN_PRESENTER_IDS": "demo-presenter"}), \
+             patch.object(server.app.state, "agent", agent, create=True), \
+             patch.object(presenter, "read_profiles", reader):
+            headers = {"X-Forwarded-User": "demo-presenter"}
+            page = client.get("/presenter", headers=headers)
+            self.assertEqual(page.status_code, 200)
+            self.assertEqual(page.headers["cache-control"], "no-store")
+            for fragment in ["<b>4</b>", "<b>2</b>", "$12,000", "2/7 known", "Shortlist / verify", "Clarify context"]:
+                self.assertIn(fragment, page.text)
+            for private in [*NAMES, "private text"]:
+                self.assertNotIn(private, page.text)
+            refreshed = client.get("/presenter?sort=coverage", headers=headers)
+            self.assertIn("No saved buyer profiles", refreshed.text)
+            self.assertEqual(reader.await_count, 2)
+
+    def test_access_and_gateway_isolation(self):
+        client = TestClient(server.app)
+        with patch.dict(os.environ, {"UNICORN_PRESENTER_IDS": "presenter"}), \
+             patch.object(presenter, "read_profiles", new_callable=AsyncMock) as reader:
+            for headers in [{}, {"X-Forwarded-User": "student"}, {"X-Forwarded-User": "gateway"}]:
+                self.assertEqual(client.get("/presenter", headers=headers).status_code, 403)
+            with patch.dict(os.environ, {"UNICORN_PRESENTER_IDS": ""}):
+                self.assertEqual(client.get("/presenter", headers={"X-Forwarded-User":"presenter"}).status_code, 403)
+            reader.assert_not_awaited()
+        public = TestClient(gateway.app)
+        with patch.object(gateway, "auth_headers") as auth:
+            for path in ["/presenter", "/api/presenter"]:
+                self.assertEqual(public.get(path, headers={"X-Forwarded-User":"presenter"}).status_code, 404)
+            auth.assert_not_called()
+
+    def test_read_failure_has_no_sensitive_detail(self):
+        with patch.dict(os.environ, {"UNICORN_PRESENTER_IDS": "presenter"}), \
+             patch.object(server.app.state, "agent", SimpleNamespace(store=object()), create=True), \
+             patch.object(presenter, "read_profiles", AsyncMock(side_effect=RuntimeError("private database details"))):
+            response = TestClient(server.app).get("/presenter", headers={"X-Forwarded-User": "presenter"})
+            self.assertEqual(response.status_code, 503)
+            self.assertNotIn("private database details", response.text)
