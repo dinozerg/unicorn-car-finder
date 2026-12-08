@@ -235,7 +235,7 @@ def render(records, sort, first_name="", public=False, lot=5, vehicle=1, manage=
     vehicle = min(int(vehicle), lot)
     inventory = dealer_inventory(lot, deal)
     remaining = available_cars(sold, lot, deal)
-    styles = sorted({item["body"] for item in remaining}, key=str.casefold)
+    styles = {item["body"] for item in remaining}
     style = style if style in styles else ""
     filtered = [item for item in remaining if not style or item["body"] == style]
     car = inventory[vehicle - 1]
@@ -345,7 +345,11 @@ def render(records, sort, first_name="", public=False, lot=5, vehicle=1, manage=
         f'<optgroup label="{escape(body.upper())}">{"".join(groups[body])}</optgroup>'
         for body in sorted(groups, key=str.casefold))
     chips = []
-    for value in ["", *styles]:
+    for value in ["", *FIELDS["body"][1]]:
+        if value and value not in styles:
+            label = value if value == "SUV" else value.capitalize()
+            chips.append(f'<span aria-disabled="true" title="No available vehicles of this type in this lot">{label}</span>')
+            continue
         params = urlencode(dict(lot=lot, deal=deal, vehicle=vehicle, first_name=first_name, sort=sort, style=value))
         current = ' aria-current="true"' if value == style else ""
         chips.append(f'<a href="?{escape(params)}#inventory"{current}>{escape(value.capitalize() if value and value != "SUV" else value or "All types")}</a>')

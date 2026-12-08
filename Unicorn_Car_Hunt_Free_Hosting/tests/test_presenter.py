@@ -224,6 +224,22 @@ class PresenterTests(unittest.TestCase):
         self.assertIn("Highest budget for sedan", page)
         self.assertEqual(re.findall(r'<tr data-fit="[^"]*" data-budget="([^"]*)"', page), ["", "2", "1", ""])
 
+    def test_mobile_and_dashboard_body_styles(self):
+        import re
+        from engine import FIELDS
+        styles = FIELDS["body"][1]
+        mobile = (root / "gateway" / "mobile.html").read_text().split('<fieldset id="styles">')[1].split('</fieldset>')[0]
+        self.assertEqual(re.findall(r'aria-pressed="false" value="([^"]+)"', mobile), styles)
+        for size in (1, 100):
+            page = presenter.render([], "fit", lot=size, style="truck")
+            chips = page.split('aria-label="Filter vehicles by body style">')[1].split('</nav>')[0]
+            self.assertEqual([x.lower() for x in re.findall(r'>([^<>]+)</(?:a|span)>', chips)], ["all types", *[v.lower() for v in styles]])
+            if size == 100:
+                self.assertIn('class="body-pill">truck', page)
+                self.assertNotIn('aria-disabled', chips)
+            else:
+                self.assertIn('in this lot">Truck</span>', chips)
+
     def test_rank_all_buyers(self):
         values = [50, None, 100, 50, 0]
         self.assertEqual(presenter.buyer_ranks(values, lambda n: -n if n is not None else None),

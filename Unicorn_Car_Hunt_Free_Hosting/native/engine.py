@@ -23,7 +23,7 @@ FIELDS = {
     'drive': ('enum', ['AWD', 'FWD', 'RWD', '4WD'], 'Preferred drivetrain'),
     'seats': ('int', (1, 15), 'Minimum seats (required)'),
     'cargo': ('enum', ['roomy', 'small'], 'Preferred cargo space'),
-    'body': ('enum', ['wagon', 'SUV', 'sedan', 'convertible', 'truck', 'coupe', 'hatchback', 'van'], 'Preferred body style'),
+    'body': ('enum', ['SUV', 'truck', 'sedan', 'coupe', 'hatchback', 'wagon', 'van', 'convertible'], 'Preferred body style'),
     'transmission': ('enum', ['automatic', 'manual'], 'Preferred transmission'),
     'min_mpg': ('int', (1, 200), 'Minimum combined MPG or MPGe (preference)'),
     'max_miles': ('int', (0, 500000), 'Maximum mileage (preference)'),
@@ -164,6 +164,19 @@ def _catalog():
             adjustment = max(.65, min(1.35, 1 - (miles - base["miles"]) / 240000))
             price = max(1000, round(base["price"] * adjustment / 50) * 50)
             cars.append(dict(base, id=f"LOT-{len(cars)+1:04}", miles=miles, price=price))
+        # Give the 100-car classroom lot a representative of every body style.
+        # Exchange duplicate types at the end of the lot after assigning permanent IDs.
+        lot_size = 100
+        for body in FIELDS["body"][1]:
+            if any(car["body"] == body for car in cars[:lot_size]):
+                continue
+            incoming = next((i for i in range(lot_size, len(cars)) if cars[i]["body"] == body), None)
+            if incoming is None:
+                continue
+            for i in reversed(range(6, lot_size)):
+                if any(other["body"] == cars[i]["body"] for other in cars[:i]):
+                    cars[i], cars[incoming] = cars[incoming], cars[i]
+                    break
         return cars
 
 
