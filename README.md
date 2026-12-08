@@ -1,4 +1,4 @@
-# Unicorn Car Hunt | FIN471 group project
+# Unicorn Car Hunt | FIN471 group capstone project
 
 Ask an AI, “I want a new car. What should I look for?” Then give it one driver’s real car history and ask again. **Unicorn Car Hunt is a live before-and-after demo of context engineering:** the class watches the same AI revise its answer as it learns what this driver enjoyed, what ownership actually cost them, and what has changed in their life.
 
