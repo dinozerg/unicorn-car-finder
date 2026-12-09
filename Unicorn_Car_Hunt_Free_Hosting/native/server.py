@@ -101,24 +101,24 @@ def device_hash(token):
 
 async def matching_buyers(store, token, name):
     from psycopg.rows import tuple_row
-    if not token:
-        return []
     async with store._lakebase.connection() as conn:
         async with conn.cursor(row_factory=tuple_row) as cursor:
             await cursor.execute("""
                 SELECT split_part(prefix, '.', 2), value::jsonb->>'name', updated_at
                 FROM unicorn_memory.store
                 WHERE key='sharing' AND prefix ~ '^classroom[.][0-9a-f-]{36}$'
-                  AND value::jsonb->>'device' = %s AND lower(value::jsonb->>'name') = lower(%s)
+                  AND (value::jsonb->>'device' = %s OR value::jsonb @> '{"name_lookup":true}'::jsonb)
+                  AND lower(value::jsonb->>'name') = lower(%s)
                   AND (expires_at IS NULL OR expires_at > CURRENT_TIMESTAMP)
                 ORDER BY updated_at DESC, prefix
-            """, (device_hash(token), name))
+            """, (device_hash(token) if token else None, name))
             return [{"user": user, "name": label, "time": int(stamp.timestamp())}
                     for user, label, stamp in await cursor.fetchall()]
 
 
 class JoinRequest(BaseModel):
-    mode: Literal["current", "new", "return"] = "current"
+    mode: Literal["current", "new", "return", "enable_lookup"] = "current"
+    name_lookup: bool = False
     choice: str = Field(default="", max_length=36)
     name: str = Field(max_length=60)
 
@@ -137,6 +137,18 @@ async def join_buyer(body: JoinRequest, request: Request, response: Response):
     token = request.cookies.get(REMEMBER_COOKIE, "")
     if not re.fullmatch(r"[a-f0-9]{64}", token):
         token = ""
+    if body.mode == "enable_lookup":
+        if new:
+            raise HTTPException(409, "Reopen the profile on its original browser first.")
+        namespace = ("classroom", user)
+        with buyer_write(user):
+            saved = await store.aget(namespace, "sharing")
+            if not saved or saved.value.get("name", "").casefold() != name.casefold():
+                raise HTTPException(409, "Reopen your profile before enabling lookup.")
+            if not token or saved.value.get("device") != device_hash(token):
+                raise HTTPException(403, "Enable name lookup from the original browser.")
+            await store.aput(namespace, "sharing", dict(saved.value, name_lookup=True), index=False)
+        return {"name_lookup": True}
     if body.mode == "return":
         matches = await matching_buyers(store, token, name)
         if not new and all(entry["user"] != user for entry in matches):
@@ -147,20 +159,26 @@ async def join_buyer(body: JoinRequest, request: Request, response: Response):
             return {"choices": matches}
         entry = next((entry for entry in matches if not body.choice or entry["user"] == body.choice), None)
         if entry:
+            current_session = not new and user == entry["user"]
             user = entry["user"]
             with buyer_write(user):
                 saved = await store.aget(("classroom", user), "sharing")
                 if saved and saved.value.get("name", "").casefold() == name.casefold():
+                    owned = current_session or bool(token and saved.value.get("device") == device_hash(token))
+                    portable = saved.value.get("name_lookup") is True
+                    if not (owned or portable):
+                        raise HTTPException(404, "Profile unavailable.")
                     context = await request.app.state.agent.snapshot(user)
                     thread = str(uuid.uuid4())
                     set_session(response, user, thread)
-                    if not token:
-                        token = secrets.token_hex(32)
-                    if saved.value.get("device") != device_hash(token):
-                        await store.aput(("classroom", user), "sharing", dict(saved.value, device=device_hash(token)), index=False)
-                    response.set_cookie(REMEMBER_COOKIE, token, max_age=REMEMBER_AGE, httponly=True,
-                                        secure=secure_cookie, samesite="strict", path="/")
-                    return {"name": saved.value["name"], "context": context, "conversation": thread}
+                    if owned and not portable:
+                        token = token or secrets.token_hex(32)
+                        if saved.value.get("device") != device_hash(token):
+                            await store.aput(("classroom", user), "sharing", dict(saved.value, device=device_hash(token)), index=False)
+                        response.set_cookie(REMEMBER_COOKIE, token, max_age=REMEMBER_AGE, httponly=True,
+                                            secure=secure_cookie, samesite="strict", path="/")
+                    return {"name": saved.value["name"], "context": context, "conversation": thread,
+                            "can_enable_lookup": owned and not portable}
         raise HTTPException(404, "No saved buyer with that name in this browser.")
     if body.mode == "new":
         user, thread, new = str(uuid.uuid4()), str(uuid.uuid4()), True
@@ -173,8 +191,11 @@ async def join_buyer(body: JoinRequest, request: Request, response: Response):
                 token = token or secrets.token_hex(32)
                 settings["device"] = device_hash(token)
                 settings["share_profile"] = True
+                settings["name_lookup"] = body.name_lookup
             elif current and "device" in current.value:
                 settings["device"] = current.value["device"]
+                if current.value.get("name_lookup"):
+                    settings["name_lookup"] = True
             # Retry the same buyer key and settings if the connection drops during signup.
             try:
                 await store.aput(namespace, "sharing", settings, index=False)
@@ -288,6 +309,8 @@ async def set_sharing(body: Sharing, request: Request):
         settings = {"name": name, "share_profile": body.share_profile}
         current = await store.aget(namespace, "sharing")
         stored = dict(settings, device=current.value["device"]) if current and "device" in current.value else settings
+        if current and current.value.get("name_lookup"):
+            stored["name_lookup"] = True
         await store.aput(namespace, "sharing", stored, index=False)
         return settings
 

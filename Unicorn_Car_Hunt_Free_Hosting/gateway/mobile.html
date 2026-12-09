@@ -46,11 +46,12 @@ button{background:#e9f4f0;color:#152322;font:600 23px/1 system-ui;border:0;borde
 <form id="name-form"><div class="name-entry"><h2 class="opening"><label for="first-name">Type in your first name.<br>It can be anything.</label></h2>
 <div class="bar"><input id="first-name" maxlength="60" autocomplete="off" aria-describedby="name-warning">
 <button id="share" type="submit" aria-label="Continue">↑</button></div>
+<p id="lookup-notice" class="hint">Use a fictional name. Anyone who knows it can reopen and edit this demo profile.</p>
 <p id="name-warning" role="alert"></p>
 <select aria-label="Choose your saved buyer" id="choices" hidden></select>
 <p class="hint" role="status" id="name-status"></p></div><label class="returning"><input type="checkbox" id="returning"> Returning user? Look up by first name</label></form>
 <section id="messages" role="log" aria-live="polite" aria-label="Conversation"></section>
-<form id="composer" hidden><h2 class="opening"><label for="context">Tell me about yourself.</label></h2><p class="hint" id="freeform-hint">Write anything you like. I’ll pick out the details that matter for your car search.</p><fieldset id="styles"><legend>Any vehicle types you like? (optional)</legend><button type="button" aria-pressed="false" value="SUV">SUV</button><button type="button" aria-pressed="false" value="truck">Truck</button><button type="button" aria-pressed="false" value="sedan">Sedan</button><button type="button" aria-pressed="false" value="coupe">Coupe</button><button type="button" aria-pressed="false" value="hatchback">Hatchback</button><button type="button" aria-pressed="false" value="wagon">Wagon</button><button type="button" aria-pressed="false" value="van">Van</button><button type="button" aria-pressed="false" value="convertible">Convertible</button><small role="status" id="style-status"></small></fieldset><fieldset id="funding" hidden><legend>How would you pay? (optional)</legend><button type="button" aria-pressed="false" value="cash">Pay cash</button><button type="button" aria-pressed="false" value="dealer">Dealer financing</button><button type="button" aria-pressed="false" value="bank">Bank or credit union</button><button type="button" aria-pressed="false" value="finance">Finance · lender undecided</button><button type="button" aria-pressed="false" value="undecided">Not sure yet</button><small id="funding-note" role="status" style="display:block"></small></fieldset><details id="saved-profile" hidden><summary>My structured profile</summary><ul></ul></details><p id="status" role="status"></p><div class="bar">
+<form id="composer" hidden><h2 class="opening"><label for="context">Tell me about yourself.</label></h2><p class="hint" id="freeform-hint">Write anything you like. I’ll pick out the details that matter for your car search.</p><button hidden type="button" id="enable-lookup">Allow anyone with my name to reopen this profile on another device</button><small id="lookup-status" role="status"></small><fieldset id="styles"><legend>Any vehicle types you like? (optional)</legend><button type="button" aria-pressed="false" value="SUV">SUV</button><button type="button" aria-pressed="false" value="truck">Truck</button><button type="button" aria-pressed="false" value="sedan">Sedan</button><button type="button" aria-pressed="false" value="coupe">Coupe</button><button type="button" aria-pressed="false" value="hatchback">Hatchback</button><button type="button" aria-pressed="false" value="wagon">Wagon</button><button type="button" aria-pressed="false" value="van">Van</button><button type="button" aria-pressed="false" value="convertible">Convertible</button><small role="status" id="style-status"></small></fieldset><fieldset id="funding" hidden><legend>How would you pay? (optional)</legend><button type="button" aria-pressed="false" value="cash">Pay cash</button><button type="button" aria-pressed="false" value="dealer">Dealer financing</button><button type="button" aria-pressed="false" value="bank">Bank or credit union</button><button type="button" aria-pressed="false" value="finance">Finance · lender undecided</button><button type="button" aria-pressed="false" value="undecided">Not sure yet</button><small id="funding-note" role="status" style="display:block"></small></fieldset><details id="saved-profile" hidden><summary>My structured profile</summary><ul></ul></details><p id="status" role="status"></p><div class="bar">
 <textarea enterkeyhint="send" id="context" rows="1" maxlength="1200" aria-label="Message" aria-describedby="freeform-hint" placeholder="Type anything…"></textarea>
 <button id="send" type="submit" aria-label="Send" disabled>↑</button></div>
 <details id="ideas"><summary>Need a starting point?</summary>
@@ -95,7 +96,7 @@ async function request(path, options) {
   const response = await fetch(path, {credentials:'same-origin', cache:'no-store', ...options});
   const body = await response.json().catch(() => ({}));
   if (!response.ok) {
-    if (response.status === 404 && path === '/api/join') throw new Error('No saved buyer with that name on this browser. Check the spelling or clear the lookup checkbox to start fresh.');
+    if (response.status === 404 && path === '/api/join') throw new Error('No profile found. Check the name. For an older profile, enable cross-device lookup in the original browser.');
     if (response.status === 422 && path === '/api/join') throw new Error('Use letters, spaces, apostrophes or hyphens.');
     if (response.status === 409 && conversation) throw new Error('Refresh and look up your first name to reconnect.');
     if (response.status === 409) initialized = false;
@@ -147,7 +148,7 @@ function resetChoices() {
   choices.replaceChildren();
   nameStatus.textContent = '';
 }
-returning.addEventListener('change', resetChoices);
+returning.addEventListener('change', () => { resetChoices(); document.querySelector('#lookup-notice').hidden = returning.checked; });
 nameField.addEventListener('input', resetChoices);
 let pendingJoin = null;
 nameForm.addEventListener('submit', event => {
@@ -164,7 +165,7 @@ nameForm.addEventListener('submit', event => {
   share.disabled = returning.disabled = nameField.disabled = true;
   pendingJoin = waitForClassroom().then(() => {
     return request('/api/join', {
-      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name, mode:returning.checked ? "return" : "new", choice:choices.hidden ? "" : choices.value})
+      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name, name_lookup: !returning.checked, mode:returning.checked ? "return" : "new", choice:choices.hidden ? "" : choices.value})
     });
   }).then(saved => {
     if (saved.choices) {
@@ -177,6 +178,18 @@ nameForm.addEventListener('submit', event => {
       nameStatus.textContent = 'Choose your saved buyer and tap the arrow.';
       return false;
     }
+    const enableLookup = document.querySelector('#enable-lookup');
+    enableLookup.hidden = !saved.can_enable_lookup;
+    enableLookup.onclick = async () => {
+      enableLookup.disabled = true;
+      try {
+        await request('/api/join', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({mode:'enable_lookup', name:saved.name})});
+        enableLookup.hidden = true;
+        document.querySelector('#lookup-status').textContent = 'Cross-device lookup enabled.';
+      } catch {
+        document.querySelector('#lookup-status').textContent = 'Could not enable lookup. Reopen this profile in the original browser and try again.';
+      } finally { enableLookup.disabled = false; }
+    };
     openChat();
     initialized = true;
     conversation = saved.conversation;
