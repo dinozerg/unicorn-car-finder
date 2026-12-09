@@ -248,6 +248,7 @@ funding.addEventListener('click', async event => {
   busy = true;
   funding.disabled = true;
   markFunding(methods);
+  field.focus();
   fundingNote.textContent = 'Saving your answer…';
   updateComposer();
   try {
@@ -264,13 +265,7 @@ funding.addEventListener('click', async event => {
       }
       showProfile(lastContext);
     }
-    funding.hidden = true;
     fundingNote.textContent = '';
-    appendMessage('You', button.textContent, true);
-    const reply = button.value === 'undecided'
-      ? 'We can come back to payment later. What else would you like me to know about your next car?'
-      : 'I’ve saved how you plan to pay. What else would you like me to know about your next car?';
-    appendMessage('Unicorn Car Finder', reply, false);
   } catch {
     markFunding(savedMethods);
     fundingNote.textContent = 'Could not save your answer. Tap an option to try again.';
