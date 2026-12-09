@@ -1,10 +1,10 @@
 # Unicorn Car Finder
 
-**[Try the app](https://unicorn-car-hunt.onrender.com/join)** — Enter a fictional first name to start the conversation.
-
 <img align="right" src="media/unicorn-car-finder-logo.webp" width="140" alt="">
 
 Unicorn Car Finder is a Databricks context engineering prototype. A typical car search starts with listings and asks you to narrow them down with filters. **Unicorn Car Finder starts with you.** You describe how you use a car and what you value in your own words, even if buying one is still a long way off.
+
+**[Try the app](https://unicorn-car-hunt.onrender.com/join)** — Enter a fictional first name to start the conversation.
 
 The app remembers what you share across conversations. Each time you add a detail or change a preference, the model uses your latest message and saved profile to update what it knows about you. The next time you ask for a match, the app ranks available cars against that updated context and explains why they fit. A seller can start with a listing and see which buyers it suits and why.
 
