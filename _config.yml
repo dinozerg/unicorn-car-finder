@@ -1,0 +1,5 @@
+# Publish the demo player and its media from this public repository.
+exclude:
+  - README.md
+  - docs/
+  - Unicorn_Car_Hunt_Free_Hosting/

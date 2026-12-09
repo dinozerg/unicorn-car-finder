@@ -1,16 +1,31 @@
 # Unicorn Car Finder
 
-On his phone, Larry tells Unicorn Car Finder he needs a truck to haul bales on his farm. The app remembers his truck preference, infers he needs cargo room, and finds a **$12,700 Ford F-150** that matches both.
+Unicorn Car Finder is a Databricks application that turns a buyer’s conversation into a vehicle recommendation. Claude Sonnet 4.6 on Databricks Model Serving extracts preferences and financial constraints. Lakebase stores the buyer profile across sessions. A Python engine compares that profile with the simulated inventory, so a buyer can see their best match and a dealer can rank buyers for a selected vehicle.
 
-The dealer starts with a vehicle and sees which buyers it fits. Pick a buyer and confirm a simulated sale. The vehicle leaves the lot and the purchase appears in that buyer’s profile.
+[Try the buyer app](https://unicorn-car-hunt.onrender.com/join) · [Open the classroom dashboard](https://unicorn-car-hunt.onrender.com/dashboard) · [Watch the demos](https://dinozerg.github.io/unicorn-car-hunt/)
 
-[Try it as a buyer](https://unicorn-car-hunt.onrender.com/join) · [Open the classroom dashboard](https://unicorn-car-hunt.onrender.com/dashboard)
+## The eight vehicle-fit criteria
+
+The team chose preferences a buyer can describe and the simulated catalog can check. Slide 15 explores body style, drivetrain, mileage and lifestyle. The engine initially scored seven listing attributes. Fuel became the eighth when the catalog expanded to cover more powertrains. A detail such as hauling bales can suggest a cargo preference and remains available as context. [Presentation](docs/classroom-presentation.pdf) · [Catalog change that added fuel](https://github.com/dinozerg/unicorn-car-hunt/commit/c3959b85263f1a8e9c61be16135ac4a6362b1008) · [Scoring rules](Unicorn_Car_Hunt_Free_Hosting/native/engine.py)
+
+| Buyer criterion | A listing matches when… |
+| --- | --- |
+| Body style | Its body is one of the buyer’s accepted styles. Choosing both SUV and truck still counts as one criterion. |
+| Drivetrain | Its drivetrain equals the requested AWD, 4WD, FWD or RWD. |
+| Fuel or powertrain | Its category equals the requested gasoline, diesel, hybrid, plug-in hybrid or electric category. |
+| Transmission | Its transmission equals the requested automatic or manual. |
+| Minimum seats | Its seat count is at least the buyer’s minimum. Too few seats also puts the purchase on hold. |
+| Cargo space | Its cargo category equals the requested **roomy** or **small**. |
+| Maximum mileage | Its odometer reading is at or below the buyer’s limit, in miles. |
+| Minimum fuel economy | Its combined MPG (or MPGe for an electric vehicle) meets or exceeds the buyer’s minimum. |
+
+**Fit = matched criteria ÷ known criteria × 100**, rounded to a whole percent. Each known criterion has equal weight. With two matches and six unknowns, the display shows **100% fit, 2 of 8 known**. With no known criteria, fit is **Unknown**. The app can mark body style, drivetrain, transmission and cargo as inferred from the buyer’s words. Confirmed preferences take precedence. Price, cash and loan limits are checked separately and can place a purchase on hold at any fit score. [Profile extraction rules](Unicorn_Car_Hunt_Free_Hosting/native/context_profile.py)
 
 ## DEMOS
 
-- **[Mobile buyer](https://github.com/dinozerg/unicorn-car-hunt/raw/refs/heads/main/media/unicorn-car-finder-demo.mp4)** (1:15) — Follow Larry from his first message to his top match.
-- **[Databricks context prompts](https://github.com/dinozerg/unicorn-car-hunt/raw/refs/heads/main/media/databricks-context-prompts.mp4)** (1:08) — Change a buyer’s budget and see the recommendation update.
-- **[Dealership dashboard](https://github.com/dinozerg/unicorn-car-hunt/raw/refs/heads/main/media/dealership-dashboard.mp4)** (0:44) — Pick a car and see how the buyers rank.
+- **[Play the mobile buyer demo](https://dinozerg.github.io/unicorn-car-hunt/#mobile)** (1:15) — Follow Larry from his first message to his top match.
+- **[Play the Databricks context demo](https://dinozerg.github.io/unicorn-car-hunt/#context)** (1:08) — Change a buyer’s budget and see the recommendation update.
+- **[Play the dealership dashboard demo](https://dinozerg.github.io/unicorn-car-hunt/#dashboard)** (0:44) — Pick a car and see how the buyers rank.
 
 <p>
   <a href="media/mobile-home.png"><img src="media/mobile-home.png" width="23%" alt="First-name prompt and existing-buyer lookup"></a>
@@ -21,7 +36,7 @@ The dealer starts with a vehicle and sees which buyers it fits. Pick a buyer and
 
 ## What changes when the buyer shares more?
 
-Larry’s truck preference follows him to the dashboard. Select a **Subaru Outback** and his fit drops to **50%**. The wagon has the cargo room he needs, but it meets only one of his two preferences.
+Larry tells the app he needs a truck to haul bales. His saved profile contains a confirmed truck preference and an inferred need for roomy cargo. A **$12,700 Ford F-150** matches both. On the dealer dashboard, select a **Subaru Outback** and his fit drops to **50%**. The wagon has the cargo room he needs, but it meets only one of his two preferences.
 
 [![Dealer dashboard showing the selected Outback and its ranked buyers, with the criteria and funding behind each result](media/dashboard-preview.jpg)](media/dashboard-preview.jpg)
 
@@ -65,7 +80,7 @@ Slide 14 describes context engineering as choosing what the model sees each time
 
 ### How fit and affordability are calculated
 
-The engine checks body style, drivetrain, fuel, transmission, minimum seats, cargo space, maximum mileage and minimum fuel economy. Fit is the share of **known** preferences the vehicle matches. With no known preferences, the result is **Unknown**.
+A change to the purchase cap leaves the eight vehicle comparisons intact. In this example the buyer changes only what they can spend. [Vehicle-fit criteria](#the-eight-vehicle-fit-criteria)
 
 | Same $9,500 AWD Outback | Fit | Funding | Recommendation |
 | --- | --- | --- | --- |

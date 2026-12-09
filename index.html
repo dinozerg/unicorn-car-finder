@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Unicorn Car Finder demos</title>
+  <style>
+    :root { color-scheme: light; font-family: "Inter", system-ui, sans-serif; color: #172e31; background: #f7f8f5; }
+    * { box-sizing: border-box; }
+    body { margin: 0 auto; max-width: 900px; padding: 24px clamp(16px, 4vw, 40px) 64px; }
+    header { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px 20px; border-bottom: 1px solid #b8cbc4; padding-bottom: 16px; }
+    h1, h2 { margin: 0; line-height: 1.2; }
+    h1 { font-size: clamp(1.5rem, 4vw, 2.2rem); letter-spacing: -.035em; }
+    h2 { font-size: clamp(1.15rem, 3vw, 1.5rem); }
+    a { color: #155949; text-underline-offset: .18em; }
+    a:focus-visible, video:focus-visible { outline: 3px solid #257867; outline-offset: 3px; }
+    nav { display: flex; gap: 10px 20px; flex-wrap: wrap; margin: 16px 0; }
+    section { margin-top: 32px; scroll-margin-top: 14px; }
+    .heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+    time { color: #49615c; font-variant-numeric: tabular-nums; }
+    video { display: block; width: 100%; aspect-ratio: 16 / 10; max-height: 72vh; object-fit: contain; background: #101619; border-radius: 8px; }
+    #mobile video { aspect-ratio: 9 / 16; width: auto; max-width: 100%; height: min(68vh, 570px); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Unicorn Car Finder demos</h1>
+    <a href="https://github.com/dinozerg/unicorn-car-hunt#readme">Project README</a>
+  </header>
+  <nav aria-label="Recordings">
+    <a href="#mobile">Mobile buyer</a>
+    <a href="#context">Databricks context</a>
+    <a href="#dashboard">Dealership dashboard</a>
+  </nav>
+  <main>
+    <section id="mobile" aria-labelledby="mobile-title">
+      <div class="heading"><h2 id="mobile-title">Mobile buyer</h2><time datetime="PT1M15S">1:15</time></div>
+      <video aria-labelledby="mobile-title" controls playsinline preload="metadata" poster="media/mobile-home.png">
+        <source src="media/unicorn-car-finder-demo.mp4" type="video/mp4">
+        <a href="media/unicorn-car-finder-demo.mp4">Open the mobile buyer recording</a>
+      </video>
+    </section>
+    <section id="context" aria-labelledby="context-title">
+      <div class="heading"><h2 id="context-title">Databricks context prompts</h2><time datetime="PT1M8S">1:08</time></div>
+      <video aria-labelledby="context-title" controls playsinline preload="metadata" poster="media/context-prompt-preview.jpg">
+        <source src="media/databricks-context-prompts.mp4" type="video/mp4">
+        <a href="media/databricks-context-prompts.mp4">Open the context recording</a>
+      </video>
+    </section>
+    <section id="dashboard" aria-labelledby="dashboard-title">
+      <div class="heading"><h2 id="dashboard-title">Dealership dashboard</h2><time datetime="PT44S">0:44</time></div>
+      <video aria-labelledby="dashboard-title" controls playsinline preload="metadata" poster="media/dashboard-preview.jpg">
+        <source src="media/dealership-dashboard.mp4" type="video/mp4">
+        <a href="media/dealership-dashboard.mp4">Open the dashboard recording</a>
+      </video>
+    </section>
+  </main>
+</body>
+</html>
