@@ -22,11 +22,11 @@ Try the app with fictional buyer details and simulated vehicle listings and pric
 
 ## Demo videos
 
-- [Watch the demo videos](https://dinozerg.github.io/unicorn-car-hunt/) — Three short videos show the conversation, the matching logic, and the dealer dashboard.
+- [Watch the demo videos](https://dinozerg.github.io/unicorn-car-finder/) — Three short videos show the conversation, the matching logic, and the dealer dashboard.
 
-- [Mobile app](https://dinozerg.github.io/unicorn-car-hunt/#mobile) (1:15) — Turn a description of farm work into a saved vehicle preference.
-- [Databricks context prompts](https://dinozerg.github.io/unicorn-car-hunt/#context) (1:08) — Change a budget and see the recommendation update.
-- [Dealer dashboard](https://dinozerg.github.io/unicorn-car-hunt/#dashboard) (0:44) — Select a vehicle and compare buyers.
+- [Mobile app](https://dinozerg.github.io/unicorn-car-finder/#mobile) (1:15) — Turn a description of farm work into a saved vehicle preference.
+- [Databricks context prompts](https://dinozerg.github.io/unicorn-car-finder/#context) (1:08) — Change a budget and see the recommendation update.
+- [Dealer dashboard](https://dinozerg.github.io/unicorn-car-finder/#dashboard) (0:44) — Select a vehicle and compare buyers.
 
 <p>
   <a href="media/mobile-home.png"><img src="media/mobile-home.png" width="23%" alt="First-name prompt and existing-buyer lookup"></a>
@@ -86,7 +86,7 @@ The context lab starts with an empty profile. The conversation appears beside th
 
 [![Full context lab showing a simulated listing, conversation and initial decision with no known preferences](media/context-lab.png)](media/context-lab.png)
 
-A buyer can revise their budget while keeping the same vehicle preferences. The fit score can stay the same even when the new spending limit puts the purchase on hold. [Watch the context demo](https://dinozerg.github.io/unicorn-car-hunt/#context)
+A buyer can revise their budget while keeping the same vehicle preferences. The fit score can stay the same even when the new spending limit puts the purchase on hold. [Watch the context demo](https://dinozerg.github.io/unicorn-car-finder/#context)
 
 ## Average used-car prices
 

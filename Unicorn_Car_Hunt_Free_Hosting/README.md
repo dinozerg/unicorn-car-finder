@@ -13,7 +13,7 @@ The student-facing website is hosted on Render; the AI agent, tools, and both ki
 
 ## 2. Render (public URL, no student accounts)
 
-1. Push the contents of this directory (not the enclosing folder) to `dinozerg/unicorn-car-hunt` or another private repo. All code is credential-free; do not commit secrets or Databricks export outputs containing credentials. Sign in to https://dashboard.render.com/ with GitHub.
+1. Push the contents of this directory (not the enclosing folder) to `dinozerg/unicorn-car-finder` or another private repo. All code is credential-free; do not commit secrets or Databricks export outputs containing credentials. Sign in to https://dashboard.render.com/ with GitHub.
 2. New > Web Service > choose repo. Name `unicorn-car-hunt`, Root Directory `gateway`, Python, Build Command `pip install -r requirements.txt`, Start Command `uvicorn gateway:app --host 0.0.0.0 --port $PORT`, instance Free ($0 within included quotas). Health Check Path `/healthz`. Or use New > Blueprint with the root `render.yaml`.
 3. Add environment variables (secret values only in Render dashboard):
    - `UNICORN_APP_URL`: exact deployed app origin, e.g. `https://<app>-<id>.aws.databricksapps.com`, no path.
