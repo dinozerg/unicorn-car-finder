@@ -2,7 +2,7 @@
 
 <img align="right" src="media/unicorn-car-finder-logo.webp" width="140" alt="">
 
-Unicorn Car Finder is a Databricks context engineering prototype. People describe how they use a vehicle in their own words. Claude extracts preferences and financial limits, Lakebase remembers them across conversations, and a Python engine explains which listings fit.
+Unicorn Car Finder is a Databricks context engineering prototype. People describe how they drive and what they can spend. Claude extracts those details, Lakebase remembers them across conversations, and a Python engine uses them in two directions. A buyer can see which cars fit their life. A seller can select a car and see whom it suits and why.
 
 [Share your context](https://unicorn-car-hunt.onrender.com/join) · [Open the classroom dashboard](https://unicorn-car-hunt.onrender.com/dashboard) · [Watch the demos](https://dinozerg.github.io/unicorn-car-hunt/)
 
@@ -21,21 +21,27 @@ Unicorn Car Finder is a Databricks context engineering prototype. People describ
 
 ## Contents
 
-- [The $10,000 Subaru](#the-10000-subaru)
+- [The value of context for buyers and sellers](#the-value-of-context-for-buyers-and-sellers)
 - [How matching works](#from-remembered-context-to-a-vehicle-match)
 - [Classroom guide](#try-it-in-class)
 - [FIN 471 project criteria](#fin-471-project-criteria)
 - [Technical deep dive](#technical-deep-dive)
 
-## The $10,000 Subaru
+## The value of context for buyers and sellers
 
-**$27,133** was the average U.S. used-vehicle asking price in October 2026, according to Cox Automotive. The classroom example starts well below that average, with an AWD Subaru listed at **$10,000**. [Cox Automotive’s October used-vehicle report](https://www.coxautoinc.com/insights/used-vehicle-inventory-october-2026/)
+Across the period shown, the project’s chart draws on **11.48 million CarMax retail vehicle sales**. The average selling price rose from **$20,418 in fiscal 2020 to $26,121 in fiscal 2026**, a **27.9% increase** in nominal dollars.
+
+[![Average CarMax used-car selling price, fiscal 2009–2026. Prices peaked at $28,251 in 2023. Source: CarMax earnings releases via Bloomberg Terminal.](media/carmax-used-car-selling-price.png)](media/carmax-used-car-selling-price.png)
+
+Asking prices give a second point of reference. The average U.S. used-vehicle **listing price was $27,133** in October 2026. A buyer still has to decide whether a particular car is worth its price to them. A dealer trying to make a profitable sale needs to know who has a reason to buy that car at the asking price. [Cox Automotive’s October used-vehicle report](https://www.coxautoinc.com/insights/used-vehicle-inventory-october-2026/)
+
+Consider the classroom’s **$10,000 AWD Subaru**. With six anonymous buyers, the seller has little basis for choosing whom to approach. Here is what changes when the buyers describe their needs.
 
 [![No Context. Six potential buyers face the same vehicle.](media/slide-12-no-context.png)](media/slide-12-no-context.png)
 
 [![No Context vs. Context. Claire and Kendra both want an SUV and can afford the Subaru. Dan has an $80,000 budget and wants a truck.](media/slide-13-one-vehicle-different-people.png)](media/slide-13-one-vehicle-different-people.png)
 
-Claire wants an SUV for mountain driving and can spend $10,000. Kendra also wants an SUV and can spend $15,000. Both have a reason to consider the Subaru. Dan has the largest budget, but he’s looking for a truck. [Classroom presentation, slides 12–13](docs/classroom-presentation.pdf)
+For Claire, the Subaru answers two questions at once. She wants an SUV for mountain driving, and the asking price fits her $10,000 budget. For the seller, Claire and Kendra are promising leads because both want an SUV and can afford this one. Dan can spend $80,000, but his next conversation should be about a truck. The same remembered details help each side decide whether a sale is worth pursuing. [Classroom presentation, slides 12–13](docs/classroom-presentation.pdf)
 
 <a name="the-eight-vehicle-fit-criteria"></a>
 
@@ -80,7 +86,7 @@ In the [context demo](https://dinozerg.github.io/unicorn-car-hunt/#context), the
 
 | Criterion | Points | Project evidence |
 | --- | ---: | --- |
-| FinTech idea and innovation | 40 | [Subaru example](#the-10000-subaru) connects price, budget and intended use. |
+| FinTech idea and innovation | 40 | [Subaru example](#the-value-of-context-for-buyers-and-sellers) connects price, budget and intended use. |
 | Prototype development and functionality | 90 | [Classroom demo](#try-it-in-class) covers profile creation, matching and a simulated sale. |
 | Testing, validation and feasibility | 50 | [Validation results](#validation-and-test-results) cover 30 simulated buyers and automated tests. |
 | Final presentation and communication | 50 | [Three walkthroughs](#demos) show the mobile, Databricks and dealer views. |
