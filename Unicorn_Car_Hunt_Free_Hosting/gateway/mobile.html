@@ -50,7 +50,7 @@ button{background:#e9f4f0;color:#152322;font:600 23px/1 system-ui;border:0;borde
 <select aria-label="Choose your saved buyer" id="choices" hidden></select>
 <p class="hint" role="status" id="name-status"></p></div><label class="returning"><input type="checkbox" id="returning"> Returning user? Look up by first name</label></form>
 <section id="messages" role="log" aria-live="polite" aria-label="Conversation"></section>
-<form id="composer" hidden><h2 class="opening"><label for="context">Tell me about yourself.</label></h2><p class="hint" id="freeform-hint">Write anything you like. I’ll pick out the details that matter for your car search.</p><button hidden type="button" id="enable-lookup">Allow anyone with my name to reopen this profile on another device</button><small id="lookup-status" role="status"></small><fieldset id="styles"><legend>Any vehicle types you like? (optional)</legend><button type="button" aria-pressed="false" value="SUV">SUV</button><button type="button" aria-pressed="false" value="truck">Truck</button><button type="button" aria-pressed="false" value="sedan">Sedan</button><button type="button" aria-pressed="false" value="coupe">Coupe</button><button type="button" aria-pressed="false" value="hatchback">Hatchback</button><button type="button" aria-pressed="false" value="wagon">Wagon</button><button type="button" aria-pressed="false" value="van">Van</button><button type="button" aria-pressed="false" value="convertible">Convertible</button><small role="status" id="style-status"></small></fieldset><fieldset id="funding" hidden><legend>How would you pay? (optional)</legend><button type="button" aria-pressed="false" value="cash">Pay cash</button><button type="button" aria-pressed="false" value="dealer">Dealer financing</button><button type="button" aria-pressed="false" value="bank">Bank or credit union</button><button type="button" aria-pressed="false" value="finance">Finance · lender undecided</button><button type="button" aria-pressed="false" value="undecided">I’m not sure yet</button><small id="funding-note" role="status" style="display:block"></small></fieldset><details id="saved-profile" hidden><summary>My structured profile</summary><ul></ul></details><p id="status" role="status"></p><div class="bar">
+<form id="composer" hidden><h2 class="opening"><label for="context">Tell me about yourself.</label></h2><p class="hint" id="freeform-hint">Write anything you like. I’ll pick out the details that matter for your car search.</p><button hidden type="button" id="enable-lookup">Allow anyone with my name to reopen this profile on another device</button><small id="lookup-status" role="status"></small><fieldset id="styles"><legend>Any vehicle types you like? (optional)</legend><button type="button" aria-pressed="false" value="SUV">SUV</button><button type="button" aria-pressed="false" value="truck">Truck</button><button type="button" aria-pressed="false" value="sedan">Sedan</button><button type="button" aria-pressed="false" value="coupe">Coupe</button><button type="button" aria-pressed="false" value="hatchback">Hatchback</button><button type="button" aria-pressed="false" value="wagon">Wagon</button><button type="button" aria-pressed="false" value="van">Van</button><button type="button" aria-pressed="false" value="convertible">Convertible</button><button type="button" id="describe-style">Other / not sure</button><small role="status" id="style-status"></small></fieldset><fieldset id="funding" hidden><legend>How would you pay? (optional)</legend><button type="button" aria-pressed="false" value="cash">Pay cash</button><button type="button" aria-pressed="false" value="dealer">Dealer financing</button><button type="button" aria-pressed="false" value="bank">Bank or credit union</button><button type="button" aria-pressed="false" value="finance">Finance · lender undecided</button><button type="button" aria-pressed="false" value="undecided">I’m not sure yet</button><small id="funding-note" role="status" style="display:block"></small></fieldset><details id="saved-profile" hidden><summary>My structured profile</summary><ul></ul></details><p id="status" role="status"></p><div class="bar">
 <textarea enterkeyhint="send" id="context" rows="1" maxlength="1200" aria-label="Message" aria-describedby="freeform-hint" placeholder="Type anything…"></textarea>
 <button id="send" type="submit" aria-label="Send" disabled>↑</button></div>
 <details id="ideas"><summary>Need a starting point?</summary>
@@ -160,7 +160,8 @@ nameForm.addEventListener('submit', event => {
     nameField.focus();
     return;
   }
-  nameStatus.textContent = returning.checked ? 'Finding your context…' : 'Saving name…';
+  nameStatus.textContent = returning.checked ? 'Finding your context' : 'Saving name';
+  nameStatus.classList.add('thinking');
   share.disabled = returning.disabled = nameField.disabled = true;
   pendingJoin = waitForClassroom().then(() => {
     return request('/api/join', {
@@ -212,10 +213,10 @@ nameForm.addEventListener('submit', event => {
     document.querySelector('#composer').hidden = true;
     nameForm.hidden = false;
     return false;
-  }).finally(() => { pendingJoin = null; share.disabled = returning.disabled = nameField.disabled = false; });
+  }).finally(() => { nameStatus.classList.remove('thinking'); pendingJoin = null; share.disabled = returning.disabled = nameField.disabled = false; });
 });
 const styles = document.querySelector('#styles');
-const styleButtons = Array.from(styles.querySelectorAll('button'));
+const styleButtons = Array.from(styles.querySelectorAll('button[value]'));
 let savingStyles = Promise.resolve();
 function markStyles(values) {
   for (const button of styleButtons) button.setAttribute('aria-pressed', String(values.includes(button.value)));
@@ -224,6 +225,11 @@ let storedStyles = [];
 styles.addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button || busy) return;
+  if (button.id === 'describe-style') {
+    document.querySelector('#freeform-hint').textContent = 'Have another type in mind? Type it below. If you’re unsure, just tell me how you’ll use the car.';
+    field.focus();
+    return;
+  }
   button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') !== 'true'));
   const values = styleButtons.filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.value);
   savingStyles = savingStyles.then(async () => {
