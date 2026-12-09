@@ -21,6 +21,14 @@ Try the app with fictional buyer details and simulated vehicle listings and pric
 - [Try the conversation](https://unicorn-car-hunt.onrender.com/join) — Describe how you drive and what you can spend to build a fictional buyer profile.
 - [Explore the classroom dashboard](https://unicorn-car-hunt.onrender.com/dashboard) — Select a vehicle to see which buyers it suits and which preferences matched.
 
+### Private admin dashboard (backend)
+
+[Open the private admin dashboard](https://unicorn-car-hunt-7474647346299801.aws.databricksapps.com/presenter) — Requires a Databricks account with presenter access.
+
+- Delete saved buyer records.
+- Set the simulated lot size from 1 to 1,000 vehicles.
+- Record a simulated vehicle sale to a buyer (experimental).
+
 <p>
   <a href="media/mobile-home.png"><img src="media/mobile-home.png" width="23%" alt="First-name prompt and existing-buyer lookup"></a>
   <a href="media/buyer-request.jpg"><img src="media/buyer-request.jpg" width="23%" alt="Larry describes hauling bales and his down payment"></a>
