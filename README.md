@@ -35,13 +35,13 @@ Across the period shown, the project’s chart draws on **11.48 million CarMax r
 
 Asking prices give a second point of reference. The average U.S. used-vehicle **listing price was $27,133** in October 2026. A buyer still has to decide whether a particular car is worth its price to them. A dealer trying to make a profitable sale needs to know who has a reason to buy that car at the asking price. [Cox Automotive’s October used-vehicle report](https://www.coxautoinc.com/insights/used-vehicle-inventory-october-2026/)
 
-Consider the classroom’s **$10,000 AWD Subaru**. With six anonymous buyers, the seller has little basis for choosing whom to approach. Here is what changes when the buyers describe their needs.
+Suppose a dealer has an **all-wheel-drive Subaru listed for $10,000** and six potential buyers. Which of them would have a reason to buy it?
 
 [![No Context. Six potential buyers face the same vehicle.](media/slide-12-no-context.png)](media/slide-12-no-context.png)
 
 [![No Context vs. Context. Claire and Kendra both want an SUV and can afford the Subaru. Dan has an $80,000 budget and wants a truck.](media/slide-13-one-vehicle-different-people.png)](media/slide-13-one-vehicle-different-people.png)
 
-For Claire, the Subaru answers two questions at once. She wants an SUV for mountain driving, and the asking price fits her $10,000 budget. For the seller, Claire and Kendra are promising leads because both want an SUV and can afford this one. Dan can spend $80,000, but his next conversation should be about a truck. The same remembered details help each side decide whether a sale is worth pursuing. [Classroom presentation, slides 12–13](docs/classroom-presentation.pdf)
+For Claire, the Subaru answers two questions at once. She wants an SUV for mountain driving, and the asking price fits her $10,000 budget. For the seller, Claire and Kendra are promising leads because both want an SUV and can afford this one. Dan can spend $80,000, but his next conversation should be about a truck. The same remembered details help each side decide whether a sale is worth pursuing. [Project slides 12–13](docs/classroom-presentation.pdf)
 
 <a name="the-eight-vehicle-fit-criteria"></a>
 
