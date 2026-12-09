@@ -130,7 +130,23 @@ def assess(car, p):
 
 def rank_cars(p, inventory=CARS):
     pairs=[(c,assess(c,p)) for c in inventory]
-    return sorted(pairs,key=lambda pair:(pair[1]['blocked'], -(pair[1]['score'] if pair[1]['score'] is not None else -1),pair[0]['price']))
+    def priority(pair):
+        car, result = pair
+        price = car['price']
+        # For equal feasible matches, show the upper-budget option to the dealer.
+        price_order = -price if p.get('budget') and result['total'] and not result['blocked'] else price
+        return result['blocked'], -result['matches'], price_order, car['miles'], car['id']
+    return sorted(pairs, key=priority)
+
+
+def best_options(profile, inventory):
+    ranked = rank_cars(profile, inventory)
+    top, result = ranked[0]
+    alternatives = (car for car, fit in ranked if not fit['blocked']
+                    and fit['matches'] == result['matches'] and car['price'] < top['price']
+                    and [c['match'] for c in fit['checks']] == [c['match'] for c in result['checks']])
+    value = min(alternatives, key=lambda car: (car['price'], car['miles']), default=None)
+    return top, result, value
 
 
 def cohort():

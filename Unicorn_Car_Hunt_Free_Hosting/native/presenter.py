@@ -21,7 +21,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 
 from sales import available_cars, sell_listing, sold_ids
 from context_profile import effective
-from engine import FIELDS, PREFERENCE_FIELDS, TARGET, assess, normalize, dealer_inventory, rank_cars
+from engine import FIELDS, PREFERENCE_FIELDS, TARGET, assess, normalize, dealer_inventory, rank_cars, best_options
 
 
 def require_presenter(request: Request):
@@ -215,11 +215,15 @@ def best_match_card(name, profile, sold=()):
     inventory = available_cars(sold)
     if not inventory:
         return heading + "<p>All vehicles have been sold.</p>"
-    car, result = rank_cars(profile, inventory)[0]
+    car, result, value = best_options(profile, inventory)
     if result["blocked"]:
         return heading + f"<p>No listing among the {len(inventory)} meets your known hard constraints.</p>"
     photo = model_photos()[car["photo"]]
     reasons = " · ".join(escape(check["criterion"]) for check in result["checks"] if check["match"])
+    pricing = (f'Among equal fits, closest to your &#36;{profile["budget"]:,} purchase cap.'
+               if profile.get("budget") else "Lower price breaks equal fits.")
+    if value:
+        pricing += f' Same matched criteria for less: {escape(value["name"])} · &#36;{value["price"]:,}.'
     return (heading + '<div class="listing-head"><figure>'
             f'<img alt="{escape(car["name"])} model photo" src="data:image/jpeg;base64,{photo["jpeg"]}">'
             f'<figcaption><a href="{escape(photo["source"])}">{escape(photo["author"])}</a> · '
@@ -227,7 +231,7 @@ def best_match_card(name, profile, sold=()):
             f'<div><h3>{escape(car["name"])}</h3><p>${car["price"]:,} · {car["miles"]:,} miles · {car["fuel"]}</p>'
             f'{fit_meter(result)}'
             f'<p>{reasons}</p><p>{result["action"]} · {result["financial"]}</p>'
-            f'<small>Compared {len(inventory)} listings. Lower price breaks equal fits.</small></div></div>')
+            f'<small>Compared {len(inventory)} listings. {pricing}</small></div></div>')
 
 
 def render(records, sort, first_name="", public=False, lot=300, vehicle=1, manage=False, deal=0, sold=(), style=""):
@@ -419,7 +423,7 @@ async def classroom(request: Request, sort: Sort = "fit", first_name: str = "", 
 @router.get("/presenter/buyers/{buyer_id}/history", dependencies=[Depends(require_presenter)])
 async def message_history(buyer_id: UUID, request: Request):
     from psycopg.rows import tuple_row
-    from fastapi.responses import PlainTextResponse
+
 
     agent = request.app.state.agent
     async with agent.store._lakebase.connection() as connection:
@@ -441,11 +445,20 @@ async def message_history(buyer_id: UUID, request: Request):
                                     if isinstance(part, str) or isinstance(part, dict) and part.get("type") == "text")
             if content:
                 speaker = "Buyer" if msg.type == "human" else "Unicorn Car Finder"
-                turns.append(f"{speaker}\n{content}")
+                side = "buyer" if msg.type == "human" else "assistant"
+                turns.append(f'<li class="{side}"><b>{speaker}</b><p>{escape(content)}</p></li>')
         if turns:
-            conversations.append(f"Conversation {len(conversations) + 1}\n\n" + "\n\n".join(turns))
-    return PlainTextResponse("\n\n".join(conversations) or "No saved messages yet.",
-                             headers={"Cache-Control": "no-store"})
+            conversations.append(f'<section><h2>Conversation {len(conversations) + 1}</h2><ol>{"".join(turns)}</ol></section>')
+    body = "".join(conversations) or "<p>No saved messages yet.</p>"
+    page = """<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Message history · Unicorn Car Finder</title><style>
+    *{box-sizing:border-box}body{margin:0;background:#f6f7f4;color:#17352e;font:16px/1.45 system-ui}
+    main{max-width:48rem;margin:auto;padding:1.25rem}a{color:#17604e}h1{font-size:1.65rem}h2{text-align:center;color:#52645e;font-size:.9rem}
+    ol{display:grid;gap:.85rem;padding:0;list-style:none}li{width:fit-content;max-width:86%;padding:.65rem 1rem;background:#e2e9e4;border-radius:1.15rem 1.15rem 1.15rem .25rem}
+    li.buyer{justify-self:end;background:#165a4a;color:white;border-radius:1.15rem 1.15rem .25rem 1.15rem}li b{font-size:.78rem}li p{white-space:pre-wrap;overflow-wrap:anywhere;margin:.2rem 0}
+    </style><main><a href="/presenter/records">← Saved buyers</a><h1>Message history</h1>"""
+    return HTMLResponse(page + body + "</main></html>", headers={"Cache-Control":"no-store"})
+
 
 
 @router.delete("/presenter/buyers/{buyer_id}", dependencies=[Depends(require_presenter)])

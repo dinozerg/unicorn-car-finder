@@ -21,7 +21,7 @@ import mlflow
 
 from context_profile import CAPTURE, INSTRUCTIONS, apply_capture, effective
 from sales import sold_ids, available_cars
-from engine import CARS, FIELDS, assess, dealer_inventory, rank_cars
+from engine import CARS, FIELDS, assess, dealer_inventory, best_options
 
 CANONICAL_FACTS = {'vehicle_history','driving_use','lifestyle','purchase_intent','favorite_vehicle','why_it_matters','location_climate','ownership_priorities'}
 INTENTS = {'not shopping','opportunistic','actively shopping','urgent','unknown'}
@@ -91,12 +91,12 @@ async def find_unicorn_match(config: RunnableConfig, store: Annotated[BaseStore,
     inventory = available_cars(await sold_ids(store))
     if not inventory:
         return "The simulated inventory is sold out."
-    car, result = rank_cars(profile, inventory)[0]
+    car, result, value = best_options(profile, inventory)
     if not result["total"]:
         return "Ask for a vehicle preference before identifying a top match."
     if result["blocked"]:
         return "No listing meets the known hard constraints."
-    return json.dumps({"car": car, "fit": result})
+    return json.dumps({"car": car, "fit": result, "purchase_cap":profile.get("budget"), "lower_price_same_criteria":value})
 
 
 @tool
@@ -168,7 +168,7 @@ class Agent:
             model=ChatDatabricks(endpoint=self.llm_endpoint)
             self.extractor=model.bind_tools([CAPTURE], tool_choice="capture_profile")
             llm_with_tools=model.bind_tools(all_tools)
-            SYSTEM_PROMPT=cfg('SYSTEM_PROMPT') + ' For a personal best car across the lot call find_unicorn_match. The profile is already extracted before this turn. _inferred contains estimated preferences; label them as tentative and ask to confirm. Do not call update_buyer_context to restate an estimate.'
+            SYSTEM_PROMPT=cfg('SYSTEM_PROMPT') + ' When a purchase budget changes or the buyer asks for a recommendation, call find_unicorn_match using the updated profile. Explain the asking price relative to their cap and the specific matched and missed criteria. When equally matched, the seller option is closest to the cap. Mention the lower-priced alternative and concrete differences, without assuming price means quality. The profile is already extracted before this turn. _inferred contains estimated preferences; label them as tentative and ask to confirm. Do not call update_buyer_context to restate an estimate.'
             async def agent_node(state: MessagesState):
                 system_message={'role':'system','content':SYSTEM_PROMPT}
                 response=await llm_with_tools.ainvoke([system_message]+state['messages'])

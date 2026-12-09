@@ -99,6 +99,8 @@ Presenters can open **Manage all saved records** and select **Message history** 
 
 ### How fit and affordability are calculated
 
+A revised purchase cap changes which listings qualify. The dealer recommendation first honors known hard constraints and ranks by matched vehicle criteria. Among equally good fits, a known budget favors the asking price closest to the cap. The buyer also sees a cheaper alternative when one matches the same criteria.
+
 A change to the purchase cap leaves the eight vehicle comparisons intact. In this example the buyer changes only what they can spend. [Matching rules](#from-remembered-context-to-a-vehicle-match)
 
 | Same $9,500 AWD Outback | Fit | Funding | Recommendation |
