@@ -50,7 +50,7 @@ button{background:#e9f4f0;color:#152322;font:600 23px/1 system-ui;border:0;borde
 <select aria-label="Choose your saved buyer" id="choices" hidden></select>
 <p class="hint" role="status" id="name-status"></p></div><label class="returning"><input type="checkbox" id="returning"> Returning user? Look up by first name</label></form>
 <section id="messages" role="log" aria-live="polite" aria-label="Conversation"></section>
-<form id="composer" hidden><h2 class="opening"><label for="context">Tell me about yourself.</label></h2><p class="hint" id="freeform-hint">Write anything you like. I’ll pick out the details that matter for your car search.</p><button hidden type="button" id="enable-lookup">Allow anyone with my name to reopen this profile on another device</button><small id="lookup-status" role="status"></small><fieldset id="styles"><legend>Any vehicle types you like? (optional)</legend><button type="button" aria-pressed="false" value="SUV">SUV</button><button type="button" aria-pressed="false" value="truck">Truck</button><button type="button" aria-pressed="false" value="sedan">Sedan</button><button type="button" aria-pressed="false" value="coupe">Coupe</button><button type="button" aria-pressed="false" value="hatchback">Hatchback</button><button type="button" aria-pressed="false" value="wagon">Wagon</button><button type="button" aria-pressed="false" value="van">Van</button><button type="button" aria-pressed="false" value="convertible">Convertible</button><small role="status" id="style-status"></small></fieldset><fieldset id="funding" hidden><legend>How would you pay? (optional)</legend><button type="button" aria-pressed="false" value="cash">Pay cash</button><button type="button" aria-pressed="false" value="dealer">Dealer financing</button><button type="button" aria-pressed="false" value="bank">Bank or credit union</button><button type="button" aria-pressed="false" value="finance">Finance · lender undecided</button><button type="button" aria-pressed="false" value="undecided">Not sure yet</button><small id="funding-note" role="status" style="display:block"></small></fieldset><details id="saved-profile" hidden><summary>My structured profile</summary><ul></ul></details><p id="status" role="status"></p><div class="bar">
+<form id="composer" hidden><h2 class="opening"><label for="context">Tell me about yourself.</label></h2><p class="hint" id="freeform-hint">Write anything you like. I’ll pick out the details that matter for your car search.</p><button hidden type="button" id="enable-lookup">Allow anyone with my name to reopen this profile on another device</button><small id="lookup-status" role="status"></small><fieldset id="styles"><legend>Any vehicle types you like? (optional)</legend><button type="button" aria-pressed="false" value="SUV">SUV</button><button type="button" aria-pressed="false" value="truck">Truck</button><button type="button" aria-pressed="false" value="sedan">Sedan</button><button type="button" aria-pressed="false" value="coupe">Coupe</button><button type="button" aria-pressed="false" value="hatchback">Hatchback</button><button type="button" aria-pressed="false" value="wagon">Wagon</button><button type="button" aria-pressed="false" value="van">Van</button><button type="button" aria-pressed="false" value="convertible">Convertible</button><small role="status" id="style-status"></small></fieldset><fieldset id="funding" hidden><legend>How would you pay? (optional)</legend><button type="button" aria-pressed="false" value="cash">Pay cash</button><button type="button" aria-pressed="false" value="dealer">Dealer financing</button><button type="button" aria-pressed="false" value="bank">Bank or credit union</button><button type="button" aria-pressed="false" value="finance">Finance · lender undecided</button><button type="button" aria-pressed="false" value="undecided">I’m not sure yet</button><small id="funding-note" role="status" style="display:block"></small></fieldset><details id="saved-profile" hidden><summary>My structured profile</summary><ul></ul></details><p id="status" role="status"></p><div class="bar">
 <textarea enterkeyhint="send" id="context" rows="1" maxlength="1200" aria-label="Message" aria-describedby="freeform-hint" placeholder="Type anything…"></textarea>
 <button id="send" type="submit" aria-label="Send" disabled>↑</button></div>
 <details id="ideas"><summary>Need a starting point?</summary>
@@ -241,39 +241,47 @@ const funding = document.querySelector('#funding');
 const fundingNote = document.querySelector('#funding-note');
 const fundingButtons = Array.from(funding.querySelectorAll('button'));
 let savedMethods = [];
-let fundingRevision = 0;
 function markFunding(values) {
   for (const chip of fundingButtons) chip.setAttribute('aria-pressed', String(values.includes(chip.value)));
 }
-funding.addEventListener('click', event => {
+funding.addEventListener('click', async event => {
   const button = event.target.closest('button');
   if (!button || busy || !initialized) return;
-  button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') !== 'true'));
-  if (button.value === 'undecided') {
-    if (button.getAttribute('aria-pressed') === 'true') markFunding(['undecided']);
-  } else {
-    funding.querySelector('[value="undecided"]').setAttribute('aria-pressed','false');
-  }
-  const methods = fundingButtons.filter(chip => chip.getAttribute('aria-pressed') === 'true').map(chip => chip.value);
-  const revision = ++fundingRevision;
-  fundingNote.textContent = '';
-  savingStyles = savingStyles.then(async () => {
-    const confirmed = await request('/api/funding',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({methods})});
+  const methods = [button.value];
+  busy = true;
+  funding.disabled = true;
+  markFunding(methods);
+  fundingNote.textContent = 'Saving your answer…';
+  updateComposer();
+  try {
+    const confirmed = await request('/api/funding', {
+      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({methods})
+    });
     savedMethods = methods;
     if (lastContext) {
       lastContext.payment_options = methods;
+      lastContext.profile ||= {};
       for (const key of ['payment','lender']) {
         if (confirmed[key]) lastContext.profile[key] = confirmed[key];
         else delete lastContext.profile[key];
       }
-      if (revision === fundingRevision) showProfile(lastContext);
+      showProfile(lastContext);
     }
-  }).catch(() => {
-    if (revision === fundingRevision) {
-      markFunding(savedMethods);
-      fundingNote.textContent = 'Could not save those choices. Tap to retry.';
-    }
-  });
+    funding.hidden = true;
+    fundingNote.textContent = '';
+    appendMessage('You', button.textContent, true);
+    const reply = button.value === 'undecided'
+      ? 'We can come back to payment later. What else would you like me to know about your next car?'
+      : 'I’ve saved how you plan to pay. What else would you like me to know about your next car?';
+    appendMessage('Unicorn Car Finder', reply, false);
+  } catch {
+    markFunding(savedMethods);
+    fundingNote.textContent = 'Could not save your answer. Tap an option to try again.';
+  } finally {
+    busy = false;
+    funding.disabled = false;
+    updateComposer();
+  }
 });
 const profilePanel = document.querySelector('#saved-profile');
 let lastContext;
