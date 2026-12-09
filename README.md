@@ -68,7 +68,7 @@ A different buyer likes the same **$9,500 Outback**. When they lower their budge
 
 ## How the project meets the FIN 471 criteria
 
-Brock, Drew and Lucas built this classroom prototype together. [Classroom presentation (PDF)](docs/classroom-presentation.pdf) · [One-page executive summary (PDF)](docs/executive-summary.pdf)
+[Classroom presentation (PDF)](docs/classroom-presentation.pdf) · [One-page executive summary (PDF)](docs/executive-summary.pdf)
 
 | Grading criterion | Project evidence |
 | --- | --- |
@@ -76,11 +76,7 @@ Brock, Drew and Lucas built this classroom prototype together. [Classroom presen
 | **Prototype development and functionality (90 pts)** | A buyer can save preferences and find a vehicle. A dealer can rank buyers and complete a simulated sale. [Try it in class](#try-it-in-class) |
 | **Testing, validation and feasibility (50 pts)** | The same Outback produced 21 holds, eight shortlists and one recommendation to explore alternatives across 30 simulated buyers. The engine and app have 37 automated tests. [Validation and limits](#validation-and-test-results) |
 | **Final presentation and communication (50 pts)** | Students can join the live exercise by QR code or replay the buyer, context and dealer walkthroughs. [Demos](#demos) |
-| **Teamwork, deliverables and reflection (20 pts)** | The team’s code, slides, recordings and executive summary accompany the working prototype. [Project reflection](#project-reflection) |
-
-## Project reflection
-
-Larry also mentions a **$20,000 down payment**. That tells us how much he can put down, while his overall purchase limit is still unknown. We learned to show the evidence behind each result. A buyer can see exactly which preferences matched and which funding question still needs an answer.
+| **Teamwork, deliverables and reflection (20 pts)** | The team’s code, slides, recordings and executive summary accompany the working prototype. |
 
 ## Technical deep dive
 
