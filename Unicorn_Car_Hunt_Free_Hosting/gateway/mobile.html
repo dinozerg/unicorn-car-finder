@@ -51,7 +51,7 @@ button{background:#e9f4f0;color:#152322;font:600 23px/1 system-ui;border:0;borde
 <p class="hint" role="status" id="name-status"></p></div><label class="returning"><input type="checkbox" id="returning"> Existing buyer on this browser</label></form>
 <section id="messages" role="log" aria-live="polite" aria-label="Conversation"></section>
 <form id="composer" hidden><h2 class="opening"><label for="context">Tell me about yourself.</label></h2><p class="hint" id="freeform-hint">Write anything you like. I’ll pick out the details that matter for your car search.</p><fieldset id="styles"><legend>Any vehicle types you like? (optional)</legend><button type="button" aria-pressed="false" value="SUV">SUV</button><button type="button" aria-pressed="false" value="truck">Truck</button><button type="button" aria-pressed="false" value="sedan">Sedan</button><button type="button" aria-pressed="false" value="coupe">Coupe</button><button type="button" aria-pressed="false" value="hatchback">Hatchback</button><button type="button" aria-pressed="false" value="wagon">Wagon</button><button type="button" aria-pressed="false" value="van">Van</button><button type="button" aria-pressed="false" value="convertible">Convertible</button><small role="status" id="style-status"></small></fieldset><fieldset id="funding" hidden><legend>How would you pay? (optional)</legend><button type="button" aria-pressed="false" value="cash">Pay cash</button><button type="button" aria-pressed="false" value="dealer">Dealer financing</button><button type="button" aria-pressed="false" value="bank">Bank or credit union</button><button type="button" aria-pressed="false" value="finance">Finance · lender undecided</button><button type="button" aria-pressed="false" value="undecided">Not sure yet</button><small id="funding-note" role="status" style="display:block"></small></fieldset><details id="saved-profile" hidden><summary>My structured profile</summary><ul></ul></details><p id="status" role="status"></p><div class="bar">
-<textarea id="context" rows="1" maxlength="1200" aria-label="Message" aria-describedby="freeform-hint" placeholder="Type anything…"></textarea>
+<textarea enterkeyhint="send" id="context" rows="1" maxlength="1200" aria-label="Message" aria-describedby="freeform-hint" placeholder="Type anything…"></textarea>
 <button id="send" type="submit" aria-label="Send" disabled>↑</button></div>
 <details id="ideas"><summary>Need a starting point?</summary>
 <ul><li>What do you like to do for fun?</li>
@@ -279,6 +279,11 @@ function showProfile(context) {
   }
   profilePanel.hidden = !list.children.length;
 }
+field.addEventListener('keydown', event => {
+  if (event.key !== 'Enter' || event.shiftKey || event.isComposing || event.keyCode === 229) return;
+  event.preventDefault();
+  if (!event.repeat) event.currentTarget.form.requestSubmit();
+});
 field.addEventListener('input', updateComposer);
 document.querySelector('#composer').addEventListener('submit', async event => {
   event.preventDefault();
