@@ -6,27 +6,18 @@ Unicorn Car Finder is a Databricks context engineering prototype. A typical car 
 
 The app remembers what you share across conversations. Each time you add a detail or change a preference, the model uses your latest message and saved profile to update what it knows about you. The next time you ask for a match, the app ranks available cars against that updated context and explains why they fit. A seller can start with a listing and see which buyers it suits and why.
 
-**Summary slides**
+## Project overview
 
 - [Project overview slides (PDF)](docs/classroom-presentation.pdf)
 - [One-page executive summary (PDF)](docs/executive-summary.pdf)
+- [Watch the demos](https://dinozerg.github.io/unicorn-car-finder/)
 
-## Interactive demos
+### Interactive demos
 
 Try the app with fictional buyer details and simulated vehicle listings and prices.
 
 - [Try the conversation](https://unicorn-car-hunt.onrender.com/join) — Describe how you drive and what you can spend to build a fictional buyer profile.
 - [Explore the classroom dashboard](https://unicorn-car-hunt.onrender.com/dashboard) — Select a vehicle to see which buyers it suits and which preferences matched.
-
-<a name="demos"></a>
-
-## Demo videos
-
-- [Watch the demo videos](https://dinozerg.github.io/unicorn-car-finder/) — Three short videos show the conversation, the matching logic, and the dealer dashboard.
-
-- [Mobile app](https://dinozerg.github.io/unicorn-car-finder/#mobile) (1:15) — Turn a description of farm work into a saved vehicle preference.
-- [Databricks context prompts](https://dinozerg.github.io/unicorn-car-finder/#context) (1:08) — Change a budget and see the recommendation update.
-- [Dealer dashboard](https://dinozerg.github.io/unicorn-car-finder/#dashboard) (0:44) — Select a vehicle and compare buyers.
 
 <p>
   <a href="media/mobile-home.png"><img src="media/mobile-home.png" width="23%" alt="First-name prompt and existing-buyer lookup"></a>
@@ -86,7 +77,7 @@ The context lab starts with an empty profile. The conversation appears beside th
 
 [![Full context lab showing a simulated listing, conversation and initial decision with no known preferences](media/context-lab.png)](media/context-lab.png)
 
-A buyer can revise their budget while keeping the same vehicle preferences. The fit score can stay the same even when the new spending limit puts the purchase on hold. [Watch the context demo](https://dinozerg.github.io/unicorn-car-finder/#context)
+A buyer can revise their budget while keeping the same vehicle preferences. The fit score can stay the same even when the new spending limit puts the purchase on hold.
 
 ## Average used-car prices
 
@@ -109,7 +100,7 @@ Asking prices give a second point of reference. The average U.S. used-vehicle **
 | FinTech idea and innovation | 40 | [Buyer and seller example](#the-value-of-context-for-buyers-and-sellers) connects price, budget and intended use. |
 | Prototype development and functionality | 90 | [Classroom demo](#try-it-in-class) covers profile creation, matching and a simulated sale. |
 | Testing, validation and feasibility | 50 | [Validation results](#validation-and-test-results) cover 30 simulated buyers and automated tests. |
-| Final presentation and communication | 50 | [Three walkthroughs](#demo-videos) show the mobile, Databricks and dealer views. |
+| Final presentation and communication | 50 | [Three walkthroughs](#project-overview) show the mobile, Databricks and dealer views. |
 | Teamwork, deliverables and reflection | 20 | [Presentation](docs/classroom-presentation.pdf) and [executive summary](docs/executive-summary.pdf) accompany the prototype. |
 
 ## Technical deep dive
