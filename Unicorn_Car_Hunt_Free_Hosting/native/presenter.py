@@ -19,6 +19,7 @@ Sort = Literal["fit", "coverage", "readiness", "name"]
 from fastapi import APIRouter, Depends, HTTPException, Request, Query
 from fastapi.responses import HTMLResponse, RedirectResponse
 
+from live_inventory import source_switch, read_feed, live_page
 from sales import available_cars, sell_listing, sold_ids
 from context_profile import effective
 from engine import FIELDS, PREFERENCE_FIELDS, TARGET, assess, normalize, dealer_inventory, rank_cars, best_options
@@ -398,9 +399,14 @@ def render(records, sort, first_name="", public=False, lot=300, vehicle=1, manag
 async def dashboard_page(request, sort, first_name, *, public, lot, vehicle, manage=False, deal=0):
     try:
         records = await read_profiles(request.app.state.agent.store, public=public)
+        if request.query_params.get("source") == "cargurus":
+            cars, status = await read_feed()
+            html = live_page(template.template, request.query_params, records, cars, status, public)
+            return HTMLResponse(html, headers={"Cache-Control":"no-store"})
         sold = await sold_ids(request.app.state.agent.store)
         from starlette.concurrency import run_in_threadpool
         html = await run_in_threadpool(render, records, sort, first_name, public, lot, vehicle, manage, deal, sold, request.query_params.get("style", ""))
+        html = html.replace("</header>", "</header>" + source_switch(request.query_params, False), 1)
         return HTMLResponse(html, headers={"Cache-Control": "no-store"})
     except Exception:
         raise HTTPException(503, "Buyer profiles could not be loaded. Refresh to retry.") from None

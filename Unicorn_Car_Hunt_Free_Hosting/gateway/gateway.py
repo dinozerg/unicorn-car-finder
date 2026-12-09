@@ -64,13 +64,13 @@ def classroom_rate_limit():
 
 
 @app.get('/dashboard')
-async def public_dashboard(style: str = "", sort: Literal['fit','coverage','readiness','name'] = 'fit', first_name: str = '', lot: int = Query(300, ge=1, le=1000), vehicle: int = Query(1, ge=1, le=1000), deal: int = Query(0, ge=0, le=999)):
+async def public_dashboard(source: Literal["synthetic","cargurus"] = "synthetic", style: str = "", sort: Literal['fit','coverage','readiness','name'] = 'fit', first_name: str = '', lot: int = Query(300, ge=1, le=1000), vehicle: int = Query(1, ge=1, le=1000), deal: int = Query(0, ge=0, le=999)):
     if limited := classroom_rate_limit():
         return limited
     try:
         headers = await run_in_threadpool(auth_headers)
         async with httpx.AsyncClient(timeout=30, follow_redirects=False) as client:
-            page = await client.get(APP_URL + '/api/classroom', params={'sort': sort, 'first_name': first_name[:60], 'lot': lot, 'vehicle': vehicle, 'deal': deal, **({'style':style[:24]} if style else {})}, headers=headers)
+            page = await client.get(APP_URL + '/api/classroom', params={**({'source':source} if source=='cargurus' else {}), 'sort': sort, 'first_name': first_name[:60], 'lot': lot, 'vehicle': vehicle, 'deal': deal, **({'style':style[:24]} if style else {})}, headers=headers)
         if page.status_code == 200 and page.headers.get('content-type','').split(';')[0] == 'text/html':
             return Response(page.content, media_type='text/html', headers={
                 'Cache-Control':'no-store', 'X-Content-Type-Options':'nosniff', 'X-Frame-Options':'DENY'

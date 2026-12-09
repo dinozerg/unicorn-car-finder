@@ -61,3 +61,9 @@ The notebook embeds a copy of the native files and writes into the workspace
 source directory. For live acceptance, compare dashboard totals with the count
 of active structured profiles in Lakebase, check model-serving traffic across
 isolated refreshes, and verify presenter and student access with separate identities.
+
+### Connecting the CarGurus dashboard source
+
+The dashboard source switch accepts a licensed CarGurus inventory export through a server-side adapter. Configure `CARGURUS_FEED_URL` on the native Databricks App with the HTTPS address of the authorized export or a service that translates it into the format below. For bearer authentication, bind a secret to `CARGURUS_FEED_TOKEN`. These are application settings, not public CarGurus API endpoints.
+
+The JSON object contains an ISO 8601 `updated_at` with timezone and a `listings` array of active vehicles. Each listing needs a display `name`, a positive integer USD `price`, and an HTTPS CarGurus listing `url`. Optional fields are `miles`, `drive`, `seats`, `cargo`, `body`, `transmission`, `mpg`, and `fuel` using the engine's normalized values. Publish an empty array when the lot is empty. Exports over 48 hours old display a stale-feed message. Switching the dashboard source preserves the buyer lookup. Classroom sales and chat tools continue to use the synthetic catalog.
