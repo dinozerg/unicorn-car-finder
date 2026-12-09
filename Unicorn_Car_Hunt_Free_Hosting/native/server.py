@@ -210,18 +210,28 @@ async def save_body_styles(choice: BodyStyleChoice, request: Request):
     return {"styles":updated.get("body", [])}
 
 
+PaymentOption = Literal["cash", "finance", "dealer", "bank", "undecided"]
+
+
 class FundingChoice(BaseModel):
-    method: Literal["cash", "finance", "dealer", "bank", "undecided"] | None
+    method: PaymentOption | None = None
+    methods: list[PaymentOption] | None = Field(default=None, max_length=5)
 
 
 @app.post('/api/funding')
 async def save_funding(choice: FundingChoice, request: Request):
-    source = {"dealer":"dealer", "bank":"bank or credit union"}.get(choice.method)
-    updated = await save_choices(request, {"payment":"finance" if source else choice.method, "lender":source})
-    return {"payment":updated.get("payment"), "lender":updated.get("lender")}
+    methods = list(dict.fromkeys(choice.methods if choice.methods is not None else [choice.method] if choice.method else []))
+    kinds = {"finance" if value in ("dealer","bank","finance") else value for value in methods}
+    payment = next(iter(kinds)) if len(kinds) == 1 else "undecided" if kinds else None
+    lender = {"dealer":"dealer", "bank":"bank or credit union"}.get(methods[0]) if len(methods)==1 else None
+    updated = await save_choices(request, {"payment":payment,"lender":lender}, methods)
+    result = {"payment":updated.get("payment"), "lender":updated.get("lender")}
+    if choice.methods is not None:
+        result["methods"] = methods
+    return result
 
 
-async def save_choices(request, changes):
+async def save_choices(request, changes, methods=None):
     import json
     from context_profile import apply_capture
     store, (_, user) = sharing_context(request)
@@ -233,6 +243,8 @@ async def save_choices(request, changes):
             updated = apply_capture(previous, {"confirmed":changes})
         except ValueError:
             raise HTTPException(422, "Choose a listed vehicle type.") from None
+        if methods:
+            updated["payment_options"] = methods
         if updated != previous:
             await store.aput(namespace, "structured_profile", {"content":json.dumps(updated)}, index=False)
     return updated

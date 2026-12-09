@@ -68,6 +68,8 @@ identifier exclusions apply to loose notes. Fuel preference must be explicit."""
 
 def apply_capture(old, patch):
     result = dict(old)
+    if {"payment","lender"} & patch.get("confirmed", {}).keys():
+        result.pop("payment_options", None)
     notes = dict(result.get("_context", {}))
     for topic, value in patch.get("context", {}).items():
         if topic not in CONTEXT_TOPICS:
