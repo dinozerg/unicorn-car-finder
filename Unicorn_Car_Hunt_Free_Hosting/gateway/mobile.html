@@ -100,6 +100,7 @@ async function request(path, options) {
     if (response.status === 409 && conversation) throw new Error('Refresh and look up your first name to reconnect.');
     if (response.status === 409) initialized = false;
     if (path === '/api/start' || path === '/api/join') {
+      if ([502, 503, 504].includes(response.status)) throw new Error('The profile service is temporarily unavailable. Your name is still here. Try again shortly.');
       if (response.status === 429) throw new Error('The classroom is busy. Try again shortly.');
       if (response.status === 409) throw new Error('Your session expired. Tap the arrow to reconnect.');
       throw new Error('Could not confirm your session. Your name is still here.');
