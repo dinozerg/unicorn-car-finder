@@ -115,26 +115,6 @@ const nameField = document.querySelector('#first-name');
 const share = document.querySelector('#share');
 const nameWarning = document.querySelector("#name-warning");
 const nameStatus = document.querySelector('#name-status');
-async function waitForClassroom() {
-  const deadline = Date.now() + 45000;
-  while (Date.now() < deadline) {
-    const attempt = new AbortController();
-    const timeout = setTimeout(() => attempt.abort(), Math.min(8000, deadline - Date.now()));
-    try {
-      const response = await fetch('/api/health', {cache:'no-store', signal:attempt.signal});
-      if (response.ok && (await response.json()).status === 'ready') return;
-      if (response.status === 429) throw new Error('The classroom is busy. Try again shortly.');
-      if (!response.ok && ![502,503,504].includes(response.status)) break;
-    } catch (error) {
-      if (!(error instanceof TypeError || error instanceof SyntaxError || error.name === 'AbortError')) throw error;
-    } finally {
-      clearTimeout(timeout);
-    }
-    const delay = Math.min(5000 + Math.random() * 2000, deadline - Date.now());
-    if (delay > 0) await new Promise(resolve => setTimeout(resolve, delay));
-  }
-  throw new Error('The classroom is offline. Your name is still here. Try again shortly.');
-}
 function openChat() {
   nameForm.hidden = true;
   document.querySelector('#composer').hidden = false;
@@ -163,10 +143,15 @@ nameForm.addEventListener('submit', event => {
   nameStatus.textContent = returning.checked ? 'Finding your context' : 'Saving name';
   nameStatus.classList.add('thinking');
   share.disabled = returning.disabled = nameField.disabled = true;
-  pendingJoin = waitForClassroom().then(() => {
-    return request('/api/join', {
-      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name, name_lookup: !returning.checked, mode:returning.checked ? "return" : "new", choice:choices.hidden ? "" : choices.value})
-    });
+  const saveStatus = document.querySelector('#lookup-status');
+  let savingNotice;
+  if (!returning.checked) {
+    openChat();
+    savingNotice = setTimeout(() => { saveStatus.textContent = 'Saving name…'; }, 750);
+  }
+  pendingJoin = request('/api/join', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({name, name_lookup: !returning.checked, mode:returning.checked ? "return" : "new", choice:choices.hidden ? "" : choices.value})
   }).then(saved => {
     if (saved.choices) {
       choices.replaceChildren();
@@ -213,7 +198,13 @@ nameForm.addEventListener('submit', event => {
     document.querySelector('#composer').hidden = true;
     nameForm.hidden = false;
     return false;
-  }).finally(() => { nameStatus.classList.remove('thinking'); pendingJoin = null; share.disabled = returning.disabled = nameField.disabled = false; });
+  }).finally(() => {
+    clearTimeout(savingNotice);
+    saveStatus.textContent = '';
+    nameStatus.classList.remove('thinking');
+    pendingJoin = null;
+    share.disabled = returning.disabled = nameField.disabled = false;
+  });
 });
 const styles = document.querySelector('#styles');
 const styleButtons = Array.from(styles.querySelectorAll('button[value]'));
