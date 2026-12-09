@@ -8,6 +8,14 @@ from engine import assess, TARGET
 
 
 class CaptureTests(unittest.TestCase):
+    def test_payment_method_is_separate_from_budget(self):
+        budget = apply_capture({}, {"confirmed":{"budget":50000}})
+        self.assertEqual(effective(budget), {"budget":50000})
+        financed = apply_capture(budget, {"confirmed":{"lender":"bank or credit union"}})
+        self.assertEqual(financed["payment"], "finance")
+        cash = apply_capture(financed, {"confirmed":{"payment":"cash"}})
+        self.assertEqual(cash, {"budget":50000, "payment":"cash"})
+
     def test_outback_example(self):
         fields = dict(drive="AWD", transmission="automatic", seats=4, cargo="roomy",
                       max_miles=130000, cash=11000, budget=12000, payment="cash")

@@ -27,6 +27,7 @@ FIELDS = {
     'transmission': ('enum', ['automatic', 'manual'], 'Preferred transmission'),
     'min_mpg': ('int', (1, 200), 'Minimum combined MPG or MPGe (preference)'),
     'max_miles': ('int', (0, 500000), 'Maximum mileage (preference)'),
+    'lender': ('enum', ['dealer', 'bank or credit union'], 'Financing source'),
     'payment': ('enum', ['cash', 'finance', 'undecided'], 'Purchase method'),
     'cash': ('int', (0, 500000), 'Cash available for this purchase ($)'),
     'down': ('int', (0, 500000), 'Down payment ($)'),

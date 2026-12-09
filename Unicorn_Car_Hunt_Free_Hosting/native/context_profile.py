@@ -5,7 +5,7 @@ from engine import FIELDS, normalize
 INFERABLE = {"drive", "cargo", "body", "transmission"}
 
 
-CONTEXT_TOPICS = ("relationships", "passengers", "activities", "daily_routine", "environment", "other_context")
+CONTEXT_TOPICS = ("relationships", "passengers", "activities", "daily_routine", "environment", "credit_context", "other_context")
 
 
 def field_schema(key):
@@ -43,6 +43,7 @@ requires at least four seats). Understand paraphrases, number words, units and c
 Distinguish asking price, spending cap, available cash, and monthly limit. Never invent a
 money amount, financing intention, miles limit, MPG, or seat count. Cash set aside for the
 purchase is cash; use payment=cash when cash is the stated funding method.
+A purchase cap alone says nothing about how the buyer will pay. Set lender only for a stated dealer, bank or credit union. Store an explicitly volunteered fictional credit description in credit_context; do not infer credit, rates or loan approval.
 Estimated means a plausible nonfinancial vehicle preference supported by concrete use:
 regularly hauling bulky gear suggests roomy cargo; regularly driving through snow on
 unplowed roads can suggest AWD. Do not infer a drivetrain just from a state or city,
@@ -112,6 +113,10 @@ def apply_capture(old, patch):
                 estimates.pop(key, None)
             else:
                 estimates[key] = value
+    if result.get("lender") and "lender" in patch.get("confirmed", {}) and "payment" not in patch.get("confirmed", {}):
+        result["payment"] = "finance"
+    if result.get("payment") != "finance":
+        result.pop("lender", None)
     if estimates:
         result["_inferred"] = estimates
     return result
