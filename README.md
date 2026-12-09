@@ -10,9 +10,9 @@ The app remembers what you share across conversations. Each time you add a detai
 
 ## Project overview
 
+- [Watch the demos](https://dinozerg.github.io/unicorn-car-finder/)
 - [Project overview slides (PDF)](docs/classroom-presentation.pdf)
 - [One-page executive summary (PDF)](docs/executive-summary.pdf)
-- [Watch the demos](https://dinozerg.github.io/unicorn-car-finder/)
 
 ### Interactive demos
 
