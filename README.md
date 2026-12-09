@@ -1,5 +1,7 @@
 # Unicorn Car Finder
 
+[Project overview slides (PDF)](docs/classroom-presentation.pdf) · [One-page executive summary (PDF)](docs/executive-summary.pdf)
+
 <img align="right" src="media/unicorn-car-finder-logo.webp" width="140" alt="">
 
 Unicorn Car Finder is a Databricks context engineering prototype. A typical car search starts with listings and asks you to narrow them down with filters. **Unicorn Car Finder starts with you.** You describe how you use a car and what you value in your own words, even if buying one is still a long way off.
@@ -91,8 +93,6 @@ Asking prices give a second point of reference. The average U.S. used-vehicle **
 - **Run the presenter demo.** Sign in to Databricks to edit a preset prompt and compare before and after. An authorized presenter can also reduce the lot to one car after buyers join, select a buyer and confirm the sale. [Context prompts](https://unicorn-car-hunt-7474647346299801.aws.databricksapps.com/) · [Presenter dashboard](https://unicorn-car-hunt-7474647346299801.aws.databricksapps.com/presenter) · [Manage records](https://unicorn-car-hunt-7474647346299801.aws.databricksapps.com/presenter/records)
 
 ## FIN 471 project criteria
-
-[Classroom presentation (PDF)](docs/classroom-presentation.pdf) · [One-page executive summary (PDF)](docs/executive-summary.pdf)
 
 | Criterion | Points | Project evidence |
 | --- | ---: | --- |
