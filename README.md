@@ -10,6 +10,8 @@ The app remembers what you share across conversations. Each time you add a detai
 
 ## DEMOS
 
+The demos use synthetic vehicle listings and asking prices.
+
 - [Mobile app](https://dinozerg.github.io/unicorn-car-hunt/#mobile) (1:15) — Turn a description of farm work into a saved vehicle preference.
 - [Databricks context prompts](https://dinozerg.github.io/unicorn-car-hunt/#context) (1:08) — Change a budget and see the recommendation update.
 - [Dealer dashboard](https://dinozerg.github.io/unicorn-car-hunt/#dashboard) (0:44) — Select a vehicle and compare buyers.
@@ -18,7 +20,7 @@ The app remembers what you share across conversations. Each time you add a detai
   <a href="media/mobile-home.png"><img src="media/mobile-home.png" width="23%" alt="First-name prompt and existing-buyer lookup"></a>
   <a href="media/buyer-request.jpg"><img src="media/buyer-request.jpg" width="23%" alt="Larry describes hauling bales and his down payment"></a>
   <a href="media/returning-buyer-profile.png"><img src="media/returning-buyer-profile.png" width="23%" alt="Larry’s saved truck preference, inferred cargo needs and down payment"></a>
-  <a href="media/walkthrough-match.jpg"><img src="media/walkthrough-match.jpg" width="23%" alt="Larry’s top match, a 2014 Ford F-150"></a>
+  <a href="media/walkthrough-match.jpg"><img src="media/walkthrough-match.jpg" width="23%" alt="Mobile match showing a truck and the preferences it satisfies"></a>
 </p>
 
 ## Contents
@@ -31,7 +33,7 @@ The app remembers what you share across conversations. Each time you add a detai
 
 ## The value of context for buyers and sellers
 
-Suppose a dealer has an **all-wheel-drive Subaru listed for $10,000** and six potential buyers. Which of them would have a reason to buy it?
+Suppose a seller has one vehicle and several interested buyers. What would help each side decide whether it’s worth a closer look?
 
 ### No context
 
@@ -39,9 +41,9 @@ Suppose a dealer has an **all-wheel-drive Subaru listed for $10,000** and six po
 
 ### With context
 
-For Claire, the Subaru answers two questions at once. She wants an SUV for mountain driving, and the asking price fits her $10,000 budget. For the seller, Claire and Kendra are promising leads because both want an SUV and can afford this one. Dan can spend $80,000, but his next conversation should be about a truck. The same remembered details help each side decide whether a sale is worth pursuing. [Project slides 12–13](docs/classroom-presentation.pdf)
+Once buyers describe how they drive and what they can spend, the seller can see who wants this kind of vehicle. A buyer can see which of their preferences it meets and whether the asking price fits their budget. [Project slides 12–13](docs/classroom-presentation.pdf)
 
-[![No Context vs. Context. Claire and Kendra both want an SUV and can afford the Subaru. Dan has an $80,000 budget and wants a truck.](media/slide-13-one-vehicle-different-people.png)](media/slide-13-one-vehicle-different-people.png)
+[![No Context vs. Context. Two buyers want an SUV within their budgets. Another prefers a truck.](media/slide-13-one-vehicle-different-people.png)](media/slide-13-one-vehicle-different-people.png)
 
 <a name="the-eight-vehicle-fit-criteria"></a>
 
@@ -64,15 +66,15 @@ The prototype starts with eight preferences a buyer can describe and the app can
 
 ## What changes when someone updates their context?
 
-Larry tells the app he needs a truck to haul bales. His saved profile contains a confirmed truck preference and an inferred need for roomy cargo. A **$12,700 Ford F-150** matches both. On the dealer dashboard, select a **Subaru Outback** and his fit drops to **50%**. The wagon has the cargo room he needs, but it meets only one of his two preferences.
+The dealer dashboard compares one listing with several saved profiles. Expand a buyer’s row to see which preferences matched and which details are still unknown.
 
-[![Dealer dashboard showing the selected Outback and its ranked buyers, with the criteria and funding behind each result](media/dashboard-preview.jpg)](media/dashboard-preview.jpg)
+[![Dealer dashboard showing the selected listing and its ranked buyers, with the criteria and funding behind each result](media/dashboard-preview.jpg)](media/dashboard-preview.jpg)
 
-The context lab opens with the **$9,500 Outback** and zero known preferences. The conversation and decision panel appear side by side.
+The context lab starts with an empty profile. The conversation appears beside the decision panel so you can see which details the app has picked up.
 
-[![Full context lab showing the Subaru Outback, conversation, and initial decision with 0 of 8 criteria known](media/context-lab.png)](media/context-lab.png)
+[![Full context lab showing a simulated listing, conversation and initial decision with no known preferences](media/context-lab.png)](media/context-lab.png)
 
-In the [context demo](https://dinozerg.github.io/unicorn-car-hunt/#context), the buyer later lowers their budget to **$4,000**. Vehicle fit stays at **100%**, but the recommendation changes to **Hold**.
+A buyer can revise their budget while keeping the same vehicle preferences. The fit score can stay the same even when the new spending limit puts the purchase on hold. [Watch the context demo](https://dinozerg.github.io/unicorn-car-hunt/#context)
 
 ## Average used-car prices
 
@@ -85,7 +87,7 @@ Asking prices give a second point of reference. The average U.S. used-vehicle **
 ## Try it in class
 
 - **Join or return.** Use a fictional first name. To recall a saved profile, use the same browser and select **Existing buyer on this browser**. **Find me on the dashboard** opens the buyer’s match in a new tab. [Join by phone](https://unicorn-car-hunt.onrender.com/join) · [Classroom QR code](https://unicorn-car-hunt.onrender.com/join-qr.png)
-- **Compare buyers.** The default lot has 300 distinct year, make and model combinations across eight body styles. Select a listing for **Best fit buyer**, or rank budgets among buyers who want that body style. [Public dashboard](https://unicorn-car-hunt.onrender.com/dashboard) · [Example Lamborghini listing](https://unicorn-car-hunt.onrender.com/dashboard?lot=300&vehicle=17&tab=fit#inventory)
+- **Compare buyers.** The default lot has 300 distinct year, make and model combinations across eight body styles. Select a listing for **Best fit buyer**, or rank budgets among buyers who want that body style. [Public dashboard](https://unicorn-car-hunt.onrender.com/dashboard)
 - **Run the presenter demo.** Sign in to Databricks to edit a preset prompt and compare before and after. An authorized presenter can also reduce the lot to one car after buyers join, select a buyer and confirm the sale. [Context prompts](https://unicorn-car-hunt-7474647346299801.aws.databricksapps.com/) · [Presenter dashboard](https://unicorn-car-hunt-7474647346299801.aws.databricksapps.com/presenter) · [Manage records](https://unicorn-car-hunt-7474647346299801.aws.databricksapps.com/presenter/records)
 
 ## FIN 471 project criteria
@@ -94,7 +96,7 @@ Asking prices give a second point of reference. The average U.S. used-vehicle **
 
 | Criterion | Points | Project evidence |
 | --- | ---: | --- |
-| FinTech idea and innovation | 40 | [Subaru example](#the-value-of-context-for-buyers-and-sellers) connects price, budget and intended use. |
+| FinTech idea and innovation | 40 | [Buyer and seller example](#the-value-of-context-for-buyers-and-sellers) connects price, budget and intended use. |
 | Prototype development and functionality | 90 | [Classroom demo](#try-it-in-class) covers profile creation, matching and a simulated sale. |
 | Testing, validation and feasibility | 50 | [Validation results](#validation-and-test-results) cover 30 simulated buyers and automated tests. |
 | Final presentation and communication | 50 | [Three walkthroughs](#demos) show the mobile, Databricks and dealer views. |
@@ -122,13 +124,13 @@ A revised purchase cap changes which listings qualify. The dealer recommendation
 
 A change to the purchase cap leaves the eight vehicle comparisons intact. In this example the buyer changes only what they can spend. [Matching rules](#from-remembered-context-to-a-vehicle-match)
 
-| Same $9,500 AWD Outback | Fit | Funding | Recommendation |
+| Buyer context for the same simulated listing | Fit | Funding | Recommendation |
 | --- | --- | --- | --- |
 | Buyer has shared no vehicle preferences or budget | Unknown | Unknown | Clarify context |
-| Buyer wants AWD and at least five seats, with $12,000 in cash and a $12,000 purchase cap | 100% (2 of 2) | Cash covers asking price | Shortlist / verify |
-| Same preferences, with cash and cap both reduced to $7,000 | 100% (2 of 2) | $2,500 short | Hold |
+| Two known preferences match. Cash and purchase cap cover the price. | 100% (2 of 2) | Cash covers asking price | Shortlist / verify |
+| Same preferences. Cash and purchase cap now fall below the asking price. | 100% (2 of 2) | Cash shortfall | Hold |
 
-For financing, the engine calculates a monthly payment from the asking price, down payment, APR and term, then compares it with the buyer’s stated monthly limit. In the presentation, a $10,000 loan at 11% for 60 months costs about $217 per month. The estimate excludes taxes, fees, insurance and repairs. [Presentation, slides 17–19](docs/classroom-presentation.pdf) · [Decision engine](Unicorn_Car_Hunt_Free_Hosting/native/engine.py)
+For financing, the engine calculates a monthly payment from the asking price, down payment, APR and term, then compares it with the buyer’s stated monthly limit. The estimate excludes taxes, fees, insurance and repairs. [Presentation, slides 17–19](docs/classroom-presentation.pdf) · [Decision engine](Unicorn_Car_Hunt_Free_Hosting/native/engine.py)
 
 ### Deployment requirements
 
@@ -163,8 +165,8 @@ The delivered app uses the decision engine shown on the left. The team implement
 ### Validation and test results
 
 - **Reproducible results.** The 30-buyer cohort holds the vehicle constant and varies preferences and finances. The 11 engine tests and 26 application tests cover missing information, financial constraints, profile updates, same-browser recovery, inventory uniqueness, ranking and presenter access. [Cohort data](Unicorn_Car_Hunt_Free_Hosting/native/simulated_buyers.csv) · [Engine tests](Unicorn_Car_Hunt_Free_Hosting/native/test_engine.py) · [Application tests](Unicorn_Car_Hunt_Free_Hosting/tests/)
-- **Classroom checks.** A same-browser lookup restored AWD and a $12,000 budget after refresh. Changing the lot from 300 vehicles to one preserved the buyer count. Selecting another listing updated fit, and shuffling preserved the ranking tab.
-- **Inventory and limits.** The simulated lot supports 1–1,000 listings with stable IDs. Prices in the default lot average $25,466, with a median of $22,000. A real pilot would need actual asking prices, inspections, consent and retention rules, checks for biased inferences, and measured service cost and latency under load. The classroom prototype uses fictional details and makes no credit decisions. [Vehicle catalog](Unicorn_Car_Hunt_Free_Hosting/native/dealer_catalog.csv)
+- **Classroom checks.** A same-browser lookup restored a drivetrain preference and a purchase budget after refresh. Changing the lot from 300 vehicles to one preserved the buyer count. Selecting another listing updated fit, and shuffling preserved the ranking tab.
+- **Inventory and limits.** The simulated lot supports 1–1,000 listings with stable IDs. A real pilot would need actual asking prices, inspections, consent and retention rules, checks for biased inferences, and measured service cost and latency under load. The classroom prototype uses fictional details and makes no credit decisions. [Vehicle catalog](Unicorn_Car_Hunt_Free_Hosting/native/dealer_catalog.csv)
 
 Run both suites from the repository root with the project dependencies installed.
 
