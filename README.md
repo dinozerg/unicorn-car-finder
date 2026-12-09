@@ -6,10 +6,17 @@ Unicorn Car Finder is a Databricks context engineering prototype. A typical car 
 
 The app remembers what you share across conversations. Each time you add a detail or change a preference, the model uses your latest message and saved profile to update what it knows about you. The next time you ask for a match, the app ranks available cars against that updated context and explains why they fit. A seller can start with a listing and see which buyers it suits and why.
 
+- [Watch the demos](https://dinozerg.github.io/unicorn-car-hunt/) — Three short videos show the conversation, the matching logic, and the dealer dashboard.
+
 **Summary slides**
 
 - [Project overview slides (PDF)](docs/classroom-presentation.pdf)
 - [One-page executive summary (PDF)](docs/executive-summary.pdf)
+
+**Links to interact**
+
+- [Try the conversation](https://unicorn-car-hunt.onrender.com/join) — Describe how you drive and what you can spend to build a fictional buyer profile.
+- [Explore the classroom dashboard](https://unicorn-car-hunt.onrender.com/dashboard) — Select a vehicle to see which buyers it suits and which preferences matched.
 
 ## DEMOS
 
@@ -18,12 +25,6 @@ The demos use synthetic vehicle listings and asking prices.
 - [Mobile app](https://dinozerg.github.io/unicorn-car-hunt/#mobile) (1:15) — Turn a description of farm work into a saved vehicle preference.
 - [Databricks context prompts](https://dinozerg.github.io/unicorn-car-hunt/#context) (1:08) — Change a budget and see the recommendation update.
 - [Dealer dashboard](https://dinozerg.github.io/unicorn-car-hunt/#dashboard) (0:44) — Select a vehicle and compare buyers.
-
-**Links to interact**
-
-- [Share your context](https://unicorn-car-hunt.onrender.com/join)
-- [Open the classroom dashboard](https://unicorn-car-hunt.onrender.com/dashboard)
-- [Watch the demos](https://dinozerg.github.io/unicorn-car-hunt/)
 
 <p>
   <a href="media/mobile-home.png"><img src="media/mobile-home.png" width="23%" alt="First-name prompt and existing-buyer lookup"></a>
