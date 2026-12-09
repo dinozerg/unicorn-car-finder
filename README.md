@@ -47,7 +47,7 @@ For Claire, the Subaru answers two questions at once. She wants an SUV for mount
 
 ## From remembered context to a vehicle match
 
-The team chose eight preferences that can be checked against a vehicle listing. Slide 15 explores which details matter. The first catalog supported seven criteria, and fuel type became the eighth as the catalog expanded. [Presentation](docs/classroom-presentation.pdf) · [Catalog change that added fuel](https://github.com/dinozerg/unicorn-car-hunt/commit/c3959b85263f1a8e9c61be16135ac4a6362b1008) · [Scoring rules](Unicorn_Car_Hunt_Free_Hosting/native/engine.py)
+The prototype starts with eight preferences a buyer can describe and the app can check against a listing. The table shows what counts toward fit today. Future versions could also consider a favorite make or model, or use a ZIP code to find cars within the distance someone is willing to travel. [Project slides](docs/classroom-presentation.pdf) · [Scoring rules](Unicorn_Car_Hunt_Free_Hosting/native/engine.py)
 
 | Buyer preference | Match rule |
 | --- | --- |
