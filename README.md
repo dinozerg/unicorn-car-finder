@@ -1,4 +1,6 @@
-# Unicorn Car Finder <img src="media/unicorn-car-finder-logo.webp" width="72" alt="">
+# Unicorn Car Finder
+
+<img align="right" src="media/unicorn-car-finder-logo.webp" width="88" alt="">
 
 Unicorn Car Finder is a Databricks context engineering prototype. It builds a buyer profile from natural conversation. People describe what they drive, how they use it, and what matters to them in their own words.
 
