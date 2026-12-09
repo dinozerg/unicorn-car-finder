@@ -62,9 +62,11 @@ Larry tells the app he needs a truck to haul bales. His saved profile contains a
 
 [![Dealer dashboard showing the selected Outback and its ranked buyers, with the criteria and funding behind each result](media/dashboard-preview.jpg)](media/dashboard-preview.jpg)
 
-A different buyer likes the same **$9,500 Outback**. When they lower their budget to **$4,000**, their vehicle fit stays at **100%** and the purchase recommendation changes to **Hold**.
+The context lab opens with the **$9,500 Outback** and zero known preferences. The conversation and decision panel appear side by side.
 
-[![Databricks decision panel showing 100% fit, a $4,000 purchase cap and a cash shortfall](media/context-prompt-preview.jpg)](media/context-prompt-preview.jpg)
+[![Full context lab showing the Subaru Outback, conversation, and initial decision with 0 of 8 criteria known](media/context-lab.png)](media/context-lab.png)
+
+In the [context demo](https://dinozerg.github.io/unicorn-car-hunt/#context), the buyer later lowers their budget to **$4,000**. Vehicle fit stays at **100%**, but the recommendation changes to **Hold**.
 
 ## Try it in class
 
