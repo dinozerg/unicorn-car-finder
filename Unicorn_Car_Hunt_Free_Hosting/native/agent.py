@@ -173,6 +173,9 @@ class Agent:
                 system_message={'role':'system','content':SYSTEM_PROMPT}
                 response=await llm_with_tools.ainvoke([system_message]+state['messages'])
                 return {'messages':[response]}
+            async def capture_node(state: MessagesState, config: RunnableConfig):
+                await self.capture(config['configurable']['user_id'], state['messages'][-1].content)
+                return {}
             def should_continue(state: MessagesState):
                 last_message=state['messages'][-1]
                 if getattr(last_message,'tool_calls',None): return 'tools'
@@ -180,7 +183,9 @@ class Agent:
             workflow=StateGraph(MessagesState)
             workflow.add_node('agent',agent_node)
             workflow.add_node('tools',ToolNode(all_tools))
-            workflow.add_edge(START,'agent')
+            workflow.add_node('capture', capture_node)
+            workflow.add_edge(START, 'capture')
+            workflow.add_edge('capture', 'agent')
             workflow.add_conditional_edges('agent',should_continue,['tools',END])
             workflow.add_edge('tools','agent')
             self.graph=workflow.compile(checkpointer=self.checkpointer,store=self.store)
@@ -209,7 +214,6 @@ class Agent:
         return updated
 
     async def run_agent(self,query,thread_id,user_id):
-        await self.capture(user_id,query)
         config={'configurable':{'thread_id':thread_id,'user_id':user_id},'metadata':{'user_id':user_id},'recursion_limit':16}
         result=await self.graph.ainvoke({'messages':[{'role':'user','content':query}]},config)
         content=result['messages'][-1].content

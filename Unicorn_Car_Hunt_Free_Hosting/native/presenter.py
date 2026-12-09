@@ -264,6 +264,10 @@ def render(records, sort, first_name="", public=False, lot=300, vehicle=1, manag
                                 "record_only" if facts or not name else "name_only", buyer_id, facts))
         else:
             raw = json.loads(content)
+            if not public or manage:
+                facts = {**facts, **raw.get("_context", {})}
+                if raw.get("volunteered_context"):
+                    facts["volunteered_context"] = " · ".join(raw["volunteered_context"])
             _, profile, result, stamp = by_label[label]
             visible.append((name or label, profile, result, stamp, "buyer", buyer_id, facts, raw.get("_inferred", {}), raw.get("purchases", [])))
     class_rows = [r for r in visible if r[4] != "demo" and r[2]["total"]]
@@ -301,6 +305,8 @@ def render(records, sort, first_name="", public=False, lot=300, vehicle=1, manag
         label = escape(label)
         actions = (f'<td><button type="button" data-delete="{buyer_id}" data-label="{label}">Delete</button></td>'
                   if buyer_id else "")
+        if buyer_id:
+            actions = actions.replace("</td>", f'<a href="/presenter/buyers/{buyer_id}/history">Message history</a></td>')
         if buyer_id and facts and not profile:
             actions = actions.replace("</td>", f'<button type="button" data-structure="{buyer_id}">Structure saved facts</button></td>')
         if kind == "name_only":
@@ -409,6 +415,38 @@ async def manage_records(request: Request, sort: Sort = "fit", first_name: str =
 @router.get("/api/classroom", response_class=HTMLResponse)
 async def classroom(request: Request, sort: Sort = "fit", first_name: str = "", lot: int = Query(300, ge=1, le=len(dealer_inventory())), vehicle: int = Query(1, ge=1, le=len(dealer_inventory())), deal: int = Query(0, ge=0, le=len(dealer_inventory())-1)):
     return await dashboard_page(request, sort, first_name, public=True, lot=lot, deal=deal, vehicle=vehicle)
+
+@router.get("/presenter/buyers/{buyer_id}/history", dependencies=[Depends(require_presenter)])
+async def message_history(buyer_id: UUID, request: Request):
+    from psycopg.rows import tuple_row
+    from fastapi.responses import PlainTextResponse
+
+    agent = request.app.state.agent
+    async with agent.store._lakebase.connection() as connection:
+        async with connection.cursor(row_factory=tuple_row) as cursor:
+            await cursor.execute(
+                "SELECT thread_id FROM unicorn_memory.checkpoints WHERE metadata ->> 'user_id' = %s "
+                "GROUP BY thread_id ORDER BY min(checkpoint_id)", (str(buyer_id),))
+            threads = await cursor.fetchall()
+    conversations = []
+    for (thread,) in threads:
+        state = await agent.graph.aget_state({"configurable": {"thread_id": thread}})
+        turns = []
+        for msg in state.values.get("messages", []):
+            if msg.type not in ("human", "ai") or getattr(msg, "tool_calls", None):
+                continue
+            content = msg.content
+            if isinstance(content, list):
+                content = "\n".join(part if isinstance(part, str) else part["text"] for part in content
+                                    if isinstance(part, str) or isinstance(part, dict) and part.get("type") == "text")
+            if content:
+                speaker = "Buyer" if msg.type == "human" else "Unicorn Car Finder"
+                turns.append(f"{speaker}\n{content}")
+        if turns:
+            conversations.append(f"Conversation {len(conversations) + 1}\n\n" + "\n\n".join(turns))
+    return PlainTextResponse("\n\n".join(conversations) or "No saved messages yet.",
+                             headers={"Cache-Control": "no-store"})
+
 
 @router.delete("/presenter/buyers/{buyer_id}", dependencies=[Depends(require_presenter)])
 async def delete_buyer(buyer_id: UUID, request: Request):

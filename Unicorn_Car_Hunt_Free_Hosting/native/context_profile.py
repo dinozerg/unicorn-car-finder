@@ -50,7 +50,7 @@ or a vehicle body or budget from age. A previously owned vehicle is not necessar
 preference. Do not force a match if the text contains no relevant signal. Do not
 convert a prior estimate to confirmed unless the buyer actually confirms it.
 Use context for short notes on explicitly volunteered fictional buyer details, even before
-a vehicle requirement is clear. "I have a boyfriend" belongs in relationships. Only add
+a vehicle requirement is clear. Retain the underlying fact (such as owning animals) even when it also suggests a vehicle preference (such as roomy cargo). "I have a boyfriend" belongs in relationships. Only add
 passenger or seating criteria when the buyer describes ride needs. Preserve unrelated
 details within each topic when updating its note, reflect corrections, and use null to
 withdraw a topic. Omit names of third parties, contact details, precise addresses and

@@ -221,7 +221,9 @@ class PresenterTests(unittest.TestCase):
             public = client.get("/api/classroom").text
             admin = client.get("/presenter", headers={"X-Forwarded-User":"demo"}).text
             self.assertIn("data-delete=", admin)
-            admin = re.sub(r'<td><button type="button" data-delete=.*?</button></td>', '', admin)
+            self.assertIn('Message history', admin)
+            self.assertNotIn('Message history', public)
+            admin = re.sub(r'<td><button type="button" data-delete=.*?</td>', '', admin)
             for pattern in [r'<tbody>.*?</tbody>', r'<ol class="ranking">.*?</ol>']:
                 self.assertEqual(re.findall(pattern, public), re.findall(pattern, admin))
 
