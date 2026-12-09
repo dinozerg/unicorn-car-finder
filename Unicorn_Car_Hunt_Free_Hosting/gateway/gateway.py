@@ -105,8 +105,10 @@ async def forward(route:str,request:Request):
             headers['Cookie'] = '; '.join(cookies)
         async with httpx.AsyncClient(timeout=110.0,follow_redirects=False) as client:
             upstream=await client.request(request.method,APP_URL+'/api/'+route,headers=headers,content=data)
-        if upstream.is_redirect or upstream.status_code in (401,403) or 'application/json' not in upstream.headers.get('content-type',''):
+        if upstream.is_redirect or upstream.status_code in (401,403):
             return JSONResponse({'detail':'Databricks backend unavailable. Presenter: verify OAuth and CAN USE permission.'},status_code=503)
+        if 'application/json' not in upstream.headers.get('content-type',''):
+            return JSONResponse({'detail':'Databricks app unavailable. Presenter: check app compute and deployment status.'},status_code=503)
         response=Response(upstream.content,status_code=upstream.status_code,media_type='application/json',headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'})
         # Forward only our signed session cookie, never Databricks platform cookies.
         for item in upstream.headers.get_list('set-cookie'):
