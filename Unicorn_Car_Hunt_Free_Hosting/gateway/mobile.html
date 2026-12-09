@@ -69,6 +69,7 @@ const statusLine = document.querySelector('#status');
 let initialized = false;
 let conversation;
 let busy = false;
+let completedReplies = 0;
 
 function updateComposer() {
   send.disabled = busy || !field.value.trim();
@@ -307,7 +308,8 @@ document.querySelector('#composer').addEventListener('submit', async event => {
     if (typeof result.answer !== 'string') throw new Error('No reply was received. Your text is still here.');
     showProfile(result.context);
     appendMessage('Unicorn Car Finder', result.answer, false);
-    funding.hidden = !restoreStyles || savedMethods.length > 0;
+    completedReplies += 1;
+    funding.hidden = completedReplies !== 2;
     statusLine.textContent = '';
   } catch (error) {
     funding.hidden = !restoreFunding; styles.hidden = !restoreStyles;
