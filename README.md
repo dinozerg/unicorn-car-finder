@@ -2,17 +2,15 @@
 
 <img align="right" src="media/unicorn-car-finder-logo.webp" width="88" alt="">
 
-Unicorn Car Finder is a Databricks context engineering prototype. It builds a buyer profile from natural conversation. People describe what they drive, how they use it, and what matters to them in their own words.
-
-Claude on Databricks Model Serving extracts preferences, financial limits, and other details people volunteer. Lakebase saves that context across conversations. A Python engine uses the latest profile to rank vehicle listings and explain how each one fits.
+Unicorn Car Finder is a Databricks context engineering prototype. People describe how they use a vehicle in their own words. Claude extracts preferences and financial limits, Lakebase remembers them across conversations, and a Python engine explains which listings fit.
 
 [Share your context](https://unicorn-car-hunt.onrender.com/join) · [Open the classroom dashboard](https://unicorn-car-hunt.onrender.com/dashboard) · [Watch the demos](https://dinozerg.github.io/unicorn-car-hunt/)
 
 ## DEMOS
 
-- **[Play the mobile context demo](https://dinozerg.github.io/unicorn-car-hunt/#mobile)** (1:15) — See how Larry’s farm work becomes part of a profile he can return to.
-- **[Play the Databricks context demo](https://dinozerg.github.io/unicorn-car-hunt/#context)** (1:08) — Change a buyer’s budget and see the recommendation update.
-- **[Play the dealership dashboard demo](https://dinozerg.github.io/unicorn-car-hunt/#dashboard)** (0:44) — Pick a car and see how the buyers rank.
+- [Mobile app](https://dinozerg.github.io/unicorn-car-hunt/#mobile) (1:15) — Turn a description of farm work into a saved vehicle preference.
+- [Databricks context prompts](https://dinozerg.github.io/unicorn-car-hunt/#context) (1:08) — Change a budget and see the recommendation update.
+- [Dealer dashboard](https://dinozerg.github.io/unicorn-car-hunt/#dashboard) (0:44) — Select a vehicle and compare buyers.
 
 <p>
   <a href="media/mobile-home.png"><img src="media/mobile-home.png" width="23%" alt="First-name prompt and existing-buyer lookup"></a>
@@ -21,11 +19,17 @@ Claude on Databricks Model Serving extracts preferences, financial limits, and o
   <a href="media/walkthrough-match.jpg"><img src="media/walkthrough-match.jpg" width="23%" alt="Larry’s top match, a 2014 Ford F-150"></a>
 </p>
 
-## What does a used vehicle cost?
+## Contents
+
+- [The $10,000 Subaru](#the-10000-subaru)
+- [How matching works](#from-remembered-context-to-a-vehicle-match)
+- [Classroom guide](#try-it-in-class)
+- [FIN 471 project criteria](#fin-471-project-criteria)
+- [Technical deep dive](#technical-deep-dive)
+
+## The $10,000 Subaru
 
 **$27,133** was the average U.S. used-vehicle asking price in October 2026, according to Cox Automotive. The classroom example starts well below that average, with an AWD Subaru listed at **$10,000**. [Cox Automotive’s October used-vehicle report](https://www.coxautoinc.com/insights/used-vehicle-inventory-october-2026/)
-
-## Who would choose the $10,000 Subaru?
 
 [![No Context. Six potential buyers face the same vehicle.](media/slide-12-no-context.png)](media/slide-12-no-context.png)
 
@@ -39,16 +43,16 @@ Claire wants an SUV for mountain driving and can spend $10,000. Kendra also want
 
 The engineering decision is what to remember and what to score. “I haul bales” is worth remembering in the person’s own words. It can also suggest a preference for roomy cargo, which the app marks as inferred until confirmed. Slide 15 explores which details matter. The team chose eight that can be checked against a listing, starting with seven and adding fuel as the catalog expanded. [Presentation](docs/classroom-presentation.pdf) · [Catalog change that added fuel](https://github.com/dinozerg/unicorn-car-hunt/commit/c3959b85263f1a8e9c61be16135ac4a6362b1008) · [Scoring rules](Unicorn_Car_Hunt_Free_Hosting/native/engine.py)
 
-| Buyer criterion | A listing matches when… |
+| Buyer preference | Match rule |
 | --- | --- |
-| Body style | Its body is one of the buyer’s accepted styles. Choosing both SUV and truck still counts as one criterion. |
-| Drivetrain | Its drivetrain equals the requested AWD, 4WD, FWD or RWD. |
-| Fuel or powertrain | Its category equals the requested gasoline, diesel, hybrid, plug-in hybrid or electric category. |
-| Transmission | Its transmission equals the requested automatic or manual. |
-| Minimum seats | Its seat count is at least the buyer’s minimum. Too few seats also puts the purchase on hold. |
-| Cargo space | Its cargo category equals the requested **roomy** or **small**. |
-| Maximum mileage | Its odometer reading is at or below the buyer’s limit, in miles. |
-| Minimum fuel economy | Its combined MPG (or MPGe for an electric vehicle) meets or exceeds the buyer’s minimum. |
+| Body style | Any selected style. Multiple selections count once. |
+| Drivetrain | Requested AWD, 4WD, FWD or RWD |
+| Fuel or powertrain | Requested gasoline, diesel, hybrid, plug-in hybrid or electric |
+| Transmission | Requested automatic or manual |
+| Minimum seats | At least the requested count. Too few seats also puts the purchase on hold. |
+| Cargo space | Requested size (roomy or small) |
+| Maximum mileage | Odometer at or below the limit |
+| Minimum fuel economy | Combined MPG or MPGe at or above the minimum |
 
 **Fit = matched criteria ÷ known criteria × 100**, rounded to a whole percent. Each known criterion has equal weight. With two matches and six unknowns, the display shows **100% fit, 2 of 8 known**. With no known criteria, fit is **Unknown**. The app can mark body style, drivetrain, transmission and cargo as inferred from the buyer’s words. Confirmed preferences take precedence. Price, cash and loan limits are checked separately and can place a purchase on hold at any fit score. [Profile extraction rules](Unicorn_Car_Hunt_Free_Hosting/native/context_profile.py)
 
@@ -68,17 +72,17 @@ A different buyer likes the same **$9,500 Outback**. When they lower their budge
 - **Compare buyers.** The default lot has 300 distinct year, make and model combinations across eight body styles. Select a listing for **Best fit buyer**, or rank budgets among buyers who want that body style. [Public dashboard](https://unicorn-car-hunt.onrender.com/dashboard) · [Example Lamborghini listing](https://unicorn-car-hunt.onrender.com/dashboard?lot=300&vehicle=17&tab=fit#inventory)
 - **Run the presenter demo.** Sign in to Databricks to edit a preset prompt and compare before and after. An authorized presenter can also reduce the lot to one car after buyers join, select a buyer and confirm the sale. [Context prompts](https://unicorn-car-hunt-7474647346299801.aws.databricksapps.com/) · [Presenter dashboard](https://unicorn-car-hunt-7474647346299801.aws.databricksapps.com/presenter) · [Manage records](https://unicorn-car-hunt-7474647346299801.aws.databricksapps.com/presenter/records)
 
-## How the project meets the FIN 471 criteria
+## FIN 471 project criteria
 
 [Classroom presentation (PDF)](docs/classroom-presentation.pdf) · [One-page executive summary (PDF)](docs/executive-summary.pdf)
 
-| Grading criterion | Project evidence |
-| --- | --- |
-| **FinTech idea and innovation (40 pts)** | The $10,000 SUV example shows why a buyer’s intended use matters alongside their budget. [Presentation, slides 10–14](docs/classroom-presentation.pdf) |
-| **Prototype development and functionality (90 pts)** | A buyer can save preferences and find a vehicle. A dealer can rank buyers and complete a simulated sale. [Try it in class](#try-it-in-class) |
-| **Testing, validation and feasibility (50 pts)** | The same Outback produced 21 holds, eight shortlists and one recommendation to explore alternatives across 30 simulated buyers. The engine and app have 37 automated tests. [Validation and limits](#validation-and-test-results) |
-| **Final presentation and communication (50 pts)** | Students can join the live exercise by QR code or replay the buyer, context and dealer walkthroughs. [Demos](#demos) |
-| **Teamwork, deliverables and reflection (20 pts)** | The team’s code, slides, recordings and executive summary accompany the working prototype. |
+| Criterion | Points | Project evidence |
+| --- | ---: | --- |
+| FinTech idea and innovation | 40 | [Subaru example](#the-10000-subaru) connects price, budget and intended use. |
+| Prototype development and functionality | 90 | [Classroom demo](#try-it-in-class) covers profile creation, matching and a simulated sale. |
+| Testing, validation and feasibility | 50 | [Validation results](#validation-and-test-results) cover 30 simulated buyers and automated tests. |
+| Final presentation and communication | 50 | [Three walkthroughs](#demos) show the mobile, Databricks and dealer views. |
+| Teamwork, deliverables and reflection | 20 | [Presentation](docs/classroom-presentation.pdf) and [executive summary](docs/executive-summary.pdf) accompany the prototype. |
 
 ## Technical deep dive
 
@@ -112,13 +116,15 @@ For financing, the engine calculates a monthly payment from the asking price, do
 
 ### Deployment requirements
 
-| Component | Required resources and access |
-| --- | --- |
-| Public student gateway | A Render Python web service running FastAPI and Uvicorn. A dedicated Databricks OAuth machine-to-machine service principal needs **CAN USE** on the backend app. Set `UNICORN_APP_URL`, `DATABRICKS_HOST`, `DATABRICKS_CLIENT_ID` and `DATABRICKS_CLIENT_SECRET` in the hosting environment, with `DATABRICKS_AUTH_TYPE=oauth-m2m`. Students join without a Databricks account. |
-| Databricks Apps runtime | The native FastAPI service runs the chat, LangGraph workflow and presenter routes. Bind serving resources as `model` and `embedding`. Configure authorized human presenters with `UNICORN_PRESENTER_IDS` and a persistent `UNICORN_SESSION_SECRET` to retain signed sessions across restarts. |
-| Claude and embedding APIs | The app principal needs **CAN QUERY** on both serving endpoints. The project config selects Claude Sonnet 4.6 and `databricks-gte-large-en` with 1,024-dimensional embeddings. `ChatDatabricks` calls Claude using the app’s Databricks identity. |
-| Lakebase memory | A Lakebase Autoscaling project and branch, mapped as the `postgres` resource with **CAN CONNECT AND CREATE**. In the `unicorn_memory` schema, `AsyncCheckpointSaver` stores thread history and `AsyncDatabricksStore` stores buyer-scoped memory. |
-| Vehicle data and scoring | The bundled catalog, model-photo credits and Python engine support local inventory tools and deterministic scoring. The deployment guide also describes optional Unity Catalog inventory tools and MLflow tracing. |
+| Component | Technology | Access or configuration |
+| --- | --- | --- |
+| Student gateway | Render, FastAPI, Uvicorn | OAuth service principal with `CAN USE` on the backend app |
+| Backend | Databricks Apps, LangGraph | Bind `model` and `embedding`. Configure presenter IDs and a persistent session secret. |
+| Model serving | Claude Sonnet 4.6, GTE Large (1,024 dimensions) | App principal with `CAN QUERY` on both endpoints |
+| Memory | Lakebase Autoscaling | Bind `postgres` with `CAN CONNECT AND CREATE`. Store checkpoints and buyer profiles in `unicorn_memory`. |
+| Inventory | Bundled vehicle catalog, Python scoring engine | Model photos and attribution ship with the catalog. |
+
+The gateway uses `UNICORN_APP_URL`, `DATABRICKS_HOST`, `DATABRICKS_CLIENT_ID`, `DATABRICKS_CLIENT_SECRET` and `DATABRICKS_AUTH_TYPE=oauth-m2m`. The backend uses `UNICORN_PRESENTER_IDS` and `UNICORN_SESSION_SECRET`.
 
 [Deployment guide](Unicorn_Car_Hunt_Free_Hosting/README.md) · [App resource bindings](Unicorn_Car_Hunt_Free_Hosting/native/app.yaml) · [Model configuration](Unicorn_Car_Hunt_Free_Hosting/native/agent_config.yaml) · [Native dependencies](Unicorn_Car_Hunt_Free_Hosting/native/requirements.txt) · [Gateway dependencies](Unicorn_Car_Hunt_Free_Hosting/gateway/requirements.txt)
 
