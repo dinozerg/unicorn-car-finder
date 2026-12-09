@@ -1,6 +1,6 @@
 # Unicorn Car Finder
 
-<img align="right" src="media/unicorn-car-finder-logo.webp" width="88" alt="">
+<img align="right" src="media/unicorn-car-finder-logo.webp" width="120" alt="">
 
 Unicorn Car Finder is a Databricks context engineering prototype. People describe how they use a vehicle in their own words. Claude extracts preferences and financial limits, Lakebase remembers them across conversations, and a Python engine explains which listings fit.
 
