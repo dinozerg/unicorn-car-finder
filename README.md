@@ -29,19 +29,17 @@ Unicorn Car Finder is a Databricks context engineering prototype. People describ
 
 ## The value of context for buyers and sellers
 
-Across the period shown, the project’s chart draws on **11.48 million CarMax retail vehicle sales**. The average selling price rose from **$20,418 in fiscal 2020 to $26,121 in fiscal 2026**, a **27.9% increase** in nominal dollars.
-
-[![Average CarMax used-car selling price, fiscal 2009–2026. Prices peaked at $28,251 in 2023. Source: CarMax earnings releases via Bloomberg Terminal.](media/carmax-used-car-selling-price.png)](media/carmax-used-car-selling-price.png)
-
-Asking prices give a second point of reference. The average U.S. used-vehicle **listing price was $27,133** in October 2026. A buyer still has to decide whether a particular car is worth its price to them. A dealer trying to make a profitable sale needs to know who has a reason to buy that car at the asking price. [Cox Automotive’s October used-vehicle report](https://www.coxautoinc.com/insights/used-vehicle-inventory-october-2026/)
-
 Suppose a dealer has an **all-wheel-drive Subaru listed for $10,000** and six potential buyers. Which of them would have a reason to buy it?
+
+### No context
 
 [![No Context. Six potential buyers face the same vehicle.](media/slide-12-no-context.png)](media/slide-12-no-context.png)
 
-[![No Context vs. Context. Claire and Kendra both want an SUV and can afford the Subaru. Dan has an $80,000 budget and wants a truck.](media/slide-13-one-vehicle-different-people.png)](media/slide-13-one-vehicle-different-people.png)
+### With context
 
 For Claire, the Subaru answers two questions at once. She wants an SUV for mountain driving, and the asking price fits her $10,000 budget. For the seller, Claire and Kendra are promising leads because both want an SUV and can afford this one. Dan can spend $80,000, but his next conversation should be about a truck. The same remembered details help each side decide whether a sale is worth pursuing. [Project slides 12–13](docs/classroom-presentation.pdf)
+
+[![No Context vs. Context. Claire and Kendra both want an SUV and can afford the Subaru. Dan has an $80,000 budget and wants a truck.](media/slide-13-one-vehicle-different-people.png)](media/slide-13-one-vehicle-different-people.png)
 
 <a name="the-eight-vehicle-fit-criteria"></a>
 
@@ -73,6 +71,14 @@ The context lab opens with the **$9,500 Outback** and zero known preferences. Th
 [![Full context lab showing the Subaru Outback, conversation, and initial decision with 0 of 8 criteria known](media/context-lab.png)](media/context-lab.png)
 
 In the [context demo](https://dinozerg.github.io/unicorn-car-hunt/#context), the buyer later lowers their budget to **$4,000**. Vehicle fit stays at **100%**, but the recommendation changes to **Hold**.
+
+## Average used-car prices
+
+Across the period shown, the project’s chart draws on **11.48 million CarMax retail vehicle sales**. The average selling price rose from **$20,418 in fiscal 2020 to $26,121 in fiscal 2026**, a **27.9% increase** in nominal dollars.
+
+[![Average CarMax used-car selling price, fiscal 2009–2026. Prices peaked at $28,251 in 2023. Source: CarMax earnings releases via Bloomberg Terminal.](media/carmax-used-car-selling-price.png)](media/carmax-used-car-selling-price.png)
+
+Asking prices give a second point of reference. The average U.S. used-vehicle **listing price was $27,133** in October 2026. A buyer still has to decide whether a particular car is worth its price to them. A dealer trying to make a profitable sale needs to know who has a reason to buy that car at the asking price. [Cox Automotive’s October used-vehicle report](https://www.coxautoinc.com/insights/used-vehicle-inventory-october-2026/)
 
 ## Try it in class
 
