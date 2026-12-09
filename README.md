@@ -1,12 +1,40 @@
 # Unicorn Car Finder
 
-Unicorn Car Finder is a Databricks application that turns a buyer’s conversation into a vehicle recommendation. Claude Sonnet 4.6 on Databricks Model Serving extracts preferences and financial constraints. Lakebase stores the buyer profile across sessions. A Python engine compares that profile with the simulated inventory, so a buyer can see their best match and a dealer can rank buyers for a selected vehicle.
+Unicorn Car Finder is a Databricks context engineering prototype. Someone can start by talking about the car they already own, long before they plan to buy or sell. If their commute changes or they start carrying more passengers, they can pick up the conversation and revise what matters.
 
-[Try the buyer app](https://unicorn-car-hunt.onrender.com/join) · [Open the classroom dashboard](https://unicorn-car-hunt.onrender.com/dashboard) · [Watch the demos](https://dinozerg.github.io/unicorn-car-hunt/)
+Claude on Databricks Model Serving extracts those details. Lakebase keeps them across sessions. When someone asks about a vehicle, a Python engine compares the listing with their latest profile and checks the asking price against the financial limits they shared.
 
-## The eight vehicle-fit criteria
+[Share your context](https://unicorn-car-hunt.onrender.com/join) · [Open the classroom dashboard](https://unicorn-car-hunt.onrender.com/dashboard) · [Watch the demos](https://dinozerg.github.io/unicorn-car-hunt/)
 
-The team chose preferences a buyer can describe and the simulated catalog can check. Slide 15 explores body style, drivetrain, mileage and lifestyle. The engine initially scored seven listing attributes. Fuel became the eighth when the catalog expanded to cover more powertrains. A detail such as hauling bales can suggest a cargo preference and remains available as context. [Presentation](docs/classroom-presentation.pdf) · [Catalog change that added fuel](https://github.com/dinozerg/unicorn-car-hunt/commit/c3959b85263f1a8e9c61be16135ac4a6362b1008) · [Scoring rules](Unicorn_Car_Hunt_Free_Hosting/native/engine.py)
+## DEMOS
+
+- **[Play the mobile context demo](https://dinozerg.github.io/unicorn-car-hunt/#mobile)** (1:15) — See how Larry’s farm work becomes part of a profile he can return to.
+- **[Play the Databricks context demo](https://dinozerg.github.io/unicorn-car-hunt/#context)** (1:08) — Change a buyer’s budget and see the recommendation update.
+- **[Play the dealership dashboard demo](https://dinozerg.github.io/unicorn-car-hunt/#dashboard)** (0:44) — Pick a car and see how the buyers rank.
+
+<p>
+  <a href="media/mobile-home.png"><img src="media/mobile-home.png" width="23%" alt="First-name prompt and existing-buyer lookup"></a>
+  <a href="media/buyer-request.jpg"><img src="media/buyer-request.jpg" width="23%" alt="Larry describes hauling bales and his down payment"></a>
+  <a href="media/returning-buyer-profile.png"><img src="media/returning-buyer-profile.png" width="23%" alt="Larry’s saved truck preference, inferred cargo needs and down payment"></a>
+  <a href="media/walkthrough-match.jpg"><img src="media/walkthrough-match.jpg" width="23%" alt="Larry’s top match, a 2014 Ford F-150"></a>
+</p>
+
+## Two prices to remember when buying or selling
+
+1. **What did you pay for the vehicle?** The original purchase price belongs to the owner’s history. In the classroom prototype, confirming a simulated sale saves the price paid alongside the vehicle, mileage and sale date in that person’s profile.
+2. **What is the vehicle selling for now?** The asking price belongs to the current listing. In slide 13, the seller asks **$10,000** for an AWD Subaru with 120,000 miles. The seller’s original purchase price is unknown.
+
+[![Slide 11. The seller wants a timely sale at a high price. The buyer weighs the price against what the vehicle is worth to them.](media/slide-11-seller-and-buyer.png)](media/slide-11-seller-and-buyer.png)
+
+An asking price takes on meaning once you know the person considering it. Claire has a $10,000 budget and wants an SUV for the mountains. Dan could spend $80,000, but he wants a truck. The same Subaru makes more sense for Claire. [Classroom presentation, slides 11–14](docs/classroom-presentation.pdf)
+
+[![Slide 13. One Subaru listed at $10,000 is compared with six people who have different plans, vehicle preferences and budgets.](media/slide-13-one-vehicle-different-people.png)](media/slide-13-one-vehicle-different-people.png)
+
+<a name="the-eight-vehicle-fit-criteria"></a>
+
+## From remembered context to a vehicle match
+
+The engineering decision is what to remember and what to score. “I haul bales” is worth remembering in the person’s own words. It can also suggest a preference for roomy cargo, which the app marks as inferred until confirmed. Slide 15 explores which details matter. The team chose eight that can be checked against a listing, starting with seven and adding fuel as the catalog expanded. [Presentation](docs/classroom-presentation.pdf) · [Catalog change that added fuel](https://github.com/dinozerg/unicorn-car-hunt/commit/c3959b85263f1a8e9c61be16135ac4a6362b1008) · [Scoring rules](Unicorn_Car_Hunt_Free_Hosting/native/engine.py)
 
 | Buyer criterion | A listing matches when… |
 | --- | --- |
@@ -21,20 +49,7 @@ The team chose preferences a buyer can describe and the simulated catalog can ch
 
 **Fit = matched criteria ÷ known criteria × 100**, rounded to a whole percent. Each known criterion has equal weight. With two matches and six unknowns, the display shows **100% fit, 2 of 8 known**. With no known criteria, fit is **Unknown**. The app can mark body style, drivetrain, transmission and cargo as inferred from the buyer’s words. Confirmed preferences take precedence. Price, cash and loan limits are checked separately and can place a purchase on hold at any fit score. [Profile extraction rules](Unicorn_Car_Hunt_Free_Hosting/native/context_profile.py)
 
-## DEMOS
-
-- **[Play the mobile buyer demo](https://dinozerg.github.io/unicorn-car-hunt/#mobile)** (1:15) — Follow Larry from his first message to his top match.
-- **[Play the Databricks context demo](https://dinozerg.github.io/unicorn-car-hunt/#context)** (1:08) — Change a buyer’s budget and see the recommendation update.
-- **[Play the dealership dashboard demo](https://dinozerg.github.io/unicorn-car-hunt/#dashboard)** (0:44) — Pick a car and see how the buyers rank.
-
-<p>
-  <a href="media/mobile-home.png"><img src="media/mobile-home.png" width="23%" alt="First-name prompt and existing-buyer lookup"></a>
-  <a href="media/buyer-request.jpg"><img src="media/buyer-request.jpg" width="23%" alt="Larry describes hauling bales and his down payment"></a>
-  <a href="media/returning-buyer-profile.png"><img src="media/returning-buyer-profile.png" width="23%" alt="Larry’s saved truck preference, inferred cargo needs and down payment"></a>
-  <a href="media/walkthrough-match.jpg"><img src="media/walkthrough-match.jpg" width="23%" alt="Larry’s top match, a 2014 Ford F-150"></a>
-</p>
-
-## What changes when the buyer shares more?
+## What changes when someone updates their context?
 
 Larry tells the app he needs a truck to haul bales. His saved profile contains a confirmed truck preference and an inferred need for roomy cargo. A **$12,700 Ford F-150** matches both. On the dealer dashboard, select a **Subaru Outback** and his fit drops to **50%**. The wagon has the cargo room he needs, but it meets only one of his two preferences.
 
@@ -70,7 +85,9 @@ Larry also mentions a **$20,000 down payment**. That tells us how much he can pu
 
 ### How context reaches the model
 
-Slide 14 describes context engineering as choosing what the model sees each time it responds. In this app that includes instructions, the current conversation, facts the buyer has already shared and the selected listing. If the buyer corrects a detail, the next comparison uses the revised profile. [Classroom presentation](docs/classroom-presentation.pdf)
+Slide 14 describes context engineering as choosing what the model sees each time it responds. A person can share their driving history in one session and come back with a different commute or budget in another. On the next request, the app brings the updated profile, conversation and listing into the decision. [Classroom presentation](docs/classroom-presentation.pdf)
+
+[![Slide 14. Context engineering selects and updates what the model sees at inference time as a person’s circumstances change.](media/slide-14-context-engineering.png)](media/slide-14-context-engineering.png)
 
 ![System instructions, short-term conversation, long-term buyer memory and retrieved vehicle data feed the context engineering process](media/context-inputs.png)
 
@@ -80,7 +97,7 @@ Slide 14 describes context engineering as choosing what the model sees each time
 
 ### How fit and affordability are calculated
 
-A change to the purchase cap leaves the eight vehicle comparisons intact. In this example the buyer changes only what they can spend. [Vehicle-fit criteria](#the-eight-vehicle-fit-criteria)
+A change to the purchase cap leaves the eight vehicle comparisons intact. In this example the buyer changes only what they can spend. [Matching rules](#from-remembered-context-to-a-vehicle-match)
 
 | Same $9,500 AWD Outback | Fit | Funding | Recommendation |
 | --- | --- | --- | --- |
