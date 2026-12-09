@@ -129,7 +129,6 @@ async function waitForClassroom() {
     } finally {
       clearTimeout(timeout);
     }
-    nameStatus.textContent = 'Waiting for the classroom to connect…';
     const delay = Math.min(5000 + Math.random() * 2000, deadline - Date.now());
     if (delay > 0) await new Promise(resolve => setTimeout(resolve, delay));
   }
@@ -160,10 +159,9 @@ nameForm.addEventListener('submit', event => {
     nameField.focus();
     return;
   }
-  nameStatus.textContent = 'Connecting to the classroom…';
+  nameStatus.textContent = returning.checked ? 'Finding your context…' : 'Saving name…';
   share.disabled = returning.disabled = nameField.disabled = true;
   pendingJoin = waitForClassroom().then(() => {
-    nameStatus.textContent = returning.checked ? 'Finding your context…' : 'Saving your name…';
     return request('/api/join', {
       method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name, mode:returning.checked ? "return" : "new", choice:choices.hidden ? "" : choices.value})
     });
