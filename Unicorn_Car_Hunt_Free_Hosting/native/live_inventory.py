@@ -80,7 +80,8 @@ def listing_row(car, profile):
     unknown = len(profile.keys() - usable.keys())
     if unknown:
         fit += f" · {unknown} unverified"
-    row = (f'<tr><td><a href="{escape(url)}" target="_blank" rel="noopener">{escape(car["name"])}</a></td>'
+    observed = f'<br><small>Observed {escape(car["observed"])} · {escape(car["location"])}</small>' if "observed" in car and "status" in car and "location" in car else ""
+    row = (f'<tr><td><a href="{escape(url)}" target="_blank" rel="noopener">{escape(car["name"])}</a>{observed}</td>'
            f'<td>${price:,}</td><td>{mileage}</td><td>{fit}<br>{evidence}</td></tr>')
     return (-result["matches"], result["total"]-result["matches"], -price if profile.get("budget") else price), row
 

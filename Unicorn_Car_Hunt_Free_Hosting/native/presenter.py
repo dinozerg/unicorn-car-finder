@@ -19,6 +19,7 @@ Sort = Literal["fit", "coverage", "readiness", "name"]
 from fastapi import APIRouter, Depends, HTTPException, Request, Query
 from fastapi.responses import HTMLResponse, RedirectResponse
 
+from observations import Observation, save_observation, read_observations, history_table, extract_screenshot
 from live_inventory import source_switch, read_feed, live_page
 from sales import available_cars, sell_listing, sold_ids
 from context_profile import effective
@@ -401,7 +402,13 @@ async def dashboard_page(request, sort, first_name, *, public, lot, vehicle, man
         records = await read_profiles(request.app.state.agent.store, public=public)
         if request.query_params.get("source") == "cargurus":
             cars, status = await read_feed()
-            html = live_page(template.template, request.query_params, records, cars, status, public)
+            groups = await read_observations(request.app.state.agent.store)
+            observed = [events[0] for events in groups.values() if events[0]["status"] == "Listed"]
+            if groups and not os.getenv("CARGURUS_FEED_URL"):
+                status = "Manually observed asking prices. Check the source for current availability."
+            html = live_page(template.template, request.query_params, records, cars + observed, status, public)
+            tools = '<p><a href="/presenter/observations">Record a listing or import a screenshot</a></p>' if manage or not public else ''
+            html = html.replace("</main>", tools + history_table(groups, manage or not public) + "</main>", 1)
             return HTMLResponse(html, headers={"Cache-Control":"no-store"})
         sold = await sold_ids(request.app.state.agent.store)
         from starlette.concurrency import run_in_threadpool
@@ -410,6 +417,22 @@ async def dashboard_page(request, sort, first_name, *, public, lot, vehicle, man
         return HTMLResponse(html, headers={"Cache-Control": "no-store"})
     except Exception:
         raise HTTPException(503, "Buyer profiles could not be loaded. Refresh to retry.") from None
+
+
+@router.get("/presenter/observations", dependencies=[Depends(require_presenter)])
+async def observation_form(request: Request):
+    groups = await read_observations(request.app.state.agent.store)
+    data = json.dumps({key: events[0] for key, events in groups.items()}).replace("<", "\\u003c")
+    page = Path(__file__).with_name("observations.html").read_text()
+    return HTMLResponse(page.replace("RECORDS_JSON", data))
+
+@router.post("/presenter/observations", dependencies=[Depends(require_presenter)])
+async def record_observation(entry: Observation, request: Request):
+    return await save_observation(request.app.state.agent.store, entry)
+
+@router.post("/presenter/observations/preview", dependencies=[Depends(require_presenter)])
+async def preview_observation(request: Request):
+    return await extract_screenshot(request)
 
 
 @router.get("/presenter", response_class=HTMLResponse, dependencies=[Depends(require_presenter)])

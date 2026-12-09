@@ -41,7 +41,8 @@ app.include_router(presenter_router)
 async def protect(request, call_next):
     if request.method=='POST':
         try:
-            if int(request.headers.get('content-length','0'))>8192:
+            limit = 3000000 if request.url.path == '/presenter/observations/preview' else 8192
+            if int(request.headers.get('content-length','0')) > limit:
                 return JSONResponse({'detail':'Request too large'},status_code=413)
         except ValueError:
             return JSONResponse({'detail':'Invalid request'},status_code=400)
