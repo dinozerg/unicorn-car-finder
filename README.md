@@ -2,7 +2,9 @@
 
 <img align="right" src="media/unicorn-car-finder-logo.webp" width="140" alt="">
 
-Unicorn Car Finder is a Databricks context engineering prototype. People describe how they drive and what they can spend. Claude extracts those details, Lakebase remembers them across conversations, and a Python engine uses them in two directions. A buyer can see which cars fit their life. A seller can select a car and see whom it suits and why.
+Unicorn Car Finder is a Databricks context engineering prototype. It uses what people share in conversation to help buyers find vehicles that suit them and sellers understand who might want a particular car.
+
+**The engineering decision is what context to remember and what to score.** When someone says “I haul bales,” the app keeps their words across conversations. Claude can infer that roomy cargo space matters, and the profile labels that preference as inferred until the buyer confirms it. Lakebase stores the context. The matching engine can then explain why a vehicle’s cargo space counts toward its fit.
 
 [Share your context](https://unicorn-car-hunt.onrender.com/join) · [Open the classroom dashboard](https://unicorn-car-hunt.onrender.com/dashboard) · [Watch the demos](https://dinozerg.github.io/unicorn-car-hunt/)
 
@@ -45,7 +47,7 @@ For Claire, the Subaru answers two questions at once. She wants an SUV for mount
 
 ## From remembered context to a vehicle match
 
-The engineering decision is what to remember and what to score. “I haul bales” is worth remembering in the person’s own words. It can also suggest a preference for roomy cargo, which the app marks as inferred until confirmed. Slide 15 explores which details matter. The team chose eight that can be checked against a listing, starting with seven and adding fuel as the catalog expanded. [Presentation](docs/classroom-presentation.pdf) · [Catalog change that added fuel](https://github.com/dinozerg/unicorn-car-hunt/commit/c3959b85263f1a8e9c61be16135ac4a6362b1008) · [Scoring rules](Unicorn_Car_Hunt_Free_Hosting/native/engine.py)
+The team chose eight preferences that can be checked against a vehicle listing. Slide 15 explores which details matter. The first catalog supported seven criteria, and fuel type became the eighth as the catalog expanded. [Presentation](docs/classroom-presentation.pdf) · [Catalog change that added fuel](https://github.com/dinozerg/unicorn-car-hunt/commit/c3959b85263f1a8e9c61be16135ac4a6362b1008) · [Scoring rules](Unicorn_Car_Hunt_Free_Hosting/native/engine.py)
 
 | Buyer preference | Match rule |
 | --- | --- |
