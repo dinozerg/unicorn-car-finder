@@ -19,7 +19,7 @@ The app remembers what you share across conversations. Each time you add a detai
 Try the app with fictional buyer details and simulated vehicle listings and prices.
 
 - [Try the conversation](https://unicorn-car-hunt.onrender.com/join) — Describe how you drive and what you can spend to build a fictional buyer profile.
-- [Explore the classroom dashboard](https://unicorn-car-hunt.onrender.com/dashboard) — Select a vehicle to see which buyers it suits and which preferences matched.
+- [Open the public dashboard](https://unicorn-car-hunt.onrender.com/dashboard) — Select a vehicle and project the buyer rankings to show which preferences matched.
 
 ### Private admin dashboard (backend)
 
