@@ -6,14 +6,12 @@ Unicorn Car Finder is a Databricks context engineering prototype. A typical car 
 
 The app remembers what you share across conversations. Each time you add a detail or change a preference, the model uses your latest message and saved profile to update what it knows about you. The next time you ask for a match, the app ranks available cars against that updated context and explains why they fit. A seller can start with a listing and see which buyers it suits and why.
 
-- [Watch the demo videos](https://dinozerg.github.io/unicorn-car-hunt/) — Three short videos show the conversation, the matching logic, and the dealer dashboard.
-
 **Summary slides**
 
 - [Project overview slides (PDF)](docs/classroom-presentation.pdf)
 - [One-page executive summary (PDF)](docs/executive-summary.pdf)
 
-**Interactive demos**
+## Interactive demos
 
 Try the app with fictional buyer details and simulated vehicle listings and prices.
 
@@ -22,7 +20,9 @@ Try the app with fictional buyer details and simulated vehicle listings and pric
 
 <a name="demos"></a>
 
-## Pre-recorded demo videos
+## Demo videos
+
+- [Watch the demo videos](https://dinozerg.github.io/unicorn-car-hunt/) — Three short videos show the conversation, the matching logic, and the dealer dashboard.
 
 - [Mobile app](https://dinozerg.github.io/unicorn-car-hunt/#mobile) (1:15) — Turn a description of farm work into a saved vehicle preference.
 - [Databricks context prompts](https://dinozerg.github.io/unicorn-car-hunt/#context) (1:08) — Change a budget and see the recommendation update.
@@ -109,7 +109,7 @@ Asking prices give a second point of reference. The average U.S. used-vehicle **
 | FinTech idea and innovation | 40 | [Buyer and seller example](#the-value-of-context-for-buyers-and-sellers) connects price, budget and intended use. |
 | Prototype development and functionality | 90 | [Classroom demo](#try-it-in-class) covers profile creation, matching and a simulated sale. |
 | Testing, validation and feasibility | 50 | [Validation results](#validation-and-test-results) cover 30 simulated buyers and automated tests. |
-| Final presentation and communication | 50 | [Three walkthroughs](#pre-recorded-demo-videos) show the mobile, Databricks and dealer views. |
+| Final presentation and communication | 50 | [Three walkthroughs](#demo-videos) show the mobile, Databricks and dealer views. |
 | Teamwork, deliverables and reflection | 20 | [Presentation](docs/classroom-presentation.pdf) and [executive summary](docs/executive-summary.pdf) accompany the prototype. |
 
 ## Technical deep dive
