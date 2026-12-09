@@ -1,4 +1,4 @@
-# <img src="media/unicorn-car-finder-logo.webp" width="72" alt=""> Unicorn Car Finder
+# Unicorn Car Finder <img src="media/unicorn-car-finder-logo.webp" width="72" alt="">
 
 Unicorn Car Finder is a Databricks context engineering prototype. It builds a buyer profile from natural conversation. People describe what they drive, how they use it, and what matters to them in their own words.
 
@@ -19,16 +19,17 @@ Claude on Databricks Model Serving extracts preferences, financial limits, and o
   <a href="media/walkthrough-match.jpg"><img src="media/walkthrough-match.jpg" width="23%" alt="Larry’s top match, a 2014 Ford F-150"></a>
 </p>
 
-## Two prices to remember when buying or selling
+## What does a used vehicle cost?
 
-1. **What did you pay for the vehicle?** The original purchase price belongs to the owner’s history. In the classroom prototype, confirming a simulated sale saves the price paid alongside the vehicle, mileage and sale date in that person’s profile.
-2. **What is the vehicle selling for now?** The asking price belongs to the current listing. In slide 13, the seller asks **$10,000** for an AWD Subaru with 120,000 miles. The seller’s original purchase price is unknown.
+**$27,133** was the average U.S. used-vehicle asking price in October 2026, according to Cox Automotive. The classroom example starts well below that average, with an AWD Subaru listed at **$10,000**. [Cox Automotive’s October used-vehicle report](https://www.coxautoinc.com/insights/used-vehicle-inventory-october-2026/)
 
-[![Slide 11. The seller wants a timely sale at a high price. The buyer weighs the price against what the vehicle is worth to them.](media/slide-11-seller-and-buyer.png)](media/slide-11-seller-and-buyer.png)
+## Who would choose the $10,000 Subaru?
 
-An asking price takes on meaning once you know the person considering it. Claire has a $10,000 budget and wants an SUV for the mountains. Dan could spend $80,000, but he wants a truck. The same Subaru makes more sense for Claire. [Classroom presentation, slides 11–14](docs/classroom-presentation.pdf)
+[![No Context. Six potential buyers face the same vehicle.](media/slide-12-no-context.png)](media/slide-12-no-context.png)
 
-[![Slide 13. One Subaru listed at $10,000 is compared with six people who have different plans, vehicle preferences and budgets.](media/slide-13-one-vehicle-different-people.png)](media/slide-13-one-vehicle-different-people.png)
+[![No Context vs. Context. Claire and Kendra both want an SUV and can afford the Subaru. Dan has an $80,000 budget and wants a truck.](media/slide-13-one-vehicle-different-people.png)](media/slide-13-one-vehicle-different-people.png)
+
+Claire wants an SUV for mountain driving and can spend $10,000. Kendra also wants an SUV and can spend $15,000. Both have a reason to consider the Subaru. Dan has the largest budget, but he’s looking for a truck. [Classroom presentation, slides 12–13](docs/classroom-presentation.pdf)
 
 <a name="the-eight-vehicle-fit-criteria"></a>
 
