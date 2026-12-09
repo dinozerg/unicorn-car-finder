@@ -9,7 +9,7 @@ os.environ['UNICORN_APP_URL']='https://unicorn-test.aws.databricksapps.com'
 import server,gateway
 class FakeAgent:
     async def snapshot(self,user): return {'profile': {'test_user':user},'facts':{},'target':{}}
-    async def run_agent(self,m,t,u): return 'test result'
+    async def run_agent(self,m,t,u, *, mobile=False): return 'test result'
 server.app.state.agent=FakeAgent()
 class HTTPTests(unittest.TestCase):
     def test_native_session_and_reset(self):

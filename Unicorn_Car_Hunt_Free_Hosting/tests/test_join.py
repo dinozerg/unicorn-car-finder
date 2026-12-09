@@ -61,7 +61,7 @@ class JoinTests(unittest.IsolatedAsyncioTestCase):
                     if v.get("device") == server.device_hash(token) and v["name"].casefold()==name.casefold()]
         async def snapshot(u):
             return {"profile": profiles.get(u, {})}
-        async def turn(message, thread, u):
+        async def turn(message, thread, u, *, mobile=False):
             profiles.setdefault(u, {})["drive"] = "AWD"
             return "Recorded"
         agent = SimpleNamespace(store=Store(), snapshot=snapshot, run_agent=turn)

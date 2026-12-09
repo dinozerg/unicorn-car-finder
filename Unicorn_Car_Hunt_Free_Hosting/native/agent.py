@@ -169,8 +169,11 @@ class Agent:
             self.extractor=model.bind_tools([CAPTURE], tool_choice="capture_profile")
             llm_with_tools=model.bind_tools(all_tools)
             SYSTEM_PROMPT=cfg('SYSTEM_PROMPT') + ' If a buyer gives a budget but no funding method, ask whether they plan to pay cash or finance. If financing, ask one relevant missing detail at a time, such as lender, down payment, monthly comfort or any preapproved terms. A fictional credit description is optional; do not estimate APR or loan approval from credit. When a purchase budget changes or the buyer asks for a recommendation, call find_unicorn_match using the updated profile. Explain the asking price relative to their cap and the specific matched and missed criteria. When equally matched, the seller option is closest to the cap. Mention the lower-priced alternative and concrete differences, without assuming price means quality. The profile is already extracted before this turn. _inferred contains estimated preferences; label them as tentative and ask to confirm. Do not call update_buyer_context to restate an estimate.'
-            async def agent_node(state: MessagesState):
-                system_message={'role':'system','content':SYSTEM_PROMPT}
+            async def agent_node(state: MessagesState, config: RunnableConfig):
+                instructions = SYSTEM_PROMPT
+                if config['configurable'].get('mobile'):
+                    instructions += " On mobile the interface asks for the payment method after reply two. Leave that question to the payment chips. Use funding details the buyer volunteers and answer direct questions about financing."
+                system_message={'role':'system','content':instructions}
                 response=await llm_with_tools.ainvoke([system_message]+state['messages'])
                 return {'messages':[response]}
             async def capture_node(state: MessagesState, config: RunnableConfig):
@@ -213,8 +216,8 @@ class Agent:
             await self.store.aput(("buyers",user_id), PROFILE_KEY, {"content":json.dumps(updated)})
         return updated
 
-    async def run_agent(self,query,thread_id,user_id):
-        config={'configurable':{'thread_id':thread_id,'user_id':user_id},'metadata':{'user_id':user_id},'recursion_limit':16}
+    async def run_agent(self,query,thread_id,user_id, *, mobile=False):
+        config={'configurable':{'thread_id':thread_id,'user_id':user_id,'mobile':mobile},'metadata':{'user_id':user_id},'recursion_limit':16}
         result=await self.graph.ainvoke({'messages':[{'role':'user','content':query}]},config)
         content=result['messages'][-1].content
         if isinstance(content,list):
