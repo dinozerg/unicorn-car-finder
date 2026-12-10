@@ -10,7 +10,7 @@
 *{box-sizing:border-box}body{margin:0}main{width:min(100%,680px);margin:auto;height:100vh;height:100dvh;display:flex;flex-direction:column;padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
 header{text-align:center;padding:calc(16px + env(safe-area-inset-top)) 0 12px}h1{margin:0;font-size:19px;font-weight:650;letter-spacing:-.025em}
 .opening{text-align:center;margin:0 0 18px;font-size:clamp(21px,5.4vw,30px);line-height:1.2;font-weight:600;letter-spacing:-.04em}
-#messages:empty{display:none}#messages:empty + form{margin-block:auto}#messages:not(:empty) + form .opening{display:none}
+#messages:empty{display:none}#messages:empty + form{margin-block:clamp(12px,3vh,24px) 0}#messages:not(:empty) + form .opening{display:none}
 #messages{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px 0}
 .message{max-width:90%;width:fit-content;margin:10px 0;padding:12px 14px;background:#20313b;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
 .vehicle-selections{display:flex;flex-wrap:wrap;gap:4px}.vehicle-selections span{padding:1px 8px;border:1px solid #84b9ae;border-radius:1em;font-size:.85em}
@@ -193,9 +193,11 @@ const share = document.querySelector('#share');
 const nameWarning = document.querySelector("#name-warning");
 const nameStatus = document.querySelector('#name-status');
 function openChat() {
+  if (nameForm.hidden) return;
   if (document.activeElement === nameField) nameField.blur();
   nameForm.hidden = true;
   document.querySelector('#composer').hidden = false;
+  window.scrollTo({top:0, behavior:'instant'});
 }
 const returning = document.querySelector('#returning');
 const choices = document.querySelector('#choices');
