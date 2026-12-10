@@ -310,7 +310,9 @@ styles.addEventListener('click', event => {
     return;
   }
   showOtherStyleHint(false);
-  button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') !== 'true'));
+  const selected = button.getAttribute('aria-pressed') !== 'true';
+  button.setAttribute('aria-pressed', String(selected));
+  if (selected) field.focus();
   const values = styleButtons.filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.value);
   savingStyles = savingStyles.then(async () => {
     if (pendingJoin && !await pendingJoin) throw new Error();
