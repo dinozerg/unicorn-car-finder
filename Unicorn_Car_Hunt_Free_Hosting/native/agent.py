@@ -172,7 +172,14 @@ class Agent:
             async def agent_node(state: MessagesState, config: RunnableConfig):
                 instructions = SYSTEM_PROMPT
                 if config['configurable'].get('mobile'):
-                    instructions += " On mobile the interface asks for the payment method after reply two. Leave that question to the payment chips. Use funding details the buyer volunteers and answer direct questions about financing."
+                    instructions += (
+                        " On mobile, start with what the buyer just shared and any preferences already saved."
+                        " Follow their lead. When a question would help, ask about the one unknown that matters"
+                        " most for their use. The eight matching criteria are available checks, not an interview script."
+                        " If they are just exploring, stay with their interests. Leave payment and budget prompts"
+                        " to the optional payment controls on reply three unless the buyer brings up money."
+                        " Answer financial questions when asked and use financial details they volunteer."
+                    )
                     instructions += (
                         " Lead with the answer. Aim for 40–80 words for ordinary chat and up to 120 for a vehicle match."
                         " Use one detail the buyer shared to explain why the advice fits. For a match, keep the price,"
