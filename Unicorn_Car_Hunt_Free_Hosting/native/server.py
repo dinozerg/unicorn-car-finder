@@ -222,7 +222,7 @@ def sharing_context(request):
 
 
 class BodyStyleChoice(BaseModel):
-    styles: list[str] = Field(max_length=8)
+    styles: list[str] = Field(max_length=9)
 
 
 @app.post('/api/body-styles')

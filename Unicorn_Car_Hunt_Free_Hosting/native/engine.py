@@ -23,7 +23,7 @@ FIELDS = {
     'drive': ('enum', ['AWD', 'FWD', 'RWD', '4WD'], 'Preferred drivetrain'),
     'seats': ('int', (1, 15), 'Minimum seats (required)'),
     'cargo': ('enum', ['roomy', 'small'], 'Preferred cargo space'),
-    'body': ('enum', ['SUV', 'truck', 'sedan', 'coupe', 'hatchback', 'wagon', 'van', 'convertible'], 'Preferred body style'),
+    'body': ('enum', ['SUV', 'truck', 'sedan', 'coupe', 'hatchback', 'wagon', 'van', 'convertible', 'motorcycle'], 'Preferred body style'),
     'transmission': ('enum', ['automatic', 'manual'], 'Preferred transmission'),
     'min_mpg': ('int', (1, 200), 'Minimum combined MPG or MPGe (preference)'),
     'max_miles': ('int', (0, 500000), 'Maximum mileage (preference)'),
@@ -136,7 +136,10 @@ def rank_cars(p, inventory=CARS):
         price = car['price']
         # For equal feasible matches, show the upper-budget option to the dealer.
         price_order = -price if p.get('budget') and result['total'] and not result['blocked'] else price
-        return result['blocked'], -result['matches'], price_order, car['miles'], car['id']
+        requested = p.get('body') or []
+        motorcycle_opt_in = requested == 'motorcycle' or 'motorcycle' in requested
+        unsolicited_motorcycle = car.get('body') == 'motorcycle' and not motorcycle_opt_in
+        return unsolicited_motorcycle, result['blocked'], -result['matches'], price_order, car['miles'], car['id']
     return sorted(pairs, key=priority)
 
 
