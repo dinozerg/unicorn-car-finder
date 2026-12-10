@@ -430,9 +430,11 @@ function showProfile(context) {
       container.open = expanded.has(group);
       panel.append(container);
     }
-    const heading = document.createElement(group ? 'summary' : 'h3');
-    heading.textContent = title;
-    container.append(heading);
+    if (title) {
+      const heading = document.createElement(group ? 'summary' : 'h3');
+      heading.textContent = title;
+      container.append(heading);
+    }
     if (!lines.length) {
       const empty = document.createElement('p');
       empty.textContent = emptyText;
@@ -440,6 +442,7 @@ function showProfile(context) {
       return;
     }
     const list = document.createElement('ul');
+    if (!title) list.setAttribute('aria-label', 'Volunteered context');
     for (const line of lines) {
       const item = document.createElement('li');
       item.textContent = line;
@@ -455,9 +458,9 @@ function showProfile(context) {
     return [label(key) + ': ' + format(value)];
   });
   panel.replaceChildren();
-  section('What you shared', [...new Set(notes)], 'None yet.');
-  section('Inferred preferences', Object.entries(inferred).map(([key,value]) => label(key) + ': ' + format(value)), 'None yet.');
-  section('Matching criteria (8)', Object.entries(preferences).map(([key,name]) => {
+  if (notes.length) section('', [...new Set(notes)]);
+  section('Inferred context', Object.entries(inferred).map(([key,value]) => label(key) + ': ' + format(value)), 'None yet.');
+  section('Vehicle matching criteria', Object.entries(preferences).map(([key,name]) => {
     const value = payment[key] ?? inferred[key];
     return name + ': ' + (value == null ? 'Unknown' : format(value) + (key in inferred ? ' (inferred)' : ''));
   }), '', 'matching');
