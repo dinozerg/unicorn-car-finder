@@ -60,7 +60,7 @@ button{background:#e9f4f0;color:#152322;font:600 23px/1 system-ui;border:0;borde
 main:has(#saved-profile[open]){height:auto;min-height:100dvh}
 main:has(#saved-profile[open]) #messages{flex:none;max-height:48dvh}
 .returning{display:flex;align-items:center;justify-content:center;gap:6px;margin:12px auto 0;color:#bdc5c8;font-size:.9rem}.returning input{min-height:0;flex:none;width:16px;height:16px}#choices{max-width:100%;margin:8px auto;padding:6px}#choices:not([hidden]){display:block}.thinking::after{content:"";display:inline-block;width:4px;height:4px;border-radius:50%;background:currentColor;vertical-align:middle;margin-left:6px;box-shadow:7px 0 currentColor,14px 0 currentColor;animation:thinking-pulse 1.15s ease-in-out infinite alternate}@keyframes thinking-pulse{from{opacity:.25;transform:translateY(1px)}to{opacity:1;transform:translateY(-1px)}}@media(prefers-reduced-motion:reduce){.thinking::after{animation:none}}.brand-mark{width:96px;height:64px;object-fit:contain;flex:none;border-radius:6px;opacity:.95;filter:saturate(.72)}header{position:relative;padding-inline:104px;min-height:80px}header .brand-refresh{position:absolute;left:0;top:calc(10px + env(safe-area-inset-top))}
-:is(#styles,#funding){border:0;margin:10px auto 14px;padding:0;text-align:center;max-width:31rem}:is(#styles,#funding) legend{margin:auto;font-size:.88rem;color:#c0cccb}:is(#styles,#funding,.quick-replies) button{width:auto;height:auto;padding:8px 12px;margin:3px;border-radius:2rem;background:#202a2d;color:#dae3e2;border:1px solid #465758;font:500 .9rem system-ui}:is(#styles,#funding) button[aria-pressed=true]{background:#acf0d8;color:#112822}#style-status{display:block}
+:is(#styles,#funding){border:0;margin:10px auto 14px;padding:0;text-align:center;max-width:31rem}:is(#styles,#funding) legend{margin:auto;font-size:.88rem;color:#c0cccb}:is(#styles,#funding,.quick-replies) button{width:auto;height:auto;padding:8px 12px;margin:3px;border-radius:2rem;background:#202a2d;color:#dae3e2;border:1px solid #465758;font:500 .9rem system-ui}:is(#styles,#funding) button[aria-pressed=true]{background:#acf0d8;color:#112822}#style-status{display:block}#car-doors{border:0;padding:0;margin:.5rem 0 0}
 .quick-replies{margin-top:8px;white-space:normal}
 .message #funding{text-align:left;margin:12px 0 0;min-width:0;white-space:normal}
 .message #funding legend{margin:0 0 4px;color:inherit}
@@ -79,7 +79,7 @@ main:has(#saved-profile[open]) #messages{flex:none;max-height:48dvh}
 <select aria-label="Choose your saved buyer" id="choices" hidden></select>
 <p class="hint" role="status" id="name-status"></p></div><label class="returning"><input type="checkbox" id="returning"> Returning user? Look up by first name</label></form>
 <section id="messages" role="log" aria-live="polite" aria-label="Conversation"></section>
-<form id="composer" hidden><h2 class="opening"><label for="context">Tell me about yourself.</label></h2><p class="hint" id="freeform-hint">Write anything you like. I’ll pick out the details that matter for your car search.</p><button hidden type="button" id="enable-lookup">Allow anyone with my name to reopen this profile on another device</button><small id="lookup-status" role="status"></small><fieldset id="styles"><legend>Any vehicle types you like? (optional)</legend><button type="button" aria-pressed="false" value="SUV">SUV</button><button type="button" aria-pressed="false" value="truck">Truck</button><button type="button" aria-pressed="false" value="sedan">Sedan</button><button type="button" aria-pressed="false" value="coupe">Coupe</button><button type="button" aria-pressed="false" value="hatchback">Hatchback</button><button type="button" aria-pressed="false" value="wagon">Wagon</button><button type="button" aria-pressed="false" value="van">Van</button><button type="button" aria-pressed="false" value="convertible">Convertible</button><button type="button" aria-pressed="false" value="motorcycle">Motorcycle</button><button type="button" id="describe-style" aria-pressed="false" aria-controls="other-style-hint">Other / not sure</button><small role="status" id="style-status"></small></fieldset><fieldset id="funding" hidden><legend>Have a payment method in mind?</legend><button type="button" aria-pressed="false" value="cash">Pay cash</button><button type="button" aria-pressed="false" value="dealer">Dealer financing</button><button type="button" aria-pressed="false" value="bank">Bank or credit union</button><button type="button" aria-pressed="false" value="finance">Finance · lender undecided</button><button type="button" aria-pressed="false" value="undecided">I’m not sure yet</button><button type="button" id="other-funding" aria-pressed="false" aria-controls="other-funding-hint">Other</button><button type="button" id="skip-funding">Skip for now</button><small id="funding-note" role="status" style="display:block"></small></fieldset><details id="saved-profile" hidden><summary>My saved profile context</summary><div class="profile-body"></div></details><p id="status" role="status"></p>
+<form id="composer" hidden><h2 class="opening"><label for="context">Tell me about yourself.</label></h2><p class="hint" id="freeform-hint">Write anything you like. I’ll pick out the details that matter for your car search.</p><button hidden type="button" id="enable-lookup">Allow anyone with my name to reopen this profile on another device</button><small id="lookup-status" role="status"></small><fieldset id="styles"><legend>Any vehicle types you like? (optional)</legend><button type="button" id="car-type" aria-pressed="false" aria-expanded="false" aria-controls="car-doors">Car</button><button type="button" aria-pressed="false" value="SUV">SUV</button><button type="button" aria-pressed="false" value="truck">Truck</button><button type="button" aria-pressed="false" value="sedan">Sedan</button><button type="button" aria-pressed="false" value="coupe">Coupe</button><button type="button" aria-pressed="false" value="hatchback">Hatchback</button><button type="button" aria-pressed="false" value="wagon">Wagon</button><button type="button" aria-pressed="false" value="van">Van</button><button type="button" aria-pressed="false" value="convertible">Convertible</button><button type="button" aria-pressed="false" value="motorcycle">Motorcycle</button><button type="button" id="describe-style" aria-pressed="false" aria-controls="other-style-hint">Other / not sure</button><fieldset id="car-doors" hidden><legend>Door preference (optional)</legend><button type="button" data-doors="2" aria-pressed="false">2 doors</button><button type="button" data-doors="4" aria-pressed="false">4 doors</button></fieldset><small role="status" id="style-status"></small></fieldset><fieldset id="funding" hidden><legend>Have a payment method in mind?</legend><button type="button" aria-pressed="false" value="cash">Pay cash</button><button type="button" aria-pressed="false" value="dealer">Dealer financing</button><button type="button" aria-pressed="false" value="bank">Bank or credit union</button><button type="button" aria-pressed="false" value="finance">Finance · lender undecided</button><button type="button" aria-pressed="false" value="undecided">I’m not sure yet</button><button type="button" id="other-funding" aria-pressed="false" aria-controls="other-funding-hint">Other</button><button type="button" id="skip-funding">Skip for now</button><small id="funding-note" role="status" style="display:block"></small></fieldset><details id="saved-profile" hidden><summary>My saved profile context</summary><div class="profile-body"></div></details><p id="status" role="status"></p>
 <p id="other-style-hint" class="hint" hidden>Describe another vehicle type, or tell me how you’ll use the car.</p>
 <p id="other-funding-hint" class="hint" hidden>How do you plan to pay? Tell me in your own words.</p>
 <div class="bar">
@@ -104,7 +104,7 @@ let busy = false;
 let completedReplies = 0;
 
 function updateComposer() {
-  send.disabled = busy || !field.value.trim();
+  send.disabled = busy || !(field.value.trim() || carPreference());
   field.style.height = 'auto';
   field.style.height = field.scrollHeight + 'px';
 }
@@ -311,6 +311,13 @@ nameForm.addEventListener('submit', event => {
   });
 });
 const styles = document.querySelector('#styles');
+const carType = document.querySelector('#car-type');
+const doorChoices = document.querySelector('#car-doors');
+function carPreference() {
+  if (styles.hidden || doorChoices.hidden) return '';
+  const doors = doorChoices.querySelector('[aria-pressed="true"]')?.dataset.doors;
+  return doors ? 'I’m interested in a ' + doors + '-door car.' : 'I’m interested in a car.';
+}
 const otherStyleButton = document.querySelector('#describe-style');
 const otherStyleHint = document.querySelector('#other-style-hint');
 function showOtherStyleHint(show) {
@@ -327,6 +334,20 @@ let storedStyles = [];
 styles.addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button || busy) return;
+  if (button === carType || doorChoices.contains(button)) {
+    showOtherStyleHint(false);
+    if (button === carType) {
+      const selected = doorChoices.hidden;
+      doorChoices.hidden = !selected;
+      carType.setAttribute('aria-expanded', String(selected));
+      carType.setAttribute('aria-pressed', String(selected));
+    }
+    const next = button.dataset.doors && button.getAttribute('aria-pressed') === 'false' ? button : null;
+    for (const choice of doorChoices.querySelectorAll('button')) choice.setAttribute('aria-pressed', String(choice === next));
+    updateComposer();
+    field.focus();
+    return;
+  }
   if (button === otherStyleButton) {
     const opening = otherStyleHint.hidden;
     showOtherStyleHint(opening);
@@ -455,7 +476,7 @@ field.addEventListener('keydown', event => {
 field.addEventListener('input', updateComposer);
 document.querySelector('#composer').addEventListener('submit', event => {
   event.preventDefault();
-  sendChat(field.value.trim());
+  sendChat([carPreference(), field.value.trim()].filter(Boolean).join(' '));
 });
 async function sendChat(text, {suggested=false, method=null} = {}) {
   const draft = field.value;
