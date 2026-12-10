@@ -45,9 +45,9 @@ button{background:#e9f4f0;color:#152322;font:600 23px/1 system-ui;border:0;borde
 #connection-status{display:block;font-size:.75rem;color:#bdc5c8;margin-top:5px}
 #connection-status[data-state="ready"]{color:#adb5b8;font-weight:350}
 #lookup{display:block;color:#b0e6dc;font-size:.85rem;margin:6px auto 0;width:fit-content}
-#ideas{margin:12px auto 0;width:fit-content;max-width:100%;color:#bdc5c8;font-size:.92rem}
-#ideas summary{cursor:pointer;text-align:center;padding:6px}
-#ideas ul{margin:6px 0;padding-left:22px;line-height:1.5}
+#ideas{position:relative;margin:12px auto 0;width:100%;color:#bdc5c8;font-size:.92rem}
+#ideas summary{width:fit-content;margin-inline:auto;cursor:pointer;text-align:center;padding:6px}
+#ideas ul{position:absolute;inset-inline:0;top:100%;width:fit-content;max-width:100%;margin:6px auto;padding-left:22px;line-height:1.5}
 #messages:not(:empty) + form #ideas,#messages:not(:empty) + form #freeform-hint{display:none}
 #freeform-hint{margin:0 0 12px}
 
