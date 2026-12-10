@@ -12,6 +12,9 @@ header{text-align:center;padding:calc(16px + env(safe-area-inset-top)) 0 12px}h1
 .opening{text-align:center;margin:0 0 18px;font-size:clamp(21px,5.4vw,30px);line-height:1.2;font-weight:600;letter-spacing:-.04em}
 #messages:empty{display:none}#messages:empty + form{margin-block:clamp(12px,3vh,24px) 0}#messages:not(:empty) + form .opening{display:none}
 #messages{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px 0}
+#messages:not(:empty){display:flex;flex-direction:column}
+#messages>.message{flex:none}
+#messages>.message:first-child{margin-top:auto}
 .message{max-width:90%;width:fit-content;margin:10px 0;padding:12px 14px;background:#20313b;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
 .vehicle-selections{display:flex;flex-wrap:wrap;gap:4px}.vehicle-selections span{padding:1px 8px;border:1px solid #84b9ae;border-radius:1em;font-size:.85em}
 .reply-document{white-space:normal;line-height:1.55;overflow-x:auto}
@@ -437,7 +440,6 @@ function showProfile(context) {
   const label = key => labels[key] || (key.charAt(0).toUpperCase() + key.slice(1)).replaceAll('_',' ');
   const format = value => Array.isArray(value) ? value.join(', ') : typeof value === 'number' ? value.toLocaleString('en-US') : value;
   const expanded = new Set([...panel.querySelectorAll('details[open]')].map(el => el.dataset.group));
-  if (!panel.querySelector('[data-group=shared]')) expanded.add('shared');
   function section(title, lines, emptyText, group) {
     const container = group ? document.createElement('details') : panel;
     if (group) {
@@ -480,8 +482,8 @@ function showProfile(context) {
     }
   }
   panel.replaceChildren();
-  if (notes.length) section('Shared details', [...new Set(notes)], '', 'shared');
-  section('Volunteered context', [...volunteered], 'None yet.', 'volunteered');
+  const shared = [...new Set([...notes, ...volunteered])];
+  section('', shared, 'No shared details yet.');
   section('Inferred context', Object.entries(inferred).map(([key,value]) => label(key) + ': ' + format(value)), 'None yet.', 'inferred');
   const criteria = Object.entries(preferences);
   const known = criteria.filter(([key]) => (payment[key] ?? inferred[key]) != null).length;
