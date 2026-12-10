@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your vehicle match · Unicorn Car Finder</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f1;color:#193630;font:1rem/1.5 system-ui,sans-serif}main{max-width:54rem;margin:auto;padding:clamp(1rem,4vw,3rem)}a{color:#12614e}article{background:white;border:1px solid #cedbd1;border-radius:1rem;margin:1rem 0;padding:clamp(1rem,4vw,2rem)}h2{margin:0 0 1rem;font-size:1.65rem}h3{font-size:1.4rem;margin:.75rem 0}figure{margin:0}figure img{max-width:100%;max-height:22rem;object-fit:contain}figcaption,small{font-size:.83rem}button,textarea{font:inherit}button{cursor:pointer;border:1px solid #24594d;border-radius:.5rem;background:white;color:#174e40;padding:.55rem .9rem}button:first-child{background:#174e40;color:white}textarea{display:block;width:100%;margin:.5rem 0}button:disabled{opacity:.6}#status:empty{display:none}
+</style>
+<main><a href="/join">Unicorn Car Finder</a><article><div id="card">Loading your match…</div>
+<div id="actions" hidden><button id="interest">I’m interested</button> <button id="pass">Pass</button></div>
+<form id="reason" hidden><label>Why pass? (optional)<textarea maxlength="300" rows="2"></textarea></label><button>Pass and see next match</button> <button type="button" id="cancel">Cancel</button></form>
+<p role="status" id="status"></p><button id="retry" hidden>Try again</button></article>
+<a href="/join">Back to chat</a> · <a href="/dashboard">Explore the vehicle dashboard</a></main>
+<script>
+const get = id => document.getElementById(id);
+let listing;
+async function load() {
+  get('actions').hidden = get('retry').hidden = get('reason').hidden = true;
+  get('card').textContent = 'Loading your match…';
+  try {
+    const response = await fetch('/api/my-match', {cache:'no-store'});
+    if ([404,409].includes(response.status)) {
+      get('card').textContent = 'Start or reopen your buyer in chat to see your vehicle match.';
+      return;
+    }
+    if (!response.ok) throw Error();
+    const result = await response.json();
+    get('card').innerHTML = result.card;
+    listing = get('card').querySelector('[data-listing]')?.dataset.listing;
+    get('actions').hidden = !listing;
+    get('interest').disabled = result.interested?.includes(listing);
+    get('interest').textContent = get('interest').disabled ? 'Interest saved' : 'I’m interested';
+  } catch {
+    get('card').textContent = 'Your match could not be loaded.';
+    get('retry').hidden = false;
+  }
+}
+async function save(decision) {
+  const controls = Array.from(document.querySelectorAll('#actions button,#reason button'));
+  const previous = controls.map(button => button.disabled);
+  controls.forEach(button => button.disabled = true);
+  get('status').textContent = 'Saving…';
+  try {
+    const response = await fetch('/api/match-feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({listing,decision,reason:decision==='pass'?document.querySelector('textarea').value:''})});
+    if (!response.ok) throw Error();
+  } catch {
+    get('status').textContent = 'Could not confirm the save. Please try again.';
+    controls.forEach((button,i) => button.disabled = previous[i]);
+    return;
+  }
+  controls.forEach(button => button.disabled = false);
+  if (decision === 'pass') {
+    document.querySelector('textarea').value = '';
+    get('status').textContent = 'Pass saved.';
+    await load();
+  } else {
+    get('interest').disabled = true;
+    get('interest').textContent = 'Interest saved';
+    get('status').textContent = 'Saved to your buyer profile.';
+  }
+}
+get('interest').onclick = () => save('interested');
+get('pass').onclick = () => {get('actions').hidden=true; get('reason').hidden=false; document.querySelector('textarea').focus()};
+get('cancel').onclick = () => {get('actions').hidden=false; get('reason').hidden=true; get('pass').focus()};
+get('reason').onsubmit = event => {event.preventDefault(); save('pass')};
+get('retry').onclick = load;
+load();
+</script></html>

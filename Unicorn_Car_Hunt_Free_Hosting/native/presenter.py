@@ -209,12 +209,14 @@ def fit_meter(result, provisional=False):
             f'<small>{result["matches"]} of {result["total"]} matched</small></span>')
 
 
-def best_match_card(name, profile, sold=()):
+def best_match_card(name, profile, sold=(), passed=()):
     eligible = any(key in profile for key in PREFERENCE_FIELDS)
     heading = f"<h2>{escape(name)}’s top vehicle match</h2>"
     if not eligible:
         return heading + "<p>Add a vehicle preference in chat to get a match.</p>"
-    inventory = available_cars(sold)
+    inventory = [car for car in available_cars(sold) if car["id"] not in passed]
+    if not inventory and passed:
+        return heading + "<p>You’ve reached the end of the available matches.</p>"
     if not inventory:
         return heading + "<p>All vehicles have been sold.</p>"
     car, result, value = best_options(profile, inventory)
@@ -226,7 +228,7 @@ def best_match_card(name, profile, sold=()):
                if profile.get("budget") else "Lower price breaks equal fits.")
     if value:
         pricing += f' Same matched criteria for less: {escape(value["name"])} · &#36;{value["price"]:,}.'
-    return (heading + '<div class="listing-head"><figure>'
+    return (heading + f'<div class="listing-head" data-listing="{escape(car["id"])}"><figure>'
             f'<img alt="{escape(car["name"])} model photo" src="data:image/jpeg;base64,{photo["jpeg"]}">'
             f'<figcaption><a href="{escape(photo["source"])}">{escape(photo["author"])}</a> · '
             f'<a href="{escape(photo["url"] or photo["source"])}">{escape(photo["license"])}</a></figcaption></figure>'

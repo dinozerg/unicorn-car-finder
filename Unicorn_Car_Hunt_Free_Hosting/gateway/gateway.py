@@ -18,7 +18,7 @@ if not re.fullmatch(r'https://[a-zA-Z0-9.-]+\.databricksapps\.com',APP_URL):
 # Only formatted text is needed in replies. Raw HTML and external embeds are disabled.
 reply_markdown = MarkdownIt('commonmark', {'html': False}).enable('table').disable(['image', 'link', 'autolink'])
 COOKIE='unicorn_session'
-ROUTES={('POST','funding'),('POST','body-styles'),('POST','join'),('GET','start'),('GET','session'),('GET','my-match'),('GET','health'),('GET','sharing'),('POST','sharing'),('POST','chat'),('POST','new-thread'),('POST','new-buyer')}
+ROUTES={('POST','funding'),('POST','body-styles'),('POST','join'),('GET','start'),('GET','session'),('GET','my-match'),('POST','match-feedback'),('GET','health'),('GET','sharing'),('POST','sharing'),('POST','chat'),('POST','new-thread'),('POST','new-buyer')}
 app=FastAPI(docs_url=None,redoc_url=None,openapi_url=None)
 lock=threading.Lock(); window_start=time.monotonic(); requests_in_window=0
 # Global protection even when visitors repeatedly mint new anonymous sessions.
@@ -31,6 +31,10 @@ def home():
 @app.get('/join')
 def mobile_chat():
     return FileResponse(Path(__file__).with_name('mobile.html'), headers={'Cache-Control':'no-store'})
+
+@app.get('/match')
+def buyer_match_page():
+    return FileResponse(Path(__file__).with_name('match.html'), headers={'Cache-Control':'no-store'})
 
 @app.get('/join-qr.png')
 def mobile_qr():

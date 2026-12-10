@@ -271,6 +271,29 @@ async def save_choices(request, changes, methods=None):
     return updated
 
 
+class MatchFeedback(BaseModel):
+    listing: str = Field(pattern=r"^LOT-[0-9]{4}$")
+    decision: Literal["interested", "pass"]
+    reason: str = Field(default="", max_length=300)
+
+
+@app.post('/api/match-feedback')
+async def save_match_feedback(body: MatchFeedback, request: Request):
+    from engine import dealer_inventory
+    store, (_, user) = sharing_context(request)
+    if not any(car["id"] == body.listing for car in dealer_inventory()):
+        raise HTTPException(404, "Unknown listing.")
+    with buyer_write(user):
+        if not await store.aget(("classroom", user), "sharing"):
+            raise HTTPException(404, "Open your buyer in chat first.")
+        namespace = ("buyers", user)
+        item = await store.aget(namespace, "listing_feedback")
+        feedback = dict(item.value) if item else {}
+        feedback[body.listing] = {"decision":body.decision, "reason":body.reason.strip()}
+        await store.aput(namespace, "listing_feedback", feedback, index=False)
+    return {"saved":True}
+
+
 @app.get('/api/my-match')
 async def my_match(request: Request):
     from sales import sold_ids
@@ -287,7 +310,12 @@ async def my_match(request: Request):
     record = await store.aget(("buyers", user), "structured_profile")
     profile = effective(json.loads(record.value["content"])) if record else {}
     name = settings.value["name"]
-    return {"name":name, "card":best_match_card(name, profile, await sold_ids(store))}
+    item = await store.aget(("buyers", user), "listing_feedback")
+    feedback = item.value if item else {}
+    passed = {key for key, value in feedback.items() if value["decision"] == "pass"}
+    interested = [key for key, value in feedback.items() if value["decision"] == "interested"]
+    return {"name":name, "interested":interested,
+            "card":best_match_card(name, profile, await sold_ids(store), passed)}
 
 
 @app.get('/api/sharing')
