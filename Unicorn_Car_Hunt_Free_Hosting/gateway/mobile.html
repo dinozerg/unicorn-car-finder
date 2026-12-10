@@ -460,7 +460,9 @@ function showProfile(context) {
   panel.replaceChildren();
   if (notes.length) section('', [...new Set(notes)]);
   section('Inferred context', Object.entries(inferred).map(([key,value]) => label(key) + ': ' + format(value)), 'None yet.');
-  section('Vehicle matching criteria', Object.entries(preferences).map(([key,name]) => {
+  const criteria = Object.entries(preferences);
+  const known = criteria.filter(([key]) => (payment[key] ?? inferred[key]) != null).length;
+  section(`Vehicle matching criteria (${known}/${criteria.length})`, criteria.map(([key,name]) => {
     const value = payment[key] ?? inferred[key];
     return name + ': ' + (value == null ? 'Unknown' : format(value) + (key in inferred ? ' (inferred)' : ''));
   }), '', 'matching');
