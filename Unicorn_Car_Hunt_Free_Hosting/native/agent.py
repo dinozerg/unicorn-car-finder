@@ -272,4 +272,4 @@ class Agent:
             facts["volunteered_context"] = " · ".join(loose)
         if profile.get("purchases"):
             facts["purchased_vehicles"] = " · ".join(f'{p["name"]} ({p["id"]}) for ${p["price"]:,}' for p in profile["purchases"])
-        return {'payment_options':profile.get('payment_options', []),'purchases':profile.get("purchases", []),'profile':effective(profile),'inferred':profile.get('_inferred',{}),'facts':facts,'target':assess(CARS[0],effective(profile))}
+        return {'reported_credit_range':profile.get('reported_credit_range'),'payment_options':profile.get('payment_options', []),'purchases':profile.get("purchases", []),'profile':effective(profile),'inferred':profile.get('_inferred',{}),'facts':facts,'target':assess(CARS[0],effective(profile))}

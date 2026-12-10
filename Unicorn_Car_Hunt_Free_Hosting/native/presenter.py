@@ -14,7 +14,7 @@ from string import Template
 from uuid import UUID
 from typing import Literal
 
-Sort = Literal["fit", "coverage", "readiness", "name"]
+Sort = Literal["fit", "coverage", "readiness", "name", "credit"]
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Query
 from fastapi.responses import HTMLResponse, RedirectResponse
@@ -122,6 +122,9 @@ def build_view(records, sort, car=TARGET):
 def sort_buyers(buyers, sort):
     def order(buyer):
         label, profile, result, _ = buyer[:4]
+        if sort == "credit":
+            band = buyer[9] if len(buyer) > 9 else None
+            return -int(band[:3]) if band else 0, label.casefold()
         if sort == "name":
             return label.casefold(), label
         known = result["total"]
@@ -288,7 +291,7 @@ def render(records, sort, first_name="", public=False, lot=300, vehicle=1, manag
                 if raw.get("volunteered_context"):
                     facts["volunteered_context"] = " · ".join(raw["volunteered_context"])
             _, profile, result, stamp = by_label[label]
-            visible.append((name or label, profile, result, stamp, "buyer", buyer_id, facts, raw.get("_inferred", {}), raw.get("purchases", [])))
+            visible.append((name or label, profile, result, stamp, "buyer", buyer_id, facts, raw.get("_inferred", {}), raw.get("purchases", []), raw.get("reported_credit_range")))
     class_rows = [r for r in visible if r[4] != "demo" and r[2]["total"]]
     ranking = vehicle_ranking(class_rows)
     photo = model_photos()[car["photo"]]
@@ -337,10 +340,11 @@ def render(records, sort, first_name="", public=False, lot=300, vehicle=1, manag
         if buyer_id and facts and not profile:
             actions = actions.replace("</td>", f'<button type="button" data-structure="{buyer_id}">Structure saved facts</button></td>')
         if kind == "name_only":
-            rows.append(f"{row_start}<span>{label}</span></td><td class='context' colspan='7'>First name shared · profile details unavailable here</td>{actions}</tr>")
+            rows.append(f"{row_start}<span>{label}</span></td><td class='context' colspan='8'>First name shared · profile details unavailable here</td>{actions}</tr>")
             continue
         if kind == "demo":
             label += " · Fictional example"
+        credit = escape(provenance[2]) if len(provenance) > 2 and provenance[2] else "—"
         stamp = updated.astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M:%S") if updated else "—"
         meter = fit_meter(result, bool(inferred))
         budget = f'${profile["budget"]:,}' if "budget" in profile else "Unknown"
@@ -361,11 +365,11 @@ def render(records, sort, first_name="", public=False, lot=300, vehicle=1, manag
             f'{row_start}<details><summary>{label}</summary><ul>{details or "<li>No confirmed fields</li>"}</ul></details></td>'
             f'<td class="context">{summary}<span class="phone-fit">{meter}</span></td><td>{meter}</td><td>{result["total"]} of {len(PREFERENCE_FIELDS)} known</td>'
             f'<td>{budget}</td><td>{result["financial"]}</td><td>{result["action"]}</td>'
-            f'<td>{stamp}</td>{actions}</tr>'
+            f'<td>{stamp}</td><td>{credit}</td>{actions}</tr>'
         )
     options = "".join(f'<option value="{key}" {"selected" if key == sort else ""}>{text}</option>'
                       for key, text in [("fit", "Highest fit"), ("coverage", "Most known criteria"),
-                                        ("readiness", "Financial readiness"), ("name", "First name A–Z")])
+                                        ("credit", "Highest self-reported credit range"), ("readiness", "Financial readiness"), ("name", "First name A–Z")])
     by_year = sorted(enumerate(inventory, 1), key=lambda entry: int(entry[1]["name"][:4]))
     groups = {}
     for i, item in by_year:

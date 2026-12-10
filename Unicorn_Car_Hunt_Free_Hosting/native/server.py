@@ -238,6 +238,23 @@ async def save_body_styles(choice: BodyStyleChoice, request: Request):
 PaymentOption = Literal["cash", "finance", "dealer", "bank", "undecided"]
 
 
+class CreditRangeChoice(BaseModel):
+    band: Literal["300–579", "580–669", "670–739", "740–799", "800–850"]
+
+
+@app.post('/api/credit-range')
+async def save_credit_range(choice: CreditRangeChoice, request: Request):
+    import json
+    store, (_, user) = sharing_context(request)
+    with buyer_write(user):
+        namespace = ("buyers", user)
+        record = await store.aget(namespace, "structured_profile")
+        profile = json.loads(record.value["content"]) if record else {}
+        profile["reported_credit_range"] = choice.band
+        await store.aput(namespace, "structured_profile", {"content":json.dumps(profile)}, index=False)
+    return {"reported_credit_range": choice.band}
+
+
 class FundingChoice(BaseModel):
     method: PaymentOption | None = None
     methods: list[PaymentOption] | None = Field(default=None, max_length=5)

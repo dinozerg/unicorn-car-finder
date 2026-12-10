@@ -18,7 +18,7 @@ if not re.fullmatch(r'https://[a-zA-Z0-9.-]+\.databricksapps\.com',APP_URL):
 # Only formatted text is needed in replies. Raw HTML and external embeds are disabled.
 reply_markdown = MarkdownIt('commonmark', {'html': False}).enable('table').disable(['image', 'link', 'autolink'])
 COOKIE='unicorn_session'
-ROUTES={('POST','funding'),('POST','body-styles'),('POST','join'),('GET','start'),('GET','session'),('GET','my-match'),('POST','match-feedback'),('GET','health'),('GET','sharing'),('POST','sharing'),('POST','chat'),('POST','new-thread'),('POST','new-buyer')}
+ROUTES={('POST','credit-range'),('POST','funding'),('POST','body-styles'),('POST','join'),('GET','start'),('GET','session'),('GET','my-match'),('POST','match-feedback'),('GET','health'),('GET','sharing'),('POST','sharing'),('POST','chat'),('POST','new-thread'),('POST','new-buyer')}
 app=FastAPI(docs_url=None,redoc_url=None,openapi_url=None)
 lock=threading.Lock(); window_start=time.monotonic(); requests_in_window=0
 # Global protection even when visitors repeatedly mint new anonymous sessions.
@@ -115,7 +115,7 @@ def classroom_rate_limit():
 
 
 @app.get('/dashboard')
-async def public_dashboard(recommendation: str = '', source: Literal["synthetic","cargurus"] = "synthetic", style: str = "", sort: Literal['fit','coverage','readiness','name'] = 'fit', first_name: str = '', lot: int = Query(300, ge=1, le=1000), vehicle: int = Query(1, ge=1, le=1000), deal: int = Query(0, ge=0, le=999)):
+async def public_dashboard(recommendation: str = '', source: Literal["synthetic","cargurus"] = "synthetic", style: str = "", sort: Literal['fit','coverage','readiness','name','credit'] = 'fit', first_name: str = '', lot: int = Query(300, ge=1, le=1000), vehicle: int = Query(1, ge=1, le=1000), deal: int = Query(0, ge=0, le=999)):
     if limited := classroom_rate_limit():
         return limited
     try:

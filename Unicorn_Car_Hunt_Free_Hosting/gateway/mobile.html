@@ -180,6 +180,36 @@ function addQuickReplies(reply, labels) {
   }
   reply.append(choices);
 }
+function offerCreditRange(answer, formatted) {
+  const prompt = appendMessage('Unicorn Car Finder', 'For this demo, which fictional credit score range would you share on the dashboard?');
+  const choices = document.createElement('div');
+  choices.className = 'quick-replies';
+  const notice = document.createElement('small');
+  notice.setAttribute('role', 'status');
+  for (const band of ['300–579','580–669','670–739','740–799','800–850','Skip']) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = band;
+    button.onclick = async () => {
+      if (busy) return;
+      busy = true;
+      try {
+        if (band !== 'Skip') {
+          await request('/api/credit-range', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({band})});
+          showProfile({...lastContext, reported_credit_range:band});
+        }
+        choices.remove();
+        notice.remove();
+        appendMessage('You', band, true);
+        appendMessage('Unicorn Car Finder', answer, false, formatted);
+      } catch {
+        notice.textContent = 'Could not save. Please try again.';
+      } finally { busy = false; updateSendButton(); }
+    };
+    choices.append(button);
+  }
+  prompt.append(choices, notice);
+}
 async function request(path, options) {
   const response = await fetch(path, {credentials:'same-origin', cache:'no-store', ...options});
   const body = await response.json().catch(() => ({}));
@@ -505,6 +535,7 @@ function showProfile(context) {
     .map(([key,value]) => label(key) + ': ' + format(value));
   if (context.payment_options?.length) other.push('Payment choices: ' + format(context.payment_options));
   if (facts.purchased_vehicles) other.push(...String(facts.purchased_vehicles).split(' · ').map(v => 'Purchased: ' + v));
+  if (context.reported_credit_range) other.push('Self-reported credit range: ' + context.reported_credit_range);
   if (other.length) section('Purchase details', other, '', 'purchase');
   profilePanel.hidden = false;
 }
@@ -554,9 +585,14 @@ async function sendChat(text, {suggested=false, method=null, vehicleLabels=[]} =
     const result = await request('/api/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({message, conversation, offer_choices:completedReplies === 1, payment_turn:paymentTurn, payment_detail:restoreFunding || Boolean(method) || wasOther})});
     if (typeof result.answer !== 'string') throw new Error('No reply was received. Your text is still here.');
     showProfile(result.context);
-    const reply = appendMessage('Unicorn Car Finder', result.answer, false, result.answer_html);
     messages.querySelector('.quick-replies')?.remove();
     completedReplies += 1;
+    if (['finance','dealer','bank'].includes(method) && !result.context?.reported_credit_range) {
+      offerCreditRange(result.answer, result.answer_html);
+      statusLine.textContent = '';
+      return;
+    }
+    const reply = appendMessage('Unicorn Car Finder', result.answer, false, result.answer_html);
 
     const paymentQuestion = 'Have a payment method in mind?';
     if (paymentTurn && !savedMethods.length && !result.choices?.length &&
