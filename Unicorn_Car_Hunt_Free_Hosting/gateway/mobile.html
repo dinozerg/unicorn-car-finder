@@ -455,7 +455,6 @@ function showProfile(context) {
       return;
     }
     const list = document.createElement('ul');
-    if (!title) list.setAttribute('aria-label', 'Volunteered context');
     for (const line of lines) {
       const item = document.createElement('li');
       item.textContent = line;
@@ -465,13 +464,22 @@ function showProfile(context) {
   }
   const facts = context.facts || {};
   const inferred = context.inferred || {};
-  const notes = Object.entries(facts).flatMap(([key,value]) => {
-    if (key === 'volunteered_context') return Array.isArray(value) ? value : String(value).split(' · ');
-    if (key === 'purchased_vehicles') return [];
-    return [label(key) + ': ' + format(value)];
-  });
+  const notes = [];
+  const volunteered = new Set();
+  for (const [key,value] of Object.entries(facts)) {
+    if (key === 'volunteered_context') {
+      for (const note of Array.isArray(value) ? value : String(value).split(' · ')) {
+        if (note.trim()) volunteered.add(note.trim());
+      }
+    } else if (key === 'activities' || key === 'lifestyle') {
+      volunteered.add(format(value));
+    } else if (key !== 'purchased_vehicles') {
+      notes.push(label(key) + ': ' + format(value));
+    }
+  }
   panel.replaceChildren();
   if (notes.length) section('Shared details', [...new Set(notes)], '', 'shared');
+  section('Volunteered context', [...volunteered], 'None yet.', 'volunteered');
   section('Inferred context', Object.entries(inferred).map(([key,value]) => label(key) + ': ' + format(value)), 'None yet.', 'inferred');
   const criteria = Object.entries(preferences);
   const known = criteria.filter(([key]) => (payment[key] ?? inferred[key]) != null).length;

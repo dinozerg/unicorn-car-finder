@@ -64,7 +64,10 @@ withdraw a topic. Omit names of third parties, contact details, precise addresse
 account identifiers. Never infer identity, orientation, or relationships. For a question
 with no new buyer information return empty patches.
 For miscellaneous explicit buyer statements outside the structured fields and named
-topics, use volunteered_context.add. Keep one short factual note per distinct detail,
+topics, use volunteered_context.add. Put incidental interests such as watching ESPN here,
+even if the chat is mainly about vehicle requirements. Record the stated interest once.
+A sports or media interest alone does not imply a sport trim, SUV, off-road use or drivetrain.
+Keep one short factual note per distinct detail,
 including preferences or anecdotes with no clear car implication. Use this instead
 of other_context. Compare with previous notes, avoid duplicates, and on correction
 or withdrawal put the exact old note in remove. Capture the buyer’s words or a faithful
