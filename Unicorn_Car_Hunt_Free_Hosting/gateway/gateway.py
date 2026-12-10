@@ -2,7 +2,7 @@
 Never forward user authorization headers, accept arbitrary destinations, or expose credentials.
 Run one worker for this classroom version. The native app enforces signed sessions and turn quotas.
 """
-import os, re, time, threading
+import logging, os, re, time, threading
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -52,6 +52,50 @@ def auth_headers():
 @app.get('/healthz')
 def healthz():
     return {'status':'gateway ready'}
+
+# Each worker shares its probe across visitors. A workspace idempotency token
+# also coalesces starts across worker restarts during the same ten-minute window.
+DEMO_URL = 'https://unicorn-car-hunt-7474647346299801.aws.databricksapps.com'
+recovery_job = os.getenv('UNICORN_RECOVERY_JOB_ID', '389369324236048' if APP_URL == DEMO_URL else '')
+connection_lock = threading.Lock()
+connection_state = 'checking'
+next_probe = next_start = 0.0
+
+
+def probe_connection():
+    global next_start
+    try:
+        response = httpx.get(APP_URL + '/api/health', headers=auth_headers(), timeout=6)
+        if response.is_success and response.json().get('status') == 'ready':
+            return 'ready'
+    except (httpx.HTTPError, OSError, ValueError):
+        pass
+    workspace = workspace_client()
+    app_name = APP_URL.split('//')[1].rsplit('-', 1)[0]
+    compute = workspace.apps.get(app_name).compute_status
+    state = compute.state.value if compute and compute.state else ''
+    if state == 'STOPPED' and recovery_job:
+        if time.monotonic() >= next_start:
+            workspace.jobs.run_now(job_id=int(recovery_job),
+                                   idempotency_token=f'unicorn-recovery-{int(time.time()) // 600}')
+            next_start = time.monotonic() + 600
+        return 'restart_requested'
+    return 'starting' if state == 'STARTING' else 'unavailable'
+
+
+@app.get('/api/connection')
+def connection():
+    global connection_state, next_probe
+    with connection_lock:
+        if time.monotonic() >= next_probe:
+            try:
+                connection_state = probe_connection()
+            except Exception:
+                logging.getLogger(__name__).exception('Profile service readiness check failed')
+                connection_state = 'unavailable'
+            next_probe = time.monotonic() + (15 if connection_state == 'ready' else 8)
+        return JSONResponse({'status': connection_state}, headers={'Cache-Control':'no-store'})
+
 
 def classroom_rate_limit():
     global window_start, requests_in_window
