@@ -54,7 +54,8 @@ button{background:#e9f4f0;color:#152322;font:600 23px/1 system-ui;border:0;borde
 #composer .opening{margin-bottom:8px}
 #saved-profile{font-size:.88rem;margin-bottom:6px}#saved-profile ul{max-height:19vh;overflow:auto}
 .returning{display:flex;align-items:center;justify-content:center;gap:6px;margin:12px auto 0;color:#bdc5c8;font-size:.9rem}.returning input{min-height:0;flex:none;width:16px;height:16px}#choices{max-width:100%;margin:8px auto;padding:6px}#choices:not([hidden]){display:block}.thinking::after{content:"";display:inline-block;width:4px;height:4px;border-radius:50%;background:currentColor;vertical-align:middle;margin-left:6px;box-shadow:7px 0 currentColor,14px 0 currentColor;animation:thinking-pulse 1.15s ease-in-out infinite alternate}@keyframes thinking-pulse{from{opacity:.25;transform:translateY(1px)}to{opacity:1;transform:translateY(-1px)}}@media(prefers-reduced-motion:reduce){.thinking::after{animation:none}}.brand-mark{width:96px;height:64px;object-fit:contain;flex:none;border-radius:6px;opacity:.95;filter:saturate(.72)}header{position:relative;padding-inline:104px;min-height:80px}header .brand-refresh{position:absolute;left:0;top:calc(10px + env(safe-area-inset-top))}
-:is(#styles,#funding){border:0;margin:10px auto 14px;padding:0;text-align:center;max-width:31rem}:is(#styles,#funding) legend{margin:auto;font-size:.88rem;color:#c0cccb}:is(#styles,#funding) button{width:auto;height:auto;padding:8px 12px;margin:3px;border-radius:2rem;background:#202a2d;color:#dae3e2;border:1px solid #465758;font:500 .9rem system-ui}:is(#styles,#funding) button[aria-pressed=true]{background:#acf0d8;color:#112822}#style-status{display:block}
+:is(#styles,#funding){border:0;margin:10px auto 14px;padding:0;text-align:center;max-width:31rem}:is(#styles,#funding) legend{margin:auto;font-size:.88rem;color:#c0cccb}:is(#styles,#funding,.quick-replies) button{width:auto;height:auto;padding:8px 12px;margin:3px;border-radius:2rem;background:#202a2d;color:#dae3e2;border:1px solid #465758;font:500 .9rem system-ui}:is(#styles,#funding) button[aria-pressed=true]{background:#acf0d8;color:#112822}#style-status{display:block}
+.quick-replies{margin-top:8px;white-space:normal}
 .message #funding{text-align:left;margin:12px 0 0;min-width:0;white-space:normal}
 .message #funding legend{margin:0 0 4px;color:inherit}
 #funding #skip-funding{background:transparent;border:0;text-decoration:underline}
@@ -123,6 +124,36 @@ function appendMessage(speaker, text, mine, formatted) {
     messages.scrollTop += bubble.getBoundingClientRect().top - messages.getBoundingClientRect().top - 8;
   }
   return bubble;
+}
+function offerShoppingReplies(reply, answer) {
+  const question = answer.match(/[^.!?]*\?[^.!?]*$/)?.[0] || '';
+  if (!/\b(exploring|browsing|looking around)\b/i.test(question) ||
+      !/\b(shop(?:ping)?|buy(?:ing)?|ready|right now|specific)\b/i.test(question)) return;
+  const choices = document.createElement('div');
+  choices.className = 'quick-replies';
+  choices.setAttribute('role', 'group');
+  choices.setAttribute('aria-label', 'Suggested replies');
+  let previous = '';
+  for (const label of ['Just exploring', 'I know what I want']) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    button.onclick = () => {
+      if (busy) return;
+      const suggestion = label + '.';
+      const draft = previous && field.value.startsWith(previous) ? field.value.slice(previous.length).trimStart() : field.value;
+      const next = draft ? suggestion + ' ' + draft : suggestion;
+      if (next.length <= field.maxLength) {
+        field.value = next;
+        previous = suggestion;
+        updateComposer();
+      }
+      field.focus();
+      field.setSelectionRange(field.value.length, field.value.length);
+    };
+    choices.append(button);
+  }
+  reply.append(choices);
 }
 async function request(path, options) {
   const response = await fetch(path, {credentials:'same-origin', cache:'no-store', ...options});
@@ -460,7 +491,9 @@ document.querySelector('#composer').addEventListener('submit', async event => {
     if (typeof result.answer !== 'string') throw new Error('No reply was received. Your text is still here.');
     showProfile(result.context);
     const reply = appendMessage('Unicorn Car Finder', result.answer, false, result.answer_html);
+    messages.querySelector('.quick-replies')?.remove();
     completedReplies += 1;
+    if (completedReplies === 1) offerShoppingReplies(reply, result.answer);
     if (completedReplies === 2 && !savedMethods.length) {
       reply.append(funding);
       funding.hidden = false;
