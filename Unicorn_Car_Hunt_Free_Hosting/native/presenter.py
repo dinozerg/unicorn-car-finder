@@ -53,17 +53,19 @@ router = APIRouter()
 template = Template(Path(__file__).with_name("presenter.html").read_text())
 query = """
     WITH profiles AS (
-        SELECT prefix, value::jsonb ->> 'content' AS content, updated_at
+        SELECT prefix, value::jsonb ->> 'content' AS content, updated_at, created_at
         FROM unicorn_memory.store
         WHERE key = 'structured_profile' AND prefix ~ '^buyers[.][0-9a-f-]{36}$'
           AND (expires_at IS NULL OR expires_at > CURRENT_TIMESTAMP)
     ), sharing AS (
-        SELECT replace(prefix,'classroom.','buyers.') AS prefix, value::jsonb AS settings
+        SELECT replace(prefix,'classroom.','buyers.') AS prefix, value::jsonb AS settings, created_at
         FROM unicorn_memory.store
         WHERE key = 'sharing' AND prefix ~ '^classroom[.][0-9a-f-]{36}$'
           AND (expires_at IS NULL OR expires_at > CURRENT_TIMESTAMP)
     )
-    SELECT prefix, content, updated_at, settings
+    SELECT prefix, content, updated_at, COALESCE(settings, '{}'::jsonb) || jsonb_build_object(
+        'created_utc', to_char(LEAST(profiles.created_at, sharing.created_at) AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')
+    ) AS settings
     FROM profiles FULL JOIN sharing USING (prefix) ORDER BY prefix
 """
 
@@ -283,7 +285,7 @@ def render(records, sort, first_name="", public=False, lot=300, vehicle=1, manag
         if content is None or (public and settings.get("share_profile") is not True):
             if name or facts or not public:
                 visible.append((name or label, {}, assess(car, {}), None,
-                                "record_only" if facts or not name else "name_only", buyer_id, facts))
+                                "record_only" if facts or not name else "name_only", buyer_id, facts, {}, [], None, settings.get("created_utc")))
         else:
             raw = json.loads(content)
             if not public or manage:
@@ -291,7 +293,7 @@ def render(records, sort, first_name="", public=False, lot=300, vehicle=1, manag
                 if raw.get("volunteered_context"):
                     facts["volunteered_context"] = " · ".join(raw["volunteered_context"])
             _, profile, result, stamp = by_label[label]
-            visible.append((name or label, profile, result, stamp, "buyer", buyer_id, facts, raw.get("_inferred", {}), raw.get("purchases", []), raw.get("reported_credit_range")))
+            visible.append((name or label, profile, result, stamp, "buyer", buyer_id, facts, raw.get("_inferred", {}), raw.get("purchases", []), raw.get("reported_credit_range"), settings.get("created_utc")))
     class_rows = [r for r in visible if r[4] != "demo" and r[2]["total"]]
     ranking = vehicle_ranking(class_rows)
     photo = model_photos()[car["photo"]]
@@ -339,8 +341,9 @@ def render(records, sort, first_name="", public=False, lot=300, vehicle=1, manag
             actions = actions.replace("</td>", f'<a href="/presenter/buyers/{buyer_id}/history">Message history</a></td>')
         if buyer_id and facts and not profile:
             actions = actions.replace("</td>", f'<button type="button" data-structure="{buyer_id}">Structure saved facts</button></td>')
+        created = escape(provenance[3] or "—") if len(provenance) > 3 else "—"
         if kind == "name_only":
-            rows.append(f"{row_start}<span>{label}</span></td><td class='context' colspan='8'>First name shared · profile details unavailable here</td>{actions}</tr>")
+            rows.append(f"{row_start}<span>{label}</span></td><td class='context' colspan='8'>First name shared · profile details unavailable here</td><td>{created}</td>{actions}</tr>")
             continue
         if kind == "demo":
             label += " · Fictional example"
@@ -365,7 +368,7 @@ def render(records, sort, first_name="", public=False, lot=300, vehicle=1, manag
             f'{row_start}<details><summary>{label}</summary><ul>{details or "<li>No confirmed fields</li>"}</ul></details></td>'
             f'<td class="context">{summary}<span class="phone-fit">{meter}</span></td><td>{meter}</td><td>{result["total"]} of {len(PREFERENCE_FIELDS)} known</td>'
             f'<td>{budget}</td><td>{result["financial"]}</td><td>{result["action"]}</td>'
-            f'<td>{stamp}</td><td>{credit}</td>{actions}</tr>'
+            f'<td>{stamp}</td><td>{credit}</td><td>{created}</td>{actions}</tr>'
         )
     options = "".join(f'<option value="{key}" {"selected" if key == sort else ""}>{text}</option>'
                       for key, text in [("fit", "Highest fit"), ("coverage", "Most known criteria"),
