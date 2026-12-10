@@ -361,11 +361,12 @@ document.querySelector('#composer').addEventListener('submit', async event => {
   const restoreFunding = !funding.hidden;
   funding.hidden = styles.hidden = true;
   statusLine.classList.add('thinking');
-  statusLine.textContent = pendingJoin ? 'Your message will send when your profile is ready' : 'Waiting for your reply…';
+  statusLine.textContent = pendingJoin ? 'Your message will send when your profile is ready' : 'Loading';
   field.readOnly = true;
   field.value = "";
   updateComposer();
   const pending = appendMessage('You', text, true);
+  let loadingTimer;
   try {
     if (pendingJoin) {
       if (!await pendingJoin) { funding.hidden = !restoreFunding; styles.hidden = !restoreStyles; field.value = draft; pending.remove(); statusLine.textContent = ''; return; }
@@ -375,7 +376,12 @@ document.querySelector('#composer').addEventListener('submit', async event => {
       initialized = true;
     }
     await savingStyles;
-    statusLine.textContent = 'Waiting for your reply…';
+    statusLine.textContent = 'Loading';
+    const started = performance.now();
+    loadingTimer = setInterval(() => {
+      const seconds = Math.floor((performance.now() - started) / 1000);
+      statusLine.textContent = 'Loading (' + seconds + ' seconds elapsed)';
+    }, 10000);
     const result = await request('/api/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({message:text, conversation})});
     if (typeof result.answer !== 'string') throw new Error('No reply was received. Your text is still here.');
     showProfile(result.context);
@@ -393,6 +399,7 @@ document.querySelector('#composer').addEventListener('submit', async event => {
     statusLine.textContent = error instanceof TypeError ? 'Connection interrupted. Your text is still here.' : error.message;
   } finally {
     busy = false;
+    clearInterval(loadingTimer);
     statusLine.classList.remove('thinking');
     field.readOnly = false;
     updateComposer();
