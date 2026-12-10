@@ -23,10 +23,9 @@ header{text-align:center;padding:calc(16px + env(safe-area-inset-top)) 0 12px}h1
 .reply-document hr{border:0;border-top:1px solid #53656b;margin:.85em 0}
 .reply-document>:first-child{margin-top:0}.reply-document>:last-child{margin-bottom:0}
 #status.loading::after{display:none}
-.loading-car{width:28px;height:19px;object-fit:contain;vertical-align:middle;margin-inline-end:12px}
 @media(prefers-reduced-motion:no-preference){
-  .loading-car{animation:loading-drive 1.8s ease-in-out infinite alternate}
-  @keyframes loading-drive{to{transform:translateX(6px)}}
+  #status.loading{animation:loading-accent 2s ease-in-out infinite alternate}
+  @keyframes loading-accent{from{border-inline-start-color:#64ab9b}to{border-inline-start-color:#83e6cf}}
 }
 .mine{margin-left:auto;background:#17594e}.speaker{display:block;font-size:.75rem;font-weight:700;color:#b0e6dc;margin-bottom:3px}
 form{padding:4px 0 max(14px,env(safe-area-inset-bottom));flex:none}
@@ -90,10 +89,6 @@ const field = document.querySelector('#context');
 const send = document.querySelector('#send');
 const messages = document.querySelector('#messages');
 const statusLine = document.querySelector('#status');
-const loadingCar = new Image();
-loadingCar.className = 'loading-car';
-loadingCar.alt = '';
-loadingCar.src = document.querySelector('header .brand-mark').src;
 let initialized = false;
 let conversation;
 let busy = false;
@@ -446,7 +441,7 @@ document.querySelector('#composer').addEventListener('submit', async event => {
     }
     await savingStyles;
     statusLine.classList.add('loading');
-    statusLine.replaceChildren(loadingCar, loadingLabel);
+    statusLine.textContent = loadingLabel;
     const result = await request('/api/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({message:text, conversation, payment_detail:customPayment})});
     if (typeof result.answer !== 'string') throw new Error('No reply was received. Your text is still here.');
     showProfile(result.context);
