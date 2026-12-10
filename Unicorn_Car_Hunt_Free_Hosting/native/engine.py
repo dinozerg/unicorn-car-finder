@@ -23,10 +23,11 @@ FIELDS = {
     'drive': ('enum', ['AWD', 'FWD', 'RWD', '4WD'], 'Preferred drivetrain'),
     'seats': ('int', (1, 15), 'Minimum seats (required)'),
     'cargo': ('enum', ['roomy', 'small'], 'Preferred cargo space'),
-    'body': ('enum', ['SUV', 'truck', 'sedan', 'coupe', 'hatchback', 'wagon', 'van', 'convertible'], 'Preferred body style'),
+    'body': ('enum', ['SUV', 'truck', 'sedan', 'coupe', 'hatchback', 'wagon', 'van', 'convertible', 'motorcycle'], 'Preferred body style'),
     'transmission': ('enum', ['automatic', 'manual'], 'Preferred transmission'),
     'min_mpg': ('int', (1, 200), 'Minimum combined MPG or MPGe (preference)'),
     'max_miles': ('int', (0, 500000), 'Maximum mileage (preference)'),
+    'lender': ('enum', ['dealer', 'bank or credit union'], 'Financing source'),
     'payment': ('enum', ['cash', 'finance', 'undecided'], 'Purchase method'),
     'cash': ('int', (0, 500000), 'Cash available for this purchase ($)'),
     'down': ('int', (0, 500000), 'Down payment ($)'),
@@ -130,7 +131,26 @@ def assess(car, p):
 
 def rank_cars(p, inventory=CARS):
     pairs=[(c,assess(c,p)) for c in inventory]
-    return sorted(pairs,key=lambda pair:(pair[1]['blocked'], -(pair[1]['score'] if pair[1]['score'] is not None else -1),pair[0]['price']))
+    def priority(pair):
+        car, result = pair
+        price = car['price']
+        # For equal feasible matches, show the upper-budget option to the dealer.
+        price_order = -price if p.get('budget') and result['total'] and not result['blocked'] else price
+        requested = p.get('body') or []
+        motorcycle_opt_in = requested == 'motorcycle' or 'motorcycle' in requested
+        unsolicited_motorcycle = car.get('body') == 'motorcycle' and not motorcycle_opt_in
+        return unsolicited_motorcycle, result['blocked'], -result['matches'], price_order, car['miles'], car['id']
+    return sorted(pairs, key=priority)
+
+
+def best_options(profile, inventory):
+    ranked = rank_cars(profile, inventory)
+    top, result = ranked[0]
+    alternatives = (car for car, fit in ranked if not fit['blocked']
+                    and fit['matches'] == result['matches'] and car['price'] < top['price']
+                    and [c['match'] for c in fit['checks']] == [c['match'] for c in result['checks']])
+    value = min(alternatives, key=lambda car: (car['price'], car['miles']), default=None)
+    return top, result, value
 
 
 def cohort():
@@ -151,32 +171,10 @@ def cohort():
 def _catalog():
     with Path(__file__).with_name("dealer_catalog.csv").open(encoding="utf-8") as source:
         cars = []
-        for index, row in enumerate(csv.DictReader(source), 1):
+        for row in csv.DictReader(source):
             for key in ("price", "miles", "seats", "mpg"):
                 row[key] = int(row[key])
-            cars.append(dict(row, id=f"LOT-{index:04}"))
-        # Keep original lot IDs stable. Each subsequent unit uses its model photo.
-        models = tuple(cars)
-        rng = random.Random(471)
-        while len(cars) < 1000:
-            base = models[len(cars) % len(models)]
-            miles = max(500, base["miles"] + rng.randrange(-35000, 35001, 100))
-            adjustment = max(.65, min(1.35, 1 - (miles - base["miles"]) / 240000))
-            price = max(1000, round(base["price"] * adjustment / 50) * 50)
-            cars.append(dict(base, id=f"LOT-{len(cars)+1:04}", miles=miles, price=price))
-        # Give the 100-car classroom lot a representative of every body style.
-        # Exchange duplicate types at the end of the lot after assigning permanent IDs.
-        lot_size = 100
-        for body in FIELDS["body"][1]:
-            if any(car["body"] == body for car in cars[:lot_size]):
-                continue
-            incoming = next((i for i in range(lot_size, len(cars)) if cars[i]["body"] == body), None)
-            if incoming is None:
-                continue
-            for i in reversed(range(6, lot_size)):
-                if any(other["body"] == cars[i]["body"] for other in cars[:i]):
-                    cars[i], cars[incoming] = cars[incoming], cars[i]
-                    break
+            cars.append(row)
         return cars
 
 
@@ -187,4 +185,16 @@ def dealer_inventory(size=None, deal=0):
         size = len(cars)
     if not 1 <= size <= len(cars):
         raise ValueError(f"Choose between 1 and {len(cars)} cars")
-    return (cars[deal:] + cars[:deal])[:size]
+    if not deal:
+        return cars[:size]
+    # A rotated lot also offers one of each year/model before repeat units.
+    rotated = cars[deal:] + cars[:deal]
+    first_units, repeats = [], []
+    seen = set()
+    for car in rotated:
+        if car["name"] in seen:
+            repeats.append(car)
+        else:
+            seen.add(car["name"])
+            first_units.append(car)
+    return (first_units + repeats)[:size]

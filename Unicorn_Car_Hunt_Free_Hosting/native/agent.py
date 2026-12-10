@@ -21,7 +21,7 @@ import mlflow
 
 from context_profile import CAPTURE, INSTRUCTIONS, apply_capture, effective
 from sales import sold_ids, available_cars
-from engine import CARS, FIELDS, assess, dealer_inventory, rank_cars
+from engine import CARS, FIELDS, assess, dealer_inventory, best_options
 
 CANONICAL_FACTS = {'vehicle_history','driving_use','lifestyle','purchase_intent','favorite_vehicle','why_it_matters','location_climate','ownership_priorities'}
 INTENTS = {'not shopping','opportunistic','actively shopping','urgent','unknown'}
@@ -91,12 +91,12 @@ async def find_unicorn_match(config: RunnableConfig, store: Annotated[BaseStore,
     inventory = available_cars(await sold_ids(store))
     if not inventory:
         return "The simulated inventory is sold out."
-    car, result = rank_cars(profile, inventory)[0]
+    car, result, value = best_options(profile, inventory)
     if not result["total"]:
         return "Ask for a vehicle preference before identifying a top match."
     if result["blocked"]:
         return "No listing meets the known hard constraints."
-    return json.dumps({"car": car, "fit": result})
+    return json.dumps({"car": car, "fit": result, "purchase_cap":profile.get("budget"), "lower_price_same_criteria":value})
 
 
 @tool
@@ -168,11 +168,51 @@ class Agent:
             model=ChatDatabricks(endpoint=self.llm_endpoint)
             self.extractor=model.bind_tools([CAPTURE], tool_choice="capture_profile")
             llm_with_tools=model.bind_tools(all_tools)
-            SYSTEM_PROMPT=cfg('SYSTEM_PROMPT') + ' For a personal best car across the lot call find_unicorn_match. The profile is already extracted before this turn. _inferred contains estimated preferences; label them as tentative and ask to confirm. Do not call update_buyer_context to restate an estimate.'
-            async def agent_node(state: MessagesState):
-                system_message={'role':'system','content':SYSTEM_PROMPT}
+            SYSTEM_PROMPT=cfg('SYSTEM_PROMPT') + ' If a buyer gives a budget but no funding method, ask whether they plan to pay cash or finance. If financing, ask one relevant missing detail at a time, such as lender, down payment, monthly comfort or any preapproved terms. A fictional credit description is optional; do not estimate APR or loan approval from credit. When a purchase budget changes or the buyer asks for a recommendation, call find_unicorn_match using the updated profile. Explain the asking price relative to their cap and the specific matched and missed criteria. When equally matched, the seller option is closest to the cap. Mention the lower-priced alternative and concrete differences, without assuming price means quality. The profile is already extracted before this turn. _inferred contains estimated preferences; label them as tentative and ask to confirm. Do not call update_buyer_context to restate an estimate.'
+            async def agent_node(state: MessagesState, config: RunnableConfig):
+                last = state['messages'][-1]
+                if config['configurable'].get('payment_turn') and last.type == 'human' and '?' not in last.content:
+                    profile = await read_profile(self.store, config['configurable']['user_id'])
+                    if not profile.get('payment') and not profile.get('payment_options'):
+                        return {'messages':[{'role':'assistant', 'content':'Have a payment method in mind?'}]}
+                instructions = SYSTEM_PROMPT
+                if config['configurable'].get('mobile'):
+                    instructions += (
+                        " On mobile, start with what the buyer just shared and any preferences already saved."
+                        " Follow their lead. When a question would help, ask about the one unknown that matters"
+                        " most for their use. The eight matching criteria are available checks, not an interview script."
+                        " If they are just exploring, stay with their interests. Leave payment and budget prompts"
+                        " to the optional payment prompt after the third question is answered unless the buyer brings up money."
+                        " Answer financial questions when asked and use financial details they volunteer."
+                    )
+                    instructions += (
+                        " Lead with the answer. Aim for 40–80 words for ordinary chat and up to 120 for a vehicle match."
+                        " Use one detail the buyer shared to explain why the advice fits. For a match, keep the price,"
+                        " main reason, and any important missed requirement. Ask at most one useful follow-up."
+                        " For a payment follow-up with a few clear alternative answers, end with a separate line QUICK_REPLIES: followed by those short answers separated by |. For an amount, let the buyer type it."
+                        " Skip recaps, tables, and repeated prompts unless requested. Expand when the buyer asks for detail."
+                    )
+                if config['configurable'].get('offer_choices'):
+                    instructions += (
+                        " After answering, ask one short question that naturally develops a missing or tentative"
+                        " matching preference: seats, cargo space, body style, drivetrain, fuel type, transmission,"
+                        " maximum mileage or minimum fuel economy. Choose whichever matters to this buyer."
+                        " End with a separate line starting QUICK_REPLIES: followed by 2 or 3 brief first-person"
+                        " answers separated by |. Each must directly answer your question and make sense as"
+                        " the buyer's next chat message on its own. Include a low-pressure undecided answer."
+                    )
+                if config['configurable'].get('payment_turn'):
+                    instructions += (
+                        " Respond briefly to what the buyer just said and answer any request they made."
+                        " End with a statement. The interface handles the next question in a separate message."
+                        " Omit follow-up questions and QUICK_REPLIES for this transition."
+                    )
+                system_message={'role':'system','content':instructions}
                 response=await llm_with_tools.ainvoke([system_message]+state['messages'])
                 return {'messages':[response]}
+            async def capture_node(state: MessagesState, config: RunnableConfig):
+                await self.capture(config['configurable']['user_id'], state['messages'][-1].content)
+                return {}
             def should_continue(state: MessagesState):
                 last_message=state['messages'][-1]
                 if getattr(last_message,'tool_calls',None): return 'tools'
@@ -180,7 +220,9 @@ class Agent:
             workflow=StateGraph(MessagesState)
             workflow.add_node('agent',agent_node)
             workflow.add_node('tools',ToolNode(all_tools))
-            workflow.add_edge(START,'agent')
+            workflow.add_node('capture', capture_node)
+            workflow.add_edge(START, 'capture')
+            workflow.add_edge('capture', 'agent')
             workflow.add_conditional_edges('agent',should_continue,['tools',END])
             workflow.add_edge('tools','agent')
             self.graph=workflow.compile(checkpointer=self.checkpointer,store=self.store)
@@ -208,9 +250,8 @@ class Agent:
             await self.store.aput(("buyers",user_id), PROFILE_KEY, {"content":json.dumps(updated)})
         return updated
 
-    async def run_agent(self,query,thread_id,user_id):
-        await self.capture(user_id,query)
-        config={'configurable':{'thread_id':thread_id,'user_id':user_id},'metadata':{'user_id':user_id},'recursion_limit':16}
+    async def run_agent(self,query,thread_id,user_id, *, mobile=False, offer_choices=False, payment_turn=False):
+        config={'configurable':{'thread_id':thread_id,'user_id':user_id,'mobile':mobile,'offer_choices':offer_choices,'payment_turn':payment_turn},'metadata':{'user_id':user_id},'recursion_limit':16}
         result=await self.graph.ainvoke({'messages':[{'role':'user','content':query}]},config)
         content=result['messages'][-1].content
         if isinstance(content,list):
@@ -231,4 +272,4 @@ class Agent:
             facts["volunteered_context"] = " · ".join(loose)
         if profile.get("purchases"):
             facts["purchased_vehicles"] = " · ".join(f'{p["name"]} ({p["id"]}) for ${p["price"]:,}' for p in profile["purchases"])
-        return {'purchases':profile.get("purchases", []),'profile':effective(profile),'inferred':profile.get('_inferred',{}),'facts':facts,'target':assess(CARS[0],effective(profile))}
+        return {'reported_credit_range':profile.get('reported_credit_range'),'payment_options':profile.get('payment_options', []),'purchases':profile.get("purchases", []),'profile':effective(profile),'inferred':profile.get('_inferred',{}),'facts':facts,'target':assess(CARS[0],effective(profile))}

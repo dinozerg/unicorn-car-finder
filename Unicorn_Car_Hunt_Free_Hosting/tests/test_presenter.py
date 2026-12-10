@@ -70,7 +70,7 @@ class PresenterTests(unittest.TestCase):
             page = client.get("/presenter/records", headers=headers)
             self.assertEqual(page.status_code, 200)
             self.assertEqual(page.headers["cache-control"], "no-store")
-            for fragment in ["<b>4</b>", "<b>2</b>", "$12,000", "2/8 known", "Shortlist / verify", "Clarify context"]:
+            for fragment in ["<b>4</b>", "<b>2</b>", "$12,000", "2 of 8 known", "Shortlist / verify", "Clarify context"]:
                 self.assertIn(fragment, page.text)
             for private in [*NAMES, "private text"]:
                 self.assertNotIn(private, page.text)
@@ -100,16 +100,16 @@ class PresenterTests(unittest.TestCase):
     def test_public_dashboard(self):
         public = TestClient(gateway.app)
         upstream = AsyncMock()
-        upstream.get.return_value = httpx.Response(200, text="<h1>Classroom buyers</h1>",
+        upstream.get.return_value = httpx.Response(200, text="<h1>Vehicle Dashboard</h1>",
                                                    headers={"content-type": "text/html"})
         with patch.object(gateway, "auth_headers", return_value={"Authorization": "Bearer service"}), \
              patch.object(gateway.httpx, "AsyncClient") as factory:
             factory.return_value.__aenter__.return_value = upstream
             page = public.get("/dashboard?sort=coverage")
             self.assertEqual(page.status_code, 200)
-            self.assertIn("Classroom buyers", page.text)
+            self.assertIn("Vehicle Dashboard", page.text)
             upstream.get.assert_awaited_once_with(gateway.APP_URL + "/api/classroom",
-                                                  params={"sort": "coverage", "first_name": "", "lot": 5, "vehicle": 1, "deal": 0},
+                                                  params={"sort": "coverage", "first_name": "", "lot": 300, "vehicle": 1, "deal": 0},
                                                   headers={"Authorization": "Bearer service"})
             upstream.get.return_value = httpx.Response(302)
             self.assertEqual(public.get("/dashboard").status_code, 503)
@@ -185,6 +185,18 @@ class PresenterTests(unittest.TestCase):
         blocked = presenter.dealer_results([("Test", {"budget":1, "drive":"AWD"}, {}, None, "buyer")], large)
         self.assertIn("No listing meets", blocked)
 
+    def test_demo_lot_has_distinct_years_and_models(self):
+        photos = presenter.model_photos()
+        for deal in (0, 17, 802, 999):
+            cars = presenter.dealer_inventory(300, deal)
+            self.assertEqual(len({car["name"] for car in cars}), 300)
+            self.assertEqual(cars[:100], presenter.dealer_inventory(100, deal))
+            self.assertTrue(all(car["photo"] in photos for car in cars))
+        self.assertEqual({car["body"] for car in cars}, set(presenter.FIELDS["body"][1]))
+        default = presenter.dealer_inventory(300)
+        self.assertEqual(default[0]["name"], "2014 Subaru Outback")
+        self.assertEqual(sum("Lamborghini" in car["name"] for car in default), 1)
+
     def test_selected_vehicle_matches_whole_class(self):
         import json
         records = [(NAMES[i], json.dumps({"drive": drive}), None, {"name": name, "share_profile": True})
@@ -209,7 +221,9 @@ class PresenterTests(unittest.TestCase):
             public = client.get("/api/classroom").text
             admin = client.get("/presenter", headers={"X-Forwarded-User":"demo"}).text
             self.assertIn("data-delete=", admin)
-            admin = re.sub(r'<td><button type="button" data-delete=.*?</button></td>', '', admin)
+            self.assertIn('Message history', admin)
+            self.assertNotIn('Message history', public)
+            admin = re.sub(r'<td><button type="button" data-delete=.*?</td>', '', admin)
             for pattern in [r'<tbody>.*?</tbody>', r'<ol class="ranking">.*?</ol>']:
                 self.assertEqual(re.findall(pattern, public), re.findall(pattern, admin))
 

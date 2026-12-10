@@ -1,163 +1,1001 @@
-name,price,miles,drive,seats,cargo,body,transmission,mpg,photo,fuel
-2014 Subaru Outback,9500,112000,AWD,5,roomy,wagon,automatic,26,0,gasoline
-2016 Toyota Corolla,8200,105000,FWD,5,small,sedan,automatic,32,1,gasoline
-2011 Mazda MX-5 Miata,10700,83000,RWD,2,small,convertible,manual,24,2,gasoline
-2015 Mazda CX-5,11800,95000,AWD,5,roomy,SUV,automatic,27,3,gasoline
-2013 Honda Accord,9000,121000,FWD,5,small,sedan,manual,28,4,gasoline
-2013 Subaru Forester,6900,159000,AWD,5,roomy,SUV,automatic,23,5,gasoline
-2015 Ferrari F12,162000,132600,RWD,2,small,coupe,automatic,13,6,gasoline
-2006 BMW M3 Convertible,9400,62100,RWD,4,small,convertible,automatic,16,15,gasoline
-2010 Mitsubishi Endeavor AWD,9900,44400,AWD,5,roomy,SUV,automatic,17,18,gasoline
-2019 Jaguar XE,15700,143800,RWD,5,small,sedan,automatic,36,20,gasoline
-2000 Chevrolet Cavalier,11350,66700,FWD,5,small,sedan,manual,24,21,gasoline
-2018 Ford Fusion FWD,16800,95100,FWD,5,small,sedan,automatic,25,22,gasoline
-2018 Jaguar F-Pace,6700,174200,AWD,5,roomy,SUV,automatic,29,23,gasoline
-2021 Toyota Corolla Hatchback,24950,163000,FWD,5,small,hatchback,automatic,35,30,gasoline
-2016 Ford Focus FWD,21700,60900,FWD,5,small,sedan,automatic,30,36,gasoline
-2021 Honda CR-V AWD,8750,39100,AWD,5,roomy,SUV,automatic,29,39,gasoline
-2014 Subaru Outback,6600,169800,AWD,5,roomy,wagon,automatic,26,0-1,gasoline
-2016 Toyota Corolla,11200,44700,FWD,5,small,sedan,automatic,32,1-1,gasoline
-2011 Mazda MX-5 Miata,6600,165200,RWD,2,small,convertible,manual,24,2-1,gasoline
-2015 Mazda CX-5,11950,91800,AWD,5,roomy,SUV,automatic,27,3-1,gasoline
-2013 Honda Accord,6100,178900,FWD,5,small,sedan,manual,28,4-1,gasoline
-2013 Subaru Forester,8550,125800,AWD,5,roomy,SUV,automatic,23,5-1,gasoline
-2015 Ferrari F12,178000,97300,RWD,2,small,coupe,automatic,13,6-1,gasoline
-2006 BMW M3 Convertible,7300,103700,RWD,4,small,convertible,automatic,16,15-1,gasoline
-2010 Mitsubishi Endeavor AWD,8700,81100,AWD,5,roomy,SUV,automatic,17,18-1,gasoline
-2019 Jaguar XE,15900,141900,RWD,5,small,sedan,automatic,36,20-1,gasoline
-2000 Chevrolet Cavalier,9450,104600,FWD,5,small,sedan,manual,24,21-1,gasoline
-2018 Ford Fusion FWD,12650,178100,FWD,5,small,sedan,automatic,25,22-1,gasoline
-2018 Jaguar F-Pace,13100,46300,AWD,5,roomy,SUV,automatic,29,23-1,gasoline
-2021 Toyota Corolla Hatchback,26500,131800,FWD,5,small,hatchback,automatic,35,30-1,gasoline
-2016 Ford Focus FWD,17800,139400,FWD,5,small,sedan,automatic,30,36-1,gasoline
-2021 Honda CR-V AWD,8550,42900,AWD,5,roomy,SUV,automatic,29,39-1,gasoline
-2014 Subaru Outback,6950,162600,AWD,5,roomy,wagon,automatic,26,0-2,gasoline
-2016 Toyota Corolla,4400,181200,FWD,5,small,sedan,automatic,32,1-2,gasoline
-2011 Mazda MX-5 Miata,8000,136800,RWD,2,small,convertible,manual,24,2-2,gasoline
-2015 Mazda CX-5,12200,87300,AWD,5,roomy,SUV,automatic,27,3-2,gasoline
-2013 Honda Accord,7750,146300,FWD,5,small,sedan,manual,28,4-2,gasoline
-2013 Subaru Forester,6150,174200,AWD,5,roomy,SUV,automatic,23,5-2,gasoline
-2015 Ferrari F12,155000,148300,RWD,2,small,coupe,automatic,13,6-2,gasoline
-2006 BMW M3 Convertible,6500,120000,RWD,4,small,convertible,automatic,16,15-2,gasoline
-2010 Mitsubishi Endeavor AWD,7600,112100,AWD,5,roomy,SUV,automatic,17,18-2,gasoline
-2019 Jaguar XE,17800,114100,RWD,5,small,sedan,automatic,36,20-2,gasoline
-2000 Chevrolet Cavalier,8200,129200,FWD,5,small,sedan,manual,24,21-2,gasoline
-2018 Ford Fusion FWD,17800,75600,FWD,5,small,sedan,automatic,25,22-2,gasoline
-2018 Jaguar F-Pace,6200,183800,AWD,5,roomy,SUV,automatic,29,23-2,gasoline
-2021 Toyota Corolla Hatchback,27850,104700,FWD,5,small,hatchback,automatic,35,30-2,gasoline
-2016 Ford Focus FWD,21000,75200,FWD,5,small,sedan,automatic,30,36-2,gasoline
-2021 Honda CR-V AWD,6550,83500,AWD,5,roomy,SUV,automatic,29,39-2,gasoline
-2014 Subaru Outback,13200,37900,AWD,5,roomy,wagon,automatic,26,0-3,gasoline
-2016 Toyota Corolla,5450,159900,FWD,5,small,sedan,automatic,32,1-3,gasoline
-2011 Mazda MX-5 Miata,9000,116900,RWD,2,small,convertible,manual,24,2-3,gasoline
-2015 Mazda CX-5,12200,87200,AWD,5,roomy,SUV,automatic,27,3-3,gasoline
-2013 Honda Accord,11650,67600,FWD,5,small,sedan,manual,28,4-3,gasoline
-2013 Subaru Forester,8250,131800,AWD,5,roomy,SUV,automatic,23,5-3,gasoline
-2015 Ferrari F12,153000,151700,RWD,2,small,coupe,automatic,13,6-3,gasoline
-2006 BMW M3 Convertible,9500,59700,RWD,4,small,convertible,automatic,16,15-3,gasoline
-2010 Mitsubishi Endeavor AWD,9200,65100,AWD,5,roomy,SUV,automatic,17,18-3,gasoline
-2019 Jaguar XE,20300,79000,RWD,5,small,sedan,automatic,36,20-3,gasoline
-2000 Chevrolet Cavalier,8500,123600,FWD,5,small,sedan,manual,24,21-3,gasoline
-2018 Ford Fusion FWD,16950,91700,FWD,5,small,sedan,automatic,25,22-3,gasoline
-2018 Jaguar F-Pace,12600,56300,AWD,5,roomy,SUV,automatic,29,23-3,gasoline
-2021 Toyota Corolla Hatchback,28300,96400,FWD,5,small,hatchback,automatic,35,30-3,gasoline
-2016 Ford Focus FWD,19500,105200,FWD,5,small,sedan,automatic,30,36-3,gasoline
-2021 Honda CR-V AWD,7600,61600,AWD,5,roomy,SUV,automatic,29,39-3,gasoline
-2014 Subaru Outback,12550,50600,AWD,5,roomy,wagon,automatic,26,0-4,gasoline
-2016 Toyota Corolla,11750,34200,FWD,5,small,sedan,automatic,32,1-4,gasoline
-2011 Mazda MX-5 Miata,8550,125600,RWD,2,small,convertible,manual,24,2-4,gasoline
-2015 Mazda CX-5,14100,48700,AWD,5,roomy,SUV,automatic,27,3-4,gasoline
-2013 Honda Accord,7350,154100,FWD,5,small,sedan,manual,28,4-4,gasoline
-2013 Subaru Forester,11150,74000,AWD,5,roomy,SUV,automatic,23,5-4,gasoline
-2015 Ferrari F12,152000,154800,RWD,2,small,coupe,automatic,13,6-4,gasoline
-2006 BMW M3 Convertible,8650,77400,RWD,4,small,convertible,automatic,16,15-4,gasoline
-2010 Mitsubishi Endeavor AWD,7900,103900,AWD,5,roomy,SUV,automatic,17,18-4,gasoline
-2019 Jaguar XE,15200,151700,RWD,5,small,sedan,automatic,36,20-4,gasoline
-2000 Chevrolet Cavalier,11000,73700,FWD,5,small,sedan,manual,24,21-4,gasoline
-2018 Ford Fusion FWD,18150,68100,FWD,5,small,sedan,automatic,25,22-4,gasoline
-2018 Jaguar F-Pace,10650,95300,AWD,5,roomy,SUV,automatic,29,23-4,gasoline
-2021 Toyota Corolla Hatchback,27050,120800,FWD,5,small,hatchback,automatic,35,30-4,gasoline
-2016 Ford Focus FWD,21400,67200,FWD,5,small,sedan,automatic,30,36-4,gasoline
-2021 Honda CR-V AWD,4700,120400,AWD,5,roomy,SUV,automatic,29,39-4,gasoline
-2014 Subaru Outback,6450,173300,AWD,5,roomy,wagon,automatic,26,0-5,gasoline
-2016 Toyota Corolla,10250,63600,FWD,5,small,sedan,automatic,32,1-5,gasoline
-2011 Mazda MX-5 Miata,6000,177000,RWD,2,small,convertible,manual,24,2-5,gasoline
-2015 Mazda CX-5,11300,105000,AWD,5,roomy,SUV,automatic,27,3-5,gasoline
-2013 Honda Accord,7950,141800,FWD,5,small,sedan,manual,28,4-5,gasoline
-2013 Subaru Forester,11500,67300,AWD,5,roomy,SUV,automatic,23,5-5,gasoline
-2015 Ferrari F12,180000,93900,RWD,2,small,coupe,automatic,13,6-5,gasoline
-2006 BMW M3 Convertible,7400,101700,RWD,4,small,convertible,automatic,16,15-5,gasoline
-2010 Mitsubishi Endeavor AWD,6600,141200,AWD,5,roomy,SUV,automatic,17,18-5,gasoline
-2019 Jaguar XE,22500,46600,RWD,5,small,sedan,automatic,36,20-5,gasoline
-2000 Chevrolet Cavalier,12300,47600,FWD,5,small,sedan,manual,24,21-5,gasoline
-2018 Ford Fusion FWD,13300,164600,FWD,5,small,sedan,automatic,25,22-5,gasoline
-2018 Jaguar F-Pace,7200,164100,AWD,5,roomy,SUV,automatic,29,23-5,gasoline
-2021 Toyota Corolla Hatchback,24450,172900,FWD,5,small,hatchback,automatic,35,30-5,gasoline
-2016 Ford Focus FWD,17700,140600,FWD,5,small,sedan,automatic,30,36-5,gasoline
-2021 Honda CR-V AWD,2800,165400,AWD,5,roomy,SUV,automatic,29,39-5,gasoline
-2014 Subaru Outback,12350,55100,AWD,5,roomy,wagon,automatic,26,0-6,gasoline
-2016 Toyota Corolla,5150,165800,FWD,5,small,sedan,automatic,32,1-6,gasoline
-2011 Mazda MX-5 Miata,10000,97200,RWD,2,small,convertible,manual,24,2-6,gasoline
-2015 Mazda CX-5,11400,102800,AWD,5,roomy,SUV,automatic,27,3-6,gasoline
-2017 Chrysler Pacifica,14500,105000,FWD,7,roomy,van,automatic,22,range-0-0,gasoline
-2017 Chrysler Pacifica,13650,115500,FWD,7,roomy,van,automatic,22,range-0-1,gasoline
-2017 Chrysler Pacifica,15200,96000,FWD,7,roomy,van,automatic,22,range-0-2,gasoline
-2022 Toyota Sienna,36900,52000,AWD,8,roomy,van,automatic,35,range-1-0,hybrid
-2022 Toyota Sienna,36150,61500,AWD,8,roomy,van,automatic,35,range-1-1,hybrid
-2022 Toyota Sienna,37000,50500,AWD,8,roomy,van,automatic,35,range-1-2,hybrid
-2016 Ford Transit,23000,116000,RWD,12,roomy,van,automatic,15,range-2-0,gasoline
-2016 Ford Transit,22050,128000,RWD,12,roomy,van,automatic,15,range-2-1,gasoline
-2016 Ford Transit,22700,119500,RWD,12,roomy,van,automatic,15,range-2-2,gasoline
-2014 Ford F-150,14900,138000,4WD,6,roomy,truck,automatic,17,range-3-0,gasoline
-2014 Ford F-150,13800,152000,4WD,6,roomy,truck,automatic,17,range-3-1,gasoline
-2014 Ford F-150,15000,137000,4WD,6,roomy,truck,automatic,17,range-3-2,gasoline
-2021 Toyota Tacoma,30900,63000,4WD,5,roomy,truck,automatic,20,range-4-0,gasoline
-2023 Rivian R1T,51000,35000,AWD,5,roomy,truck,automatic,73,range-5-0,electric
-2023 Rivian R1T,51000,35000,AWD,5,roomy,truck,automatic,73,range-5-1,electric
-2023 Rivian R1T,51300,31500,AWD,5,roomy,truck,automatic,73,range-5-2,electric
-2020 Nissan Leaf,10300,48000,FWD,5,small,hatchback,automatic,108,range-6-0,electric
-2020 Nissan Leaf,9800,54000,FWD,5,small,hatchback,automatic,108,range-6-1,electric
-2020 Nissan Leaf,10250,48500,FWD,5,small,hatchback,automatic,108,range-6-2,electric
-2022 Tesla Model 3,21500,57000,RWD,5,small,sedan,automatic,132,range-7-0,electric
-2022 Tesla Model 3,20600,68500,RWD,5,small,sedan,automatic,132,range-7-1,electric
-2015 Toyota Prius,8700,133000,FWD,5,small,hatchback,automatic,50,range-8-0,hybrid
-2015 Toyota Prius,9400,124000,FWD,5,small,hatchback,automatic,50,range-8-1,hybrid
-2015 Toyota Prius,8350,137500,FWD,5,small,hatchback,automatic,50,range-8-2,hybrid
-2018 Chevrolet Volt,13000,96000,FWD,5,small,hatchback,automatic,42,range-9-0,plug-in hybrid
-2018 Chevrolet Volt,12550,101500,FWD,5,small,hatchback,automatic,42,range-9-1,plug-in hybrid
-2015 Jeep Wrangler,16100,110000,4WD,4,roomy,SUV,manual,18,range-10-0,gasoline
-2015 Jeep Wrangler,16850,100500,4WD,4,roomy,SUV,manual,18,range-10-1,gasoline
-2015 Jeep Wrangler,15350,119500,4WD,4,roomy,SUV,manual,18,range-10-2,gasoline
-2018 Chevrolet Suburban,21200,121000,4WD,8,roomy,SUV,automatic,18,range-11-0,gasoline
-2018 Chevrolet Suburban,20250,133000,4WD,8,roomy,SUV,automatic,18,range-11-1,gasoline
-2018 Chevrolet Suburban,20750,126500,4WD,8,roomy,SUV,automatic,18,range-11-2,gasoline
-1999 Toyota Camry,2300,203000,FWD,5,small,sedan,automatic,23,range-12-0,gasoline
-1999 Toyota Camry,2500,200500,FWD,5,small,sedan,automatic,23,range-12-1,gasoline
-1999 Toyota Camry,1800,210000,FWD,5,small,sedan,automatic,23,range-12-2,gasoline
-2013 Honda Fit,6300,145000,FWD,5,small,hatchback,manual,29,range-13-0,gasoline
-2013 Honda Fit,5400,156000,FWD,5,small,hatchback,manual,29,range-13-1,gasoline
-2013 Honda Fit,5750,152000,FWD,5,small,hatchback,manual,29,range-13-2,gasoline
-2022 Porsche Taycan,61700,31000,AWD,4,small,sedan,automatic,79,range-14-0,electric
-2022 Porsche Taycan,60500,46000,AWD,4,small,sedan,automatic,79,range-14-1,electric
-2022 Porsche Taycan,61500,33500,AWD,4,small,sedan,automatic,79,range-14-2,electric
-1967 Ford Mustang,36500,81000,RWD,4,small,coupe,manual,14,range-15-0,gasoline
-1967 Ford Mustang,36400,82500,RWD,4,small,coupe,manual,14,range-15-1,gasoline
-1967 Ford Mustang,36400,82500,RWD,4,small,coupe,manual,14,range-15-2,gasoline
-2019 Ford Mustang,25600,67000,RWD,4,small,coupe,manual,18,range-16-0,gasoline
-2019 Ford Mustang,25300,71000,RWD,4,small,coupe,manual,18,range-16-1,gasoline
-2019 Ford Mustang,25950,62500,RWD,4,small,coupe,manual,18,range-16-2,gasoline
-2022 Porsche 911,109000,17000,RWD,4,small,coupe,automatic,20,range-17-0,gasoline
-2022 Porsche 911,108000,29500,RWD,4,small,coupe,automatic,20,range-17-1,gasoline
-2022 Porsche 911,108950,17500,RWD,4,small,coupe,automatic,20,range-17-2,gasoline
-2021 Lexus LC,67300,34000,RWD,4,small,convertible,automatic,18,range-18-0,gasoline
-2021 Lexus LC,66050,49500,RWD,4,small,convertible,automatic,18,range-18-1,gasoline
-2021 Lexus LC,67650,29500,RWD,4,small,convertible,automatic,18,range-18-2,gasoline
-2024 Kia EV9,44100,24000,AWD,7,roomy,SUV,automatic,83,range-19-0,electric
-2024 Kia EV9,44350,21000,AWD,7,roomy,SUV,automatic,83,range-19-1,electric
-2024 Kia EV9,44900,14000,AWD,7,roomy,SUV,automatic,83,range-19-2,electric
-2018 Volkswagen Golf,14400,102000,AWD,5,roomy,wagon,manual,24,range-20-0,gasoline
-2018 Volkswagen Golf,13700,111000,AWD,5,roomy,wagon,manual,24,range-20-1,gasoline
-2018 Volkswagen Golf,14250,104000,AWD,5,roomy,wagon,manual,24,range-20-2,gasoline
-2020 Mazda MX-5,21000,42000,RWD,2,small,convertible,manual,29,range-21-0,gasoline
-2020 Mazda MX-5,21200,39500,RWD,2,small,convertible,manual,29,range-21-1,gasoline
-2020 Mazda MX-5,21450,36500,RWD,2,small,convertible,manual,29,range-21-2,gasoline
+id,name,price,miles,drive,seats,cargo,body,transmission,mpg,photo,fuel
+LOT-0001,2014 Subaru Outback,9500,112000,AWD,5,roomy,wagon,automatic,26,0,gasoline
+LOT-0002,2016 Toyota Corolla,8200,105000,FWD,5,small,sedan,automatic,32,1,gasoline
+LOT-0003,2011 Mazda MX-5 Miata,10700,83000,RWD,2,small,convertible,manual,24,2,gasoline
+LOT-0004,2015 Mazda CX-5,11800,95000,AWD,5,roomy,SUV,automatic,27,3,gasoline
+LOT-0005,2013 Honda Accord,9000,121000,FWD,5,small,sedan,manual,28,4,gasoline
+LOT-0006,2013 Subaru Forester,6900,159000,AWD,5,roomy,SUV,automatic,23,5,gasoline
+LOT-0007,2015 Ferrari F12,162000,132600,RWD,2,small,coupe,automatic,13,6,gasoline
+LOT-0008,2006 BMW M3 Convertible,9400,62100,RWD,4,small,convertible,automatic,16,15,gasoline
+LOT-0009,2010 Mitsubishi Endeavor AWD,9900,44400,AWD,5,roomy,SUV,automatic,17,18,gasoline
+LOT-0010,2019 Jaguar XE,15700,143800,RWD,5,small,sedan,automatic,36,20,gasoline
+LOT-0011,2000 Chevrolet Cavalier,11350,66700,FWD,5,small,sedan,manual,24,21,gasoline
+LOT-0012,2018 Ford Fusion FWD,16800,95100,FWD,5,small,sedan,automatic,25,22,gasoline
+LOT-0013,2018 Jaguar F-Pace,6700,174200,AWD,5,roomy,SUV,automatic,29,23,gasoline
+LOT-0014,2021 Toyota Corolla Hatchback,24950,163000,FWD,5,small,hatchback,automatic,35,30,gasoline
+LOT-0015,2016 Ford Focus FWD,21700,60900,FWD,5,small,sedan,automatic,30,36,gasoline
+LOT-0016,2021 Honda CR-V AWD,8750,39100,AWD,5,roomy,SUV,automatic,29,39,gasoline
+LOT-1001,2022 Lamborghini Huracán,224500,17900,RWD,2,small,coupe,automatic,15,Lamborghini Huracán,gasoline
+LOT-1002,2024 Rivian R1T,66900,21100,4WD,5,roomy,truck,automatic,76,range-5-0,electric
+LOT-1003,2024 Mazda CX-5,32250,18000,AWD,5,roomy,SUV,automatic,24,3,gasoline
+LOT-2001,2019 Honda PCX150,2450,6900,RWD,2,small,motorcycle,automatic,100,pcx150,gasoline
+LOT-1004,2025 Kia Soul,22000,14200,FWD,5,small,hatchback,automatic,30,Kia Soul,gasoline
+LOT-1005,2017 Ford Focus FWD,10650,103100,FWD,5,small,sedan,automatic,29,36,gasoline
+LOT-1006,2018 Jaguar XE,27700,65600,AWD,5,small,sedan,automatic,23,20,gasoline
+LOT-1007,2022 Subaru Forester,23500,52000,AWD,5,roomy,SUV,automatic,29,5,gasoline
+LOT-1008,2018 Honda Fit,10900,90200,FWD,5,small,hatchback,manual,31,range-13-0,gasoline
+LOT-1009,2024 Toyota Camry,30100,22000,FWD,5,small,sedan,automatic,26,range-12-0,gasoline
+LOT-1010,2025 Toyota Sienna,44800,8500,AWD,8,roomy,van,automatic,35,range-1-0,hybrid
+LOT-1011,2024 Toyota Prius,29000,24900,FWD,5,small,hatchback,automatic,57,range-8-0,hybrid
+LOT-1012,2025 Kia EV9,64450,7900,AWD,7,roomy,SUV,automatic,80,range-19-0,electric
+LOT-1013,2025 Nissan Leaf,28050,11100,FWD,5,small,hatchback,automatic,111,range-6-0,electric
+LOT-1014,2009 Mitsubishi Endeavor AWD,5750,217500,4WD,5,roomy,SUV,automatic,17,18,gasoline
+LOT-1015,2023 Jaguar F-Pace,45400,33800,AWD,5,roomy,SUV,automatic,24,23,gasoline
+LOT-1016,2023 Honda Pilot,38050,23700,AWD,8,roomy,SUV,automatic,21,Honda Pilot,gasoline
+LOT-1017,2023 Toyota Tacoma,33100,22900,4WD,5,roomy,truck,automatic,20,range-4-0,gasoline
+LOT-1018,2025 Chevrolet Tahoe,67300,12800,4WD,8,roomy,SUV,automatic,16,Chevrolet Tahoe,gasoline
+LOT-1019,2023 Toyota RAV4,35650,28800,AWD,5,roomy,SUV,automatic,38,Toyota RAV4,plug-in hybrid
+LOT-1020,2025 Chevrolet Suburban,71750,8800,4WD,8,roomy,SUV,automatic,22,range-11-0,diesel
+LOT-1021,2019 Jeep Wrangler,20650,81400,4WD,4,roomy,SUV,automatic,20,range-10-0,gasoline
+LOT-1022,2025 Ford Maverick,33500,11200,4WD,5,roomy,truck,automatic,25,Ford Maverick,gasoline
+LOT-1023,2025 Mazda MX-5 Miata,31150,11900,RWD,2,small,convertible,manual,29,2,gasoline
+LOT-1024,2024 Hyundai Elantra,21750,18600,FWD,5,small,sedan,automatic,34,Hyundai Elantra,gasoline
+LOT-1025,2024 Tesla Model 3,31850,22000,RWD,5,small,sedan,automatic,132,range-7-0,electric
+LOT-1026,2025 Subaru Outback,36750,13800,AWD,5,roomy,wagon,automatic,25,0,gasoline
+LOT-1027,2020 Ford Fusion FWD,17500,47600,FWD,5,small,sedan,automatic,24,22,gasoline
+LOT-1028,2024 Subaru Crosstrek,28300,18900,AWD,5,roomy,SUV,automatic,29,Subaru Crosstrek,gasoline
+LOT-1029,2019 Chevrolet Volt,17600,82100,FWD,5,small,hatchback,automatic,42,range-9-0,plug-in hybrid
+LOT-1030,2025 Honda Accord,34500,8600,FWD,5,small,sedan,automatic,32,4,gasoline
+LOT-1031,2025 Honda CR-V AWD,33250,13900,AWD,5,roomy,SUV,automatic,28,39,gasoline
+LOT-1032,2023 Chrysler Pacifica,33050,27900,FWD,7,roomy,van,automatic,22,range-0-0,gasoline
+LOT-1033,2025 Ford F-150,47500,12400,4WD,6,roomy,truck,automatic,19,range-3-0,gasoline
+LOT-1034,2012 BMW M3 Convertible,19200,158700,RWD,4,small,convertible,automatic,16,15,gasoline
+LOT-1035,2023 Toyota Corolla Hatchback,23650,34500,FWD,5,small,hatchback,automatic,35,30,gasoline
+LOT-1036,2024 Toyota Corolla,21000,17700,FWD,5,small,sedan,automatic,34,1,gasoline
+LOT-1037,2019 Volkswagen Golf,17150,67000,AWD,5,roomy,wagon,manual,24,range-20-0,gasoline
+LOT-1038,2025 Ford Mustang,38300,12100,RWD,4,small,coupe,manual,18,range-16-0,gasoline
+LOT-1039,2025 Chrysler Pacifica,40250,9700,FWD,7,roomy,van,automatic,22,range-0-0,gasoline
+LOT-1040,2013 BMW M3 Convertible,26450,106000,RWD,4,small,convertible,automatic,16,15,gasoline
+LOT-1041,2023 Toyota Prius,28450,28100,FWD,5,small,hatchback,automatic,57,range-8-0,hybrid
+LOT-1042,2025 Mazda CX-5,35200,8900,AWD,5,roomy,SUV,automatic,25,3,gasoline
+LOT-1043,2023 Hyundai Elantra,21550,33000,FWD,5,small,sedan,automatic,37,Hyundai Elantra,gasoline
+LOT-1044,2023 Subaru Outback,29800,41400,AWD,5,roomy,wagon,automatic,28,0,gasoline
+LOT-1045,2025 Toyota Tacoma,38750,8600,4WD,5,roomy,truck,automatic,21,range-4-0,gasoline
+LOT-1046,2024 Honda Accord,29750,27600,FWD,5,small,sedan,automatic,32,4,gasoline
+LOT-1047,2024 Toyota Corolla Hatchback,25850,17800,FWD,5,small,hatchback,automatic,35,30,gasoline
+LOT-1048,2021 Toyota Camry,22900,52900,FWD,5,small,sedan,automatic,26,range-12-0,gasoline
+LOT-1049,2018 Jeep Wrangler,18650,97300,4WD,4,roomy,SUV,automatic,18,range-10-0,gasoline
+LOT-1050,2020 Honda Fit,13500,65200,FWD,5,small,hatchback,automatic,36,range-13-0,gasoline
+LOT-1051,2017 Volkswagen Golf,12300,120900,AWD,5,roomy,wagon,manual,26,range-20-0,gasoline
+LOT-1052,2023 Nissan Leaf,22000,33400,FWD,5,small,hatchback,automatic,111,range-6-0,electric
+LOT-1053,2023 Subaru Forester,29200,30800,AWD,5,roomy,SUV,automatic,29,5,gasoline
+LOT-1054,2023 Toyota Corolla,19900,32300,FWD,5,small,sedan,automatic,34,1,gasoline
+LOT-1055,2021 Toyota Sienna,36050,40300,AWD,8,roomy,van,automatic,35,range-1-0,hybrid
+LOT-1056,2017 Chevrolet Volt,13600,104700,FWD,5,small,hatchback,automatic,42,range-9-0,plug-in hybrid
+LOT-1057,2024 Chevrolet Suburban,59600,25900,4WD,8,roomy,SUV,automatic,16,range-11-0,gasoline
+LOT-1058,2024 Ford F-150,40850,22800,4WD,6,roomy,truck,automatic,20,range-3-0,gasoline
+LOT-1059,2024 Jaguar F-Pace,53800,26000,AWD,5,roomy,SUV,automatic,17,23,gasoline
+LOT-1060,2024 Honda Pilot,43100,28000,AWD,8,roomy,SUV,automatic,21,Honda Pilot,gasoline
+LOT-1061,2018 Ford Focus FWD,10850,101500,FWD,5,small,sedan,automatic,28,36,gasoline
+LOT-1062,2024 Ford Maverick,31600,20400,AWD,5,roomy,truck,automatic,25,Ford Maverick,gasoline
+LOT-1063,2025 Subaru Crosstrek,32850,10100,AWD,5,roomy,SUV,automatic,29,Subaru Crosstrek,gasoline
+LOT-1064,2023 Tesla Model 3,29000,31400,RWD,5,small,sedan,automatic,132,range-7-0,electric
+LOT-1065,2021 Jaguar XE,33200,43000,AWD,5,small,sedan,automatic,25,20,gasoline
+LOT-1066,2022 Chevrolet Tahoe,51100,45600,4WD,8,roomy,SUV,automatic,16,Chevrolet Tahoe,gasoline
+LOT-1067,2022 Mazda MX-5 Miata,27300,31500,RWD,2,small,convertible,manual,29,2,gasoline
+LOT-1068,2008 Mitsubishi Endeavor AWD,5950,204900,4WD,5,roomy,SUV,automatic,17,18,gasoline
+LOT-1069,2021 Toyota RAV4,32250,44300,AWD,5,roomy,SUV,automatic,38,Toyota RAV4,plug-in hybrid
+LOT-1070,2024 Ford Mustang,34300,21800,RWD,4,small,coupe,automatic,19,range-16-0,gasoline
+LOT-1071,2019 Ford Fusion FWD,15300,54600,FWD,5,small,sedan,automatic,25,22,gasoline
+LOT-1072,2023 Kia Soul,18950,38100,FWD,5,small,hatchback,automatic,30,Kia Soul,gasoline
+LOT-1073,2025 Rivian R1T,74700,13700,4WD,5,roomy,truck,automatic,82,range-5-0,electric
+LOT-1074,2024 Honda CR-V AWD,31450,25000,AWD,5,roomy,SUV,automatic,29,39,gasoline
+LOT-1075,2025 Toyota Corolla Hatchback,25300,13000,FWD,5,small,hatchback,automatic,35,30,gasoline
+LOT-1076,2023 Ford Mustang,31400,38000,RWD,4,small,coupe,manual,24,range-16-0,gasoline
+LOT-1077,2023 Honda Accord,26550,23600,FWD,5,small,sedan,automatic,32,4,gasoline
+LOT-1078,2020 Subaru Forester,21600,70300,AWD,5,roomy,SUV,automatic,29,5,gasoline
+LOT-1079,2016 Ford Fusion FWD,11800,100800,FWD,5,small,sedan,automatic,26,22,gasoline
+LOT-1080,2024 Toyota Tacoma,35150,21100,4WD,5,roomy,truck,automatic,21,range-4-0,gasoline
+LOT-1081,2020 Jaguar XE,29000,70700,RWD,5,small,sedan,automatic,28,20,gasoline
+LOT-1082,2022 Chrysler Pacifica,31000,33100,FWD,7,roomy,van,automatic,22,range-0-0,gasoline
+LOT-0101,2017 Chrysler Pacifica,14500,105000,FWD,7,roomy,van,automatic,22,range-0-0,gasoline
+LOT-0110,2014 Ford F-150,14900,138000,4WD,6,roomy,truck,automatic,17,range-3-0,gasoline
+LOT-1083,2021 Subaru Outback,26100,49500,AWD,5,roomy,wagon,automatic,29,0,gasoline
+LOT-1084,2022 Chevrolet Suburban,47800,55400,4WD,8,roomy,SUV,automatic,16,range-11-0,gasoline
+LOT-1085,2023 Honda CR-V AWD,26400,40300,AWD,5,roomy,SUV,automatic,29,39,gasoline
+LOT-0104,2022 Toyota Sienna,36900,52000,AWD,8,roomy,van,automatic,35,range-1-0,hybrid
+LOT-1086,2020 Toyota Camry,19350,77800,FWD,5,small,sedan,automatic,26,range-12-0,gasoline
+LOT-1087,2021 Subaru Crosstrek,24200,39700,AWD,5,roomy,SUV,automatic,29,Subaru Crosstrek,gasoline
+LOT-0107,2016 Ford Transit,23000,116000,RWD,12,roomy,van,automatic,15,range-2-0,gasoline
+LOT-1088,2025 Jaguar F-Pace,56100,8600,4WD,5,roomy,SUV,automatic,21,23,hybrid
+LOT-1089,2022 Mazda CX-5,26050,45700,AWD,5,roomy,SUV,automatic,24,3,gasoline
+LOT-1090,2023 Mazda MX-5 Miata,25050,37900,RWD,2,small,convertible,manual,29,2,gasoline
+LOT-1091,2021 Hyundai Elantra,18500,42700,FWD,5,small,sedan,automatic,31,Hyundai Elantra,gasoline
+LOT-1092,2020 Jeep Wrangler,26500,56600,4WD,4,roomy,SUV,manual,20,range-10-0,gasoline
+LOT-0113,2021 Toyota Tacoma,30900,63000,4WD,5,roomy,truck,automatic,20,range-4-0,gasoline
+LOT-0114,2023 Rivian R1T,51000,35000,AWD,5,roomy,truck,automatic,73,range-5-0,electric
+LOT-1093,2011 Mitsubishi Endeavor AWD,9550,118000,AWD,5,roomy,SUV,automatic,17,18,gasoline
+LOT-1094,2014 Chevrolet Volt,11950,131000,FWD,5,small,hatchback,automatic,37,range-9-0,plug-in hybrid
+LOT-0117,2020 Nissan Leaf,10300,48000,FWD,5,small,hatchback,automatic,108,range-6-0,electric
+LOT-1095,2023 Ford Maverick,26600,33100,AWD,5,roomy,truck,automatic,24,Ford Maverick,gasoline
+LOT-1096,2025 Toyota Corolla,24000,7700,FWD,5,small,sedan,automatic,34,1,gasoline
+LOT-0120,2022 Tesla Model 3,21500,57000,RWD,5,small,sedan,automatic,132,range-7-0,electric
+LOT-1097,2024 Chevrolet Tahoe,58450,15200,4WD,8,roomy,SUV,automatic,22,Chevrolet Tahoe,diesel
+LOT-0122,2015 Toyota Prius,8700,133000,FWD,5,small,hatchback,automatic,50,range-8-0,hybrid
+LOT-1098,2010 BMW M3 Convertible,16550,159300,RWD,4,small,convertible,manual,16,15,gasoline
+LOT-1099,2019 Honda Fit,12250,89400,FWD,5,small,hatchback,automatic,33,range-13-0,gasoline
+LOT-0125,2018 Chevrolet Volt,13000,96000,FWD,5,small,hatchback,automatic,42,range-9-0,plug-in hybrid
+LOT-1100,2025 Toyota Prius,32300,13300,FWD,5,small,hatchback,automatic,57,range-8-0,hybrid
+LOT-0127,2015 Jeep Wrangler,16100,110000,4WD,4,roomy,SUV,manual,18,range-10-0,gasoline
+LOT-1101,2023 Ford F-150,40200,34700,4WD,6,roomy,truck,automatic,20,range-3-0,gasoline
+LOT-1102,2024 Nissan Leaf,25100,25900,FWD,5,small,hatchback,automatic,111,range-6-0,electric
+LOT-0130,2018 Chevrolet Suburban,21200,121000,4WD,8,roomy,SUV,automatic,18,range-11-0,gasoline
+LOT-1103,2020 Tesla Model 3,19050,61900,RWD,5,small,sedan,automatic,141,range-7-0,electric
+LOT-1104,2014 Ford Focus FWD,6900,159700,FWD,5,small,sedan,automatic,30,36,gasoline
+LOT-0133,1999 Toyota Camry,2300,203000,FWD,5,small,sedan,automatic,23,range-12-0,gasoline
+LOT-1105,2023 Toyota Sienna,37600,41200,AWD,8,roomy,van,automatic,35,range-1-0,hybrid
+LOT-1106,2022 Rivian R1T,47650,51000,4WD,5,roomy,truck,automatic,70,range-5-0,electric
+LOT-0136,2013 Honda Fit,6300,145000,FWD,5,small,hatchback,manual,29,range-13-0,gasoline
+LOT-1107,2025 Honda Pilot,45900,10800,AWD,8,roomy,SUV,automatic,21,Honda Pilot,gasoline
+LOT-1108,2022 Kia Soul,19550,30500,FWD,5,small,hatchback,automatic,30,Kia Soul,gasoline
+LOT-0139,2022 Porsche Taycan,61700,31000,AWD,4,small,sedan,automatic,79,range-14-0,electric
+LOT-1109,2024 Toyota RAV4,42250,15700,AWD,5,roomy,SUV,automatic,38,Toyota RAV4,plug-in hybrid
+LOT-1110,2022 Toyota Prius,24900,36600,FWD,5,small,hatchback,automatic,52,range-8-0,hybrid
+LOT-0142,1967 Ford Mustang,36500,81000,RWD,4,small,coupe,manual,14,range-15-0,gasoline
+LOT-1111,2020 Ford F-150,35300,60600,4WD,6,roomy,truck,automatic,22,range-3-0,diesel
+LOT-1112,2023 Chevrolet Suburban,54950,37900,4WD,8,roomy,SUV,automatic,22,range-11-0,diesel
+LOT-0145,2019 Ford Mustang,25600,67000,RWD,4,small,coupe,manual,18,range-16-0,gasoline
+LOT-1113,2018 Nissan Leaf,11100,73500,FWD,5,small,hatchback,automatic,112,range-6-0,electric
+LOT-1114,2024 Subaru Outback,30200,25700,AWD,5,roomy,wagon,automatic,28,0,gasoline
+LOT-0148,2022 Porsche 911,109000,17000,RWD,4,small,coupe,automatic,20,range-17-0,gasoline
+LOT-1115,2020 Toyota Corolla Hatchback,19400,48300,FWD,5,small,hatchback,automatic,35,30,gasoline
+LOT-1116,2012 Ford Fusion FWD,6850,193300,FWD,5,small,sedan,automatic,21,22,gasoline
+LOT-0151,2021 Lexus LC,67300,34000,RWD,4,small,convertible,automatic,18,range-18-0,gasoline
+LOT-1117,2022 Toyota RAV4,34700,33400,AWD,5,roomy,SUV,automatic,38,Toyota RAV4,plug-in hybrid
+LOT-1118,2011 BMW M3 Convertible,18600,167400,RWD,4,small,convertible,manual,16,15,gasoline
+LOT-0154,2024 Kia EV9,44100,24000,AWD,7,roomy,SUV,automatic,83,range-19-0,electric
+LOT-1119,2021 Subaru Forester,24400,43600,AWD,5,roomy,SUV,automatic,29,5,gasoline
+LOT-1120,2019 Tesla Model 3,15200,81600,RWD,5,small,sedan,automatic,133,range-7-0,electric
+LOT-0157,2018 Volkswagen Golf,14400,102000,AWD,5,roomy,wagon,manual,24,range-20-0,gasoline
+LOT-1121,2020 Honda CR-V AWD,24400,47100,AWD,5,roomy,SUV,automatic,29,39,gasoline
+LOT-1122,2020 Chrysler Pacifica,24400,68200,FWD,7,roomy,van,automatic,22,range-0-0,gasoline
+LOT-0160,2020 Mazda MX-5,21000,42000,RWD,2,small,convertible,manual,29,range-21-0,gasoline
+LOT-1123,2020 Toyota Corolla,17950,47900,FWD,5,small,sedan,manual,32,1,gasoline
+LOT-1124,2022 Honda Pilot,33800,55700,AWD,8,roomy,SUV,automatic,22,Honda Pilot,gasoline
+LOT-1125,2016 Honda Fit,8900,122200,FWD,5,small,hatchback,automatic,34,range-13-0,gasoline
+LOT-1126,2022 Toyota Camry,25950,42500,FWD,5,small,sedan,automatic,26,range-12-0,gasoline
+LOT-1127,2024 Mazda MX-5 Miata,28550,25000,RWD,2,small,convertible,automatic,29,2,gasoline
+LOT-1128,2023 Mazda CX-5,26450,32300,AWD,5,roomy,SUV,automatic,24,3,gasoline
+LOT-1129,2025 Hyundai Elantra,25950,12500,FWD,5,small,sedan,automatic,34,Hyundai Elantra,gasoline
+LOT-1130,2021 Chevrolet Tahoe,45350,58600,4WD,8,roomy,SUV,automatic,17,Chevrolet Tahoe,gasoline
+LOT-1131,2024 Toyota Sienna,40800,24100,AWD,8,roomy,van,automatic,35,range-1-0,hybrid
+LOT-1132,2016 Jeep Wrangler,19250,97300,4WD,4,roomy,SUV,manual,18,range-10-0,gasoline
+LOT-1133,2022 Ford Maverick,24100,56300,AWD,5,roomy,truck,automatic,25,Ford Maverick,gasoline
+LOT-1134,2022 Ford Mustang,30600,51100,RWD,4,small,coupe,automatic,25,range-16-0,gasoline
+LOT-1135,2016 Chevrolet Volt,14100,101400,FWD,5,small,hatchback,automatic,42,range-9-0,plug-in hybrid
+LOT-1136,2017 Jaguar XE,22800,88300,RWD,5,small,sedan,automatic,36,20,diesel
+LOT-1137,2022 Honda Accord,24300,41100,FWD,5,small,sedan,automatic,33,4,gasoline
+LOT-1138,2023 Subaru Crosstrek,25700,24400,AWD,5,roomy,SUV,manual,25,Subaru Crosstrek,gasoline
+LOT-1139,2015 Ford Focus FWD,8350,141300,FWD,5,small,sedan,automatic,31,36,gasoline
+LOT-1140,2021 Kia Soul,16100,51500,FWD,5,small,hatchback,automatic,30,Kia Soul,gasoline
+LOT-1141,2022 Jaguar F-Pace,43150,34600,4WD,5,roomy,SUV,automatic,22,23,hybrid
+LOT-1142,2022 Toyota Tacoma,31000,42100,4WD,5,roomy,truck,manual,18,range-4-0,gasoline
+LOT-1143,2012 Chevrolet Volt,9900,140300,FWD,5,small,hatchback,automatic,37,range-9-0,plug-in hybrid
+LOT-1144,2022 Honda CR-V AWD,26000,37800,AWD,5,roomy,SUV,automatic,29,39,gasoline
+LOT-1145,2020 Subaru Crosstrek,22000,56400,AWD,5,roomy,SUV,manual,25,Subaru Crosstrek,gasoline
+LOT-1146,2021 Chevrolet Suburban,47100,53300,4WD,8,roomy,SUV,automatic,22,range-11-0,diesel
+LOT-1147,2022 Nissan Leaf,18600,39900,FWD,5,small,hatchback,automatic,111,range-6-0,electric
+LOT-1148,2017 Ford Fusion FWD,12150,107600,FWD,5,small,sedan,automatic,27,22,gasoline
+LOT-1149,2015 Honda Fit,8450,128300,FWD,5,small,hatchback,automatic,34,range-13-0,gasoline
+LOT-1150,2011 Ford Focus FWD,4700,206200,FWD,5,small,sedan,automatic,28,36,gasoline
+LOT-1151,2021 Mazda MX-5 Miata,20750,66500,RWD,2,small,convertible,automatic,30,2,gasoline
+LOT-1152,2021 Ford Mustang,26900,45600,RWD,4,small,coupe,automatic,25,range-16-0,gasoline
+LOT-1153,2022 Subaru Outback,25900,54900,AWD,5,roomy,wagon,automatic,29,0,gasoline
+LOT-1154,2020 Jaguar F-Pace,35650,76400,AWD,5,roomy,SUV,automatic,20,23,gasoline
+LOT-1155,2023 Chevrolet Tahoe,53350,31200,4WD,8,roomy,SUV,automatic,16,Chevrolet Tahoe,gasoline
+LOT-1156,2008 BMW M3 Convertible,15700,147500,RWD,4,small,convertible,automatic,16,15,gasoline
+LOT-1157,2024 Kia Soul,22750,17000,FWD,5,small,hatchback,automatic,30,Kia Soul,gasoline
+LOT-1158,2020 Toyota Sienna,31450,78600,AWD,8,roomy,van,automatic,20,range-1-0,gasoline
+LOT-1159,2022 Ford F-150,37650,41700,4WD,6,roomy,truck,automatic,20,range-3-0,gasoline
+LOT-1160,2025 Subaru Forester,33800,11800,AWD,5,roomy,SUV,automatic,29,5,gasoline
+LOT-1161,2021 Honda Accord,20850,63700,FWD,5,small,sedan,automatic,33,4,gasoline
+LOT-1162,2023 Toyota Camry,25650,27500,FWD,5,small,sedan,automatic,26,range-12-0,gasoline
+LOT-1163,2018 Toyota Prius,18350,101000,FWD,5,small,hatchback,automatic,52,range-8-0,hybrid
+LOT-1164,2020 Hyundai Elantra,16100,69300,FWD,5,small,sedan,automatic,34,Hyundai Elantra,gasoline
+LOT-1165,2020 Mazda CX-5,21550,53800,AWD,5,roomy,SUV,automatic,24,3,gasoline
+LOT-1166,2017 Jeep Wrangler,19500,96200,4WD,4,roomy,SUV,manual,18,range-10-0,gasoline
+LOT-1167,2022 Toyota Corolla Hatchback,19200,46100,FWD,5,small,hatchback,manual,31,30,gasoline
+LOT-1168,2024 Chrysler Pacifica,36750,17200,FWD,7,roomy,van,automatic,22,range-0-0,gasoline
+LOT-1169,2016 Toyota Tacoma,21850,82400,4WD,5,roomy,truck,automatic,20,range-4-0,gasoline
+LOT-1170,2021 Honda Pilot,30100,52400,AWD,8,roomy,SUV,automatic,22,Honda Pilot,gasoline
+LOT-1171,2021 Toyota Corolla,16300,68400,FWD,5,small,sedan,manual,32,1,gasoline
+LOT-1172,2015 Chevrolet Volt,12950,117800,FWD,5,small,hatchback,automatic,37,range-9-0,plug-in hybrid
+LOT-1173,2012 Chevrolet Suburban,19350,161400,4WD,8,roomy,SUV,automatic,17,range-11-0,gasoline
+LOT-1174,2022 Toyota Corolla,19900,31600,FWD,5,small,sedan,automatic,33,1,gasoline
+LOT-1175,2021 Ford F-150,31650,65300,4WD,6,roomy,truck,automatic,20,range-3-0,gasoline
+LOT-1176,2020 Ford Mustang,22800,72100,RWD,4,small,coupe,manual,18,range-16-0,gasoline
+LOT-1177,2009 BMW M3 Convertible,17700,145100,RWD,4,small,convertible,manual,16,15,gasoline
+LOT-1178,2014 Ford Fusion FWD,10850,108500,FWD,5,small,sedan,automatic,29,22,gasoline
+LOT-1179,2020 Toyota Tacoma,25400,80800,4WD,5,roomy,truck,manual,18,range-4-0,gasoline
+LOT-1180,2013 Jeep Wrangler,12900,141400,4WD,4,roomy,SUV,manual,18,range-10-0,gasoline
+LOT-1181,2021 Jaguar F-Pace,37600,63300,AWD,5,roomy,SUV,automatic,18,23,gasoline
+LOT-1182,2022 Subaru Crosstrek,23550,50400,AWD,5,roomy,SUV,automatic,30,Subaru Crosstrek,gasoline
+LOT-1183,2019 Nissan Leaf,11350,85800,FWD,5,small,hatchback,automatic,112,range-6-0,electric
+LOT-1184,2015 Honda CR-V AWD,16800,85700,AWD,5,roomy,SUV,automatic,28,39,gasoline
+LOT-1185,2019 Toyota Corolla Hatchback,16000,77700,FWD,5,small,hatchback,manual,31,30,gasoline
+LOT-1186,2017 Hyundai Elantra,11500,112300,FWD,5,small,sedan,manual,25,Hyundai Elantra,gasoline
+LOT-1187,2020 Toyota Prius,21250,70400,FWD,5,small,hatchback,automatic,52,range-8-0,hybrid
+LOT-1188,2018 Chrysler Pacifica,21550,91600,FWD,7,roomy,van,automatic,22,range-0-0,gasoline
+LOT-1189,2017 Kia Soul,12600,73200,FWD,5,small,hatchback,automatic,27,Kia Soul,gasoline
+LOT-1190,2017 Toyota Camry,17100,98000,FWD,5,small,sedan,automatic,27,range-12-0,gasoline
+LOT-1191,2020 Subaru Outback,22700,63100,AWD,5,roomy,wagon,automatic,26,0,gasoline
+LOT-1192,2018 Mazda CX-5,18300,91000,AWD,5,roomy,SUV,automatic,26,3,gasoline
+LOT-1193,2024 Subaru Forester,31000,19700,AWD,5,roomy,SUV,automatic,29,5,gasoline
+LOT-1194,2018 Honda Accord,17900,88500,FWD,5,small,sedan,automatic,27,4,gasoline
+LOT-1195,2018 Honda Pilot,24500,101200,AWD,8,roomy,SUV,automatic,22,Honda Pilot,gasoline
+LOT-1196,2012 Honda Fit,5500,190900,FWD,5,small,hatchback,manual,29,range-13-0,gasoline
+LOT-1197,2010 Ford Focus FWD,5550,166700,FWD,5,small,sedan,automatic,28,36,gasoline
+LOT-1198,2018 Mazda MX-5 Miata,17400,64700,RWD,2,small,convertible,manual,29,2,gasoline
+LOT-1199,2013 Chevrolet Tahoe,23350,109000,4WD,8,roomy,SUV,automatic,17,Chevrolet Tahoe,gasoline
+LOT-1200,2019 Toyota Sienna,30300,65900,AWD,8,roomy,van,automatic,20,range-1-0,gasoline
+LOT-1201,2017 Jaguar F-Pace,28800,82000,AWD,5,roomy,SUV,automatic,20,23,gasoline
+LOT-1202,2018 Ford F-150,30600,76900,4WD,6,roomy,truck,automatic,18,range-3-0,gasoline
+LOT-1203,2013 Ford Focus FWD,6550,160700,FWD,5,small,sedan,automatic,30,36,gasoline
+LOT-1204,2021 Chrysler Pacifica,24400,67100,FWD,7,roomy,van,automatic,22,range-0-0,gasoline
+LOT-1205,2021 Nissan Leaf,17750,44100,FWD,5,small,hatchback,automatic,111,range-6-0,electric
+LOT-1206,2022 Hyundai Elantra,19050,36500,FWD,5,small,sedan,automatic,37,Hyundai Elantra,gasoline
+LOT-1207,2015 Ford Fusion FWD,12300,94900,FWD,5,small,sedan,automatic,26,22,gasoline
+LOT-1208,2018 Ford Mustang,23350,65400,RWD,4,small,coupe,automatic,25,range-16-0,gasoline
+LOT-1209,2018 Subaru Outback,18700,93900,AWD,5,roomy,wagon,automatic,28,0,gasoline
+LOT-1210,2017 Honda Accord,17400,73600,FWD,5,small,sedan,manual,26,4,gasoline
+LOT-1211,2012 Chevrolet Tahoe,21650,110700,4WD,8,roomy,SUV,automatic,17,Chevrolet Tahoe,gasoline
+LOT-1212,2012 Jeep Wrangler,12700,139900,4WD,4,roomy,SUV,automatic,18,range-10-0,gasoline
+LOT-1213,2019 Honda CR-V AWD,22050,60100,AWD,5,roomy,SUV,automatic,27,39,gasoline
+LOT-1214,2017 Subaru Crosstrek,18050,69700,AWD,5,roomy,SUV,manual,26,Subaru Crosstrek,gasoline
+LOT-1215,2019 Toyota Camry,20450,72500,FWD,5,small,sedan,automatic,26,range-12-0,gasoline
+LOT-1216,2013 Chevrolet Volt,9950,147900,FWD,5,small,hatchback,automatic,37,range-9-0,plug-in hybrid
+LOT-1217,2017 Toyota Prius,16500,120600,FWD,5,small,hatchback,automatic,52,range-8-0,hybrid
+LOT-1218,2017 Mazda MX-5 Miata,16450,90700,RWD,2,small,convertible,manual,29,2,gasoline
+LOT-1219,2018 Toyota Sienna,24950,94500,AWD,8,roomy,van,automatic,20,range-1-0,gasoline
+LOT-1220,2017 Toyota Tacoma,21800,99800,4WD,5,roomy,truck,automatic,20,range-4-0,gasoline
+LOT-1221,2018 Kia Soul,12050,95400,FWD,5,small,hatchback,automatic,27,Kia Soul,gasoline
+LOT-1222,2018 Toyota Corolla,12850,103700,FWD,5,small,sedan,automatic,31,1,gasoline
+LOT-1223,2019 Subaru Forester,18750,93400,AWD,5,roomy,SUV,automatic,29,5,gasoline
+LOT-1224,2017 Honda Pilot,21850,105600,AWD,8,roomy,SUV,automatic,22,Honda Pilot,gasoline
+LOT-1225,2013 Chevrolet Suburban,27900,105100,4WD,8,roomy,SUV,automatic,17,range-11-0,gasoline
+LOT-1226,2021 Mazda CX-5,22800,44800,AWD,5,roomy,SUV,automatic,24,3,gasoline
+LOT-1227,2017 Honda Fit,8800,117300,FWD,5,small,hatchback,automatic,36,range-13-0,gasoline
+LOT-1228,2018 Toyota Camry,20900,61900,FWD,5,small,sedan,automatic,34,range-12-0,gasoline
+LOT-1229,2011 Chevrolet Volt,6850,206400,FWD,5,small,hatchback,automatic,37,range-9-0,plug-in hybrid
+LOT-1230,2014 Ford Mustang,15450,95300,RWD,4,small,coupe,manual,18,range-16-0,gasoline
+LOT-1231,2015 Toyota Tacoma,21450,95100,4WD,5,roomy,truck,manual,17,range-4-0,gasoline
+LOT-1232,2019 Subaru Crosstrek,19100,77200,AWD,5,roomy,SUV,manual,25,Subaru Crosstrek,gasoline
+LOT-1233,2010 Chevrolet Tahoe,17950,156400,4WD,8,roomy,SUV,automatic,17,Chevrolet Tahoe,gasoline
+LOT-1234,2019 Mazda MX-5 Miata,18200,85500,RWD,2,small,convertible,manual,29,2,gasoline
+LOT-1235,2017 Ford F-150,25750,110900,4WD,6,roomy,truck,automatic,20,range-3-0,gasoline
+LOT-1236,2019 Jaguar F-Pace,29300,98700,AWD,5,roomy,SUV,automatic,29,23,diesel
+LOT-1237,2019 Chrysler Pacifica,22250,65800,FWD,7,roomy,van,automatic,22,range-0-0,gasoline
+LOT-1238,2019 Subaru Outback,19550,85500,AWD,5,roomy,wagon,automatic,28,0,gasoline
+LOT-1239,2018 Hyundai Elantra,13400,88500,FWD,5,small,sedan,manual,29,Hyundai Elantra,gasoline
+LOT-1240,2020 Kia Soul,14800,74400,FWD,5,small,hatchback,automatic,30,Kia Soul,gasoline
+LOT-1241,2019 Honda Accord,18900,71800,FWD,5,small,sedan,manual,30,4,gasoline
+LOT-1242,2010 Honda Fit,5350,162600,FWD,5,small,hatchback,manual,29,range-13-0,gasoline
+LOT-1243,2014 Nissan Leaf,6000,129600,FWD,5,small,hatchback,automatic,114,range-6-0,electric
+LOT-1244,2019 Mazda CX-5,18950,81300,AWD,5,roomy,SUV,automatic,26,3,gasoline
+LOT-1245,2016 Toyota Prius,16850,114800,FWD,5,small,hatchback,automatic,52,range-8-0,hybrid
+LOT-1246,2012 Ford Focus FWD,5950,189700,FWD,5,small,sedan,manual,29,36,gasoline
+LOT-1247,2011 Ford Fusion FWD,7700,146000,FWD,5,small,sedan,manual,24,22,gasoline
+LOT-1248,2016 Toyota Sienna,23450,121600,AWD,8,roomy,van,automatic,19,range-1-0,gasoline
+LOT-1249,2018 Honda CR-V AWD,16150,111100,AWD,5,roomy,SUV,automatic,27,39,gasoline
+LOT-1250,2014 Jeep Wrangler,16150,111400,4WD,4,roomy,SUV,automatic,18,range-10-0,gasoline
+LOT-1251,2017 Subaru Forester,15100,122400,AWD,5,roomy,SUV,manual,24,5,gasoline
+LOT-1252,2019 Honda Pilot,23750,90300,AWD,8,roomy,SUV,automatic,21,Honda Pilot,gasoline
+LOT-1253,2017 Toyota Corolla,13250,102800,FWD,5,small,sedan,automatic,32,1,gasoline
+LOT-1254,2011 Chevrolet Suburban,22900,129400,4WD,8,roomy,SUV,automatic,17,range-11-0,gasoline
+LOT-1255,2009 Honda Fit,5200,162800,FWD,5,small,hatchback,automatic,31,range-13-0,gasoline
+LOT-1256,2009 Ford Focus FWD,4350,219300,FWD,5,small,sedan,manual,28,36,gasoline
+LOT-1257,2017 Toyota Sienna,23450,101700,AWD,8,roomy,van,automatic,20,range-1-0,gasoline
+LOT-1258,2017 Nissan Leaf,8450,107900,FWD,5,small,hatchback,automatic,112,range-6-0,electric
+LOT-1259,2016 Honda CR-V AWD,13900,131600,AWD,5,roomy,SUV,automatic,27,39,gasoline
+LOT-1260,2016 Hyundai Elantra,9450,128600,FWD,5,small,sedan,automatic,31,Hyundai Elantra,gasoline
+LOT-1261,2019 Toyota Corolla,14100,71000,FWD,5,small,sedan,automatic,32,1,gasoline
+LOT-1262,2014 Toyota Camry,15100,116100,FWD,5,small,sedan,automatic,28,range-12-0,gasoline
+LOT-0301,2022 Porsche Taycan,53400,63200,AWD,4,small,sedan,automatic,79,range-14-0,electric
+LOT-0302,2022 Porsche Taycan,59250,51000,AWD,4,small,sedan,automatic,79,range-14-1,electric
+LOT-0303,2022 Porsche Taycan,67000,12100,AWD,4,small,sedan,automatic,79,range-14-2,electric
+LOT-0304,1967 Ford Mustang,40500,54700,RWD,4,small,coupe,manual,14,range-15-0,gasoline
+LOT-0305,1967 Ford Mustang,37950,72300,RWD,4,small,coupe,manual,14,range-15-1,gasoline
+LOT-0306,1967 Ford Mustang,37650,74200,RWD,4,small,coupe,manual,14,range-15-2,gasoline
+LOT-0307,2019 Ford Mustang,23200,89500,RWD,4,small,coupe,manual,18,range-16-0,gasoline
+LOT-0308,2019 Ford Mustang,25250,71500,RWD,4,small,coupe,manual,18,range-16-1,gasoline
+LOT-0309,2019 Ford Mustang,23250,87700,RWD,4,small,coupe,manual,18,range-16-2,gasoline
+LOT-0310,2022 Porsche 911,93750,50600,RWD,4,small,coupe,automatic,20,range-17-0,gasoline
+LOT-0311,2022 Porsche 911,99750,47800,RWD,4,small,coupe,automatic,20,range-17-1,gasoline
+LOT-0312,2022 Porsche 911,96750,44400,RWD,4,small,coupe,automatic,20,range-17-2,gasoline
+LOT-0313,2021 Lexus LC,70300,23300,RWD,4,small,convertible,automatic,18,range-18-0,gasoline
+LOT-0314,2021 Lexus LC,74700,18100,RWD,4,small,convertible,automatic,18,range-18-1,gasoline
+LOT-0315,2021 Lexus LC,66300,34300,RWD,4,small,convertible,automatic,18,range-18-2,gasoline
+LOT-0316,2024 Kia EV9,48400,500,AWD,7,roomy,SUV,automatic,83,range-19-0,electric
+LOT-0317,2024 Kia EV9,48150,500,AWD,7,roomy,SUV,automatic,83,range-19-1,electric
+LOT-0318,2024 Kia EV9,47450,500,AWD,7,roomy,SUV,automatic,83,range-19-2,electric
+LOT-0319,2018 Volkswagen Golf,13400,119000,AWD,5,roomy,wagon,manual,24,range-20-0,gasoline
+LOT-0320,2018 Volkswagen Golf,12000,140700,AWD,5,roomy,wagon,manual,24,range-20-1,gasoline
+LOT-0321,2018 Volkswagen Golf,15700,79900,AWD,5,roomy,wagon,manual,24,range-20-2,gasoline
+LOT-0322,2020 Mazda MX-5,23600,12400,RWD,2,small,convertible,manual,29,range-21-0,gasoline
+LOT-0323,2020 Mazda MX-5,24150,5900,RWD,2,small,convertible,manual,29,range-21-1,gasoline
+LOT-0324,2020 Mazda MX-5,24150,6200,RWD,2,small,convertible,manual,29,range-21-2,gasoline
+LOT-0325,2014 Subaru Outback,10500,86600,AWD,5,roomy,wagon,automatic,26,0,gasoline
+LOT-0326,2016 Toyota Corolla,7750,117900,FWD,5,small,sedan,automatic,32,1,gasoline
+LOT-0327,2011 Mazda MX-5 Miata,11250,70400,RWD,2,small,convertible,manual,24,2,gasoline
+LOT-0328,2015 Mazda CX-5,11350,104100,AWD,5,roomy,SUV,automatic,27,3,gasoline
+LOT-0329,2013 Honda Accord,8350,138000,FWD,5,small,sedan,manual,28,4,gasoline
+LOT-0330,2013 Subaru Forester,7300,145100,AWD,5,roomy,SUV,automatic,23,5,gasoline
+LOT-0331,2015 Ferrari F12,172100,117600,RWD,2,small,coupe,automatic,13,6,gasoline
+LOT-0332,2006 BMW M3 Convertible,10100,44500,RWD,4,small,convertible,automatic,16,15,gasoline
+LOT-0333,2010 Mitsubishi Endeavor AWD,10450,31400,AWD,5,roomy,SUV,automatic,17,18,gasoline
+LOT-0334,2019 Jaguar XE,16300,134500,RWD,5,small,sedan,automatic,36,20,gasoline
+LOT-0335,2000 Chevrolet Cavalier,10150,91600,FWD,5,small,sedan,manual,24,21,gasoline
+LOT-0336,2018 Ford Fusion FWD,16650,96900,FWD,5,small,sedan,automatic,25,22,gasoline
+LOT-0337,2018 Jaguar F-Pace,6300,188900,AWD,5,roomy,SUV,automatic,29,23,gasoline
+LOT-0338,2021 Toyota Corolla Hatchback,26000,152800,FWD,5,small,hatchback,automatic,35,30,gasoline
+LOT-0339,2016 Ford Focus FWD,23500,41200,FWD,5,small,sedan,automatic,30,36,gasoline
+LOT-0340,2021 Honda CR-V AWD,7600,70500,AWD,5,roomy,SUV,automatic,29,39,gasoline
+LOT-0341,2014 Subaru Outback,5650,203700,AWD,5,roomy,wagon,automatic,26,0-1,gasoline
+LOT-0342,2016 Toyota Corolla,10600,57100,FWD,5,small,sedan,automatic,32,1-1,gasoline
+LOT-0343,2011 Mazda MX-5 Miata,7050,148500,RWD,2,small,convertible,manual,24,2-1,gasoline
+LOT-0344,2015 Mazda CX-5,12600,78500,AWD,5,roomy,SUV,automatic,27,3-1,gasoline
+LOT-0345,2013 Honda Accord,6100,179000,FWD,5,small,sedan,manual,28,4-1,gasoline
+LOT-0346,2013 Subaru Forester,9800,91300,AWD,5,roomy,SUV,automatic,23,5-1,gasoline
+LOT-0347,2015 Ferrari F12,190100,81000,RWD,2,small,coupe,automatic,13,6-1,gasoline
+LOT-0348,2006 BMW M3 Convertible,7800,87800,RWD,4,small,convertible,automatic,16,15-1,gasoline
+LOT-0349,2010 Mitsubishi Endeavor AWD,8600,83700,AWD,5,roomy,SUV,automatic,17,18-1,gasoline
+LOT-0350,2019 Jaguar XE,17950,110800,RWD,5,small,sedan,automatic,36,20-1,gasoline
+LOT-0351,2000 Chevrolet Cavalier,10150,86600,FWD,5,small,sedan,manual,24,21-1,gasoline
+LOT-0352,2018 Ford Fusion FWD,13250,167100,FWD,5,small,sedan,automatic,25,22-1,gasoline
+LOT-0353,2018 Jaguar F-Pace,13650,36200,AWD,5,roomy,SUV,automatic,29,23-1,gasoline
+LOT-0354,2021 Toyota Corolla Hatchback,29600,103600,FWD,5,small,hatchback,automatic,35,30-1,gasoline
+LOT-0355,2016 Ford Focus FWD,17300,146400,FWD,5,small,sedan,automatic,30,36-1,gasoline
+LOT-0356,2021 Honda CR-V AWD,8650,40100,AWD,5,roomy,SUV,automatic,29,39-1,gasoline
+LOT-0357,2014 Subaru Outback,6200,187900,AWD,5,roomy,wagon,automatic,26,0-2,gasoline
+LOT-0358,2016 Toyota Corolla,4450,179700,FWD,5,small,sedan,automatic,32,1-2,gasoline
+LOT-0359,2011 Mazda MX-5 Miata,7850,142000,RWD,2,small,convertible,manual,24,2-2,gasoline
+LOT-0360,2015 Mazda CX-5,11850,94000,AWD,5,roomy,SUV,automatic,27,3-2,gasoline
+LOT-0361,2013 Honda Accord,8850,111800,FWD,5,small,sedan,manual,28,4-2,gasoline
+LOT-0362,2013 Subaru Forester,5300,206900,AWD,5,roomy,SUV,automatic,23,5-2,gasoline
+LOT-0363,2015 Ferrari F12,175300,116900,RWD,2,small,coupe,automatic,13,6-2,gasoline
+LOT-0364,2006 BMW M3 Convertible,6500,120100,RWD,4,small,convertible,automatic,16,15-2,gasoline
+LOT-0365,2010 Mitsubishi Endeavor AWD,6750,138200,AWD,5,roomy,SUV,automatic,17,18-2,gasoline
+LOT-0366,2019 Jaguar XE,19950,85300,RWD,5,small,sedan,automatic,36,20-2,gasoline
+LOT-0367,2000 Chevrolet Cavalier,7800,140300,FWD,5,small,sedan,manual,24,21-2,gasoline
+LOT-0368,2018 Ford Fusion FWD,18600,65100,FWD,5,small,sedan,automatic,25,22-2,gasoline
+LOT-0369,2018 Jaguar F-Pace,7100,149500,AWD,5,roomy,SUV,automatic,29,23-2,gasoline
+LOT-0370,2021 Toyota Corolla Hatchback,25100,128500,FWD,5,small,hatchback,automatic,35,30-2,gasoline
+LOT-0371,2016 Ford Focus FWD,19750,89700,FWD,5,small,sedan,automatic,30,36-2,gasoline
+LOT-0372,2021 Honda CR-V AWD,6950,68800,AWD,5,roomy,SUV,automatic,29,39-2,gasoline
+LOT-0373,2014 Subaru Outback,12150,57300,AWD,5,roomy,wagon,automatic,26,0-3,gasoline
+LOT-0374,2016 Toyota Corolla,5300,167600,FWD,5,small,sedan,automatic,32,1-3,gasoline
+LOT-0375,2011 Mazda MX-5 Miata,9750,97500,RWD,2,small,convertible,manual,24,2-3,gasoline
+LOT-0376,2015 Mazda CX-5,11000,110800,AWD,5,roomy,SUV,automatic,27,3-3,gasoline
+LOT-0377,2013 Honda Accord,10600,89100,FWD,5,small,sedan,manual,28,4-3,gasoline
+LOT-0378,2013 Subaru Forester,8950,111300,AWD,5,roomy,SUV,automatic,23,5-3,gasoline
+LOT-0379,2015 Ferrari F12,150150,156200,RWD,2,small,coupe,automatic,13,6-3,gasoline
+LOT-0380,2006 BMW M3 Convertible,10550,33600,RWD,4,small,convertible,automatic,16,15-3,gasoline
+LOT-0381,2010 Mitsubishi Endeavor AWD,8900,73000,AWD,5,roomy,SUV,automatic,17,18-3,gasoline
+LOT-0382,2019 Jaguar XE,18500,100000,RWD,5,small,sedan,automatic,36,20-3,gasoline
+LOT-0383,2000 Chevrolet Cavalier,9250,102800,FWD,5,small,sedan,manual,24,21-3,gasoline
+LOT-0384,2018 Ford Fusion FWD,15350,114500,FWD,5,small,sedan,automatic,25,22-3,gasoline
+LOT-0385,2018 Jaguar F-Pace,13600,37500,AWD,5,roomy,SUV,automatic,29,23-3,gasoline
+LOT-0386,2021 Toyota Corolla Hatchback,27650,102000,FWD,5,small,hatchback,automatic,35,30-3,gasoline
+LOT-0387,2016 Ford Focus FWD,22350,70400,FWD,5,small,sedan,automatic,30,36-3,gasoline
+LOT-0388,2021 Honda CR-V AWD,8450,34000,AWD,5,roomy,SUV,automatic,29,39-3,gasoline
+LOT-0389,2014 Subaru Outback,13150,39000,AWD,5,roomy,wagon,automatic,26,0-4,gasoline
+LOT-0390,2016 Toyota Corolla,12950,9800,FWD,5,small,sedan,automatic,32,1-4,gasoline
+LOT-0391,2011 Mazda MX-5 Miata,8100,138700,RWD,2,small,convertible,manual,24,2-4,gasoline
+LOT-0392,2015 Mazda CX-5,15100,31700,AWD,5,roomy,SUV,automatic,27,3-4,gasoline
+LOT-0393,2013 Honda Accord,7000,166000,FWD,5,small,sedan,manual,28,4-4,gasoline
+LOT-0394,2013 Subaru Forester,10400,90600,AWD,5,roomy,SUV,automatic,23,5-4,gasoline
+LOT-0395,2015 Ferrari F12,157250,146500,RWD,2,small,coupe,automatic,13,6-4,gasoline
+LOT-0396,2006 BMW M3 Convertible,7450,110100,RWD,4,small,convertible,automatic,16,15-4,gasoline
+LOT-0397,2010 Mitsubishi Endeavor AWD,8400,88500,AWD,5,roomy,SUV,automatic,17,18-4,gasoline
+LOT-0398,2019 Jaguar XE,15600,145000,RWD,5,small,sedan,automatic,36,20-4,gasoline
+LOT-0399,2000 Chevrolet Cavalier,10550,84000,FWD,5,small,sedan,manual,24,21-4,gasoline
+LOT-0400,2018 Ford Fusion FWD,17900,71700,FWD,5,small,sedan,automatic,25,22-4,gasoline
+LOT-0401,2018 Jaguar F-Pace,10900,89800,AWD,5,roomy,SUV,automatic,29,23-4,gasoline
+LOT-0402,2021 Toyota Corolla Hatchback,23250,154700,FWD,5,small,hatchback,automatic,35,30-4,gasoline
+LOT-0403,2016 Ford Focus FWD,20000,82700,FWD,5,small,sedan,automatic,30,36-4,gasoline
+LOT-0404,2021 Honda CR-V AWD,4950,108700,AWD,5,roomy,SUV,automatic,29,39-4,gasoline
+LOT-0405,2014 Subaru Outback,5950,192700,AWD,5,roomy,wagon,automatic,26,0-5,gasoline
+LOT-0406,2016 Toyota Corolla,10250,63900,FWD,5,small,sedan,automatic,32,1-5,gasoline
+LOT-0407,2011 Mazda MX-5 Miata,6400,161300,RWD,2,small,convertible,manual,24,2-5,gasoline
+LOT-0408,2015 Mazda CX-5,12700,75200,AWD,5,roomy,SUV,automatic,27,3-5,gasoline
+LOT-0409,2013 Honda Accord,8300,131900,FWD,5,small,sedan,manual,28,4-5,gasoline
+LOT-0410,2013 Subaru Forester,11150,75100,AWD,5,roomy,SUV,automatic,23,5-5,gasoline
+LOT-0411,2015 Ferrari F12,155900,126000,RWD,2,small,coupe,automatic,13,6-5,gasoline
+LOT-0412,2006 BMW M3 Convertible,7700,91700,RWD,4,small,convertible,automatic,16,15-5,gasoline
+LOT-0413,2010 Mitsubishi Endeavor AWD,5750,172100,AWD,5,roomy,SUV,automatic,17,18-5,gasoline
+LOT-0414,2019 Jaguar XE,20800,64600,RWD,5,small,sedan,automatic,36,20-5,gasoline
+LOT-0415,2000 Chevrolet Cavalier,12550,42800,FWD,5,small,sedan,manual,24,21-5,gasoline
+LOT-0416,2018 Ford Fusion FWD,11350,199500,FWD,5,small,sedan,automatic,25,22-5,gasoline
+LOT-0417,2018 Jaguar F-Pace,7950,139000,AWD,5,roomy,SUV,automatic,29,23-5,gasoline
+LOT-0418,2021 Toyota Corolla Hatchback,27900,138800,FWD,5,small,hatchback,automatic,35,30-5,gasoline
+LOT-0419,2016 Ford Focus FWD,16250,160500,FWD,5,small,sedan,automatic,30,36-5,gasoline
+LOT-0420,2021 Honda CR-V AWD,2900,156000,AWD,5,roomy,SUV,automatic,29,39-5,gasoline
+LOT-0421,2014 Subaru Outback,11750,66800,AWD,5,roomy,wagon,automatic,26,0-6,gasoline
+LOT-0422,2016 Toyota Corolla,4400,200700,FWD,5,small,sedan,automatic,32,1-6,gasoline
+LOT-0423,2011 Mazda MX-5 Miata,10850,76600,RWD,2,small,convertible,manual,24,2-6,gasoline
+LOT-0424,2015 Mazda CX-5,12600,77400,AWD,5,roomy,SUV,automatic,27,3-6,gasoline
+LOT-0425,2017 Chrysler Pacifica,14750,101100,FWD,7,roomy,van,automatic,22,range-0-0,gasoline
+LOT-0426,2017 Chrysler Pacifica,14650,98200,FWD,7,roomy,van,automatic,22,range-0-1,gasoline
+LOT-0427,2017 Chrysler Pacifica,15350,93800,FWD,7,roomy,van,automatic,22,range-0-2,gasoline
+LOT-0428,2022 Toyota Sienna,32850,78300,AWD,8,roomy,van,automatic,35,range-1-0,hybrid
+LOT-0429,2022 Toyota Sienna,34550,72100,AWD,8,roomy,van,automatic,35,range-1-1,hybrid
+LOT-0430,2022 Toyota Sienna,41500,21300,AWD,8,roomy,van,automatic,35,range-1-2,hybrid
+LOT-0431,2016 Ford Transit,19650,150800,RWD,12,roomy,van,automatic,15,range-2-0,gasoline
+LOT-0432,2016 Ford Transit,20500,145000,RWD,12,roomy,van,automatic,15,range-2-1,gasoline
+LOT-0433,2016 Ford Transit,20200,146000,RWD,12,roomy,van,automatic,15,range-2-2,gasoline
+LOT-0434,2014 Ford F-150,12800,171900,4WD,6,roomy,truck,automatic,17,range-3-0,gasoline
+LOT-0435,2014 Ford F-150,12800,169200,4WD,6,roomy,truck,automatic,17,range-3-1,gasoline
+LOT-0436,2014 Ford F-150,17200,102200,4WD,6,roomy,truck,automatic,17,range-3-2,gasoline
+LOT-0437,2021 Toyota Tacoma,30950,62500,4WD,5,roomy,truck,automatic,20,range-4-0,gasoline
+LOT-0438,2023 Rivian R1T,51400,33000,AWD,5,roomy,truck,automatic,73,range-5-0,electric
+LOT-0439,2023 Rivian R1T,57200,5800,AWD,5,roomy,truck,automatic,73,range-5-1,electric
+LOT-0440,2023 Rivian R1T,57950,500,AWD,5,roomy,truck,automatic,73,range-5-2,electric
+LOT-0441,2020 Nissan Leaf,9050,77100,FWD,5,small,hatchback,automatic,108,range-6-0,electric
+LOT-0442,2020 Nissan Leaf,9250,67300,FWD,5,small,hatchback,automatic,108,range-6-1,electric
+LOT-0443,2020 Nissan Leaf,9400,68200,FWD,5,small,hatchback,automatic,108,range-6-2,electric
+LOT-0444,2022 Tesla Model 3,19900,74600,RWD,5,small,sedan,automatic,132,range-7-0,electric
+LOT-0445,2022 Tesla Model 3,17850,100300,RWD,5,small,sedan,automatic,132,range-7-1,electric
+LOT-0446,2015 Toyota Prius,8800,130000,FWD,5,small,hatchback,automatic,50,range-8-0,hybrid
+LOT-0447,2015 Toyota Prius,9300,127100,FWD,5,small,hatchback,automatic,50,range-8-1,hybrid
+LOT-0448,2015 Toyota Prius,9250,111300,FWD,5,small,hatchback,automatic,50,range-8-2,hybrid
+LOT-0449,2018 Chevrolet Volt,14600,66200,FWD,5,small,hatchback,automatic,42,range-9-0,plug-in hybrid
+LOT-0450,2018 Chevrolet Volt,11250,126300,FWD,5,small,hatchback,automatic,42,range-9-1,plug-in hybrid
+LOT-0451,2015 Jeep Wrangler,15000,126500,4WD,4,roomy,SUV,manual,18,range-10-0,gasoline
+LOT-0452,2015 Jeep Wrangler,15600,118400,4WD,4,roomy,SUV,manual,18,range-10-1,gasoline
+LOT-0453,2015 Jeep Wrangler,14950,125500,4WD,4,roomy,SUV,manual,18,range-10-2,gasoline
+LOT-0454,2018 Chevrolet Suburban,22850,102100,4WD,8,roomy,SUV,automatic,18,range-11-0,gasoline
+LOT-0455,2018 Chevrolet Suburban,18550,153000,4WD,8,roomy,SUV,automatic,18,range-11-1,gasoline
+LOT-0456,2018 Chevrolet Suburban,22500,106500,4WD,8,roomy,SUV,automatic,18,range-11-2,gasoline
+LOT-0457,1999 Toyota Camry,2250,209500,FWD,5,small,sedan,automatic,23,range-12-0,gasoline
+LOT-0458,1999 Toyota Camry,2700,179800,FWD,5,small,sedan,automatic,23,range-12-1,gasoline
+LOT-0459,1999 Toyota Camry,1750,217900,FWD,5,small,sedan,automatic,23,range-12-2,gasoline
+LOT-0460,2013 Honda Fit,7100,114400,FWD,5,small,hatchback,manual,29,range-13-0,gasoline
+LOT-0461,2013 Honda Fit,6100,124200,FWD,5,small,hatchback,manual,29,range-13-1,gasoline
+LOT-0462,2013 Honda Fit,4950,185100,FWD,5,small,hatchback,manual,29,range-13-2,gasoline
+LOT-0463,2022 Porsche Taycan,60900,34200,AWD,4,small,sedan,automatic,79,range-14-0,electric
+LOT-0464,2022 Porsche Taycan,68350,14900,AWD,4,small,sedan,automatic,79,range-14-1,electric
+LOT-0465,2022 Porsche Taycan,56050,54800,AWD,4,small,sedan,automatic,79,range-14-2,electric
+LOT-0466,1967 Ford Mustang,39750,59500,RWD,4,small,coupe,manual,14,range-15-0,gasoline
+LOT-0467,1967 Ford Mustang,36850,79500,RWD,4,small,coupe,manual,14,range-15-1,gasoline
+LOT-0468,1967 Ford Mustang,38700,67300,RWD,4,small,coupe,manual,14,range-15-2,gasoline
+LOT-0469,2019 Ford Mustang,29050,34700,RWD,4,small,coupe,manual,18,range-16-0,gasoline
+LOT-0470,2019 Ford Mustang,25450,69700,RWD,4,small,coupe,manual,18,range-16-1,gasoline
+LOT-0471,2019 Ford Mustang,24700,73900,RWD,4,small,coupe,manual,18,range-16-2,gasoline
+LOT-0472,2022 Porsche 911,109350,16200,RWD,4,small,coupe,automatic,20,range-17-0,gasoline
+LOT-0473,2022 Porsche 911,119550,3800,RWD,4,small,coupe,automatic,20,range-17-1,gasoline
+LOT-0474,2022 Porsche 911,112000,10800,RWD,4,small,coupe,automatic,20,range-17-2,gasoline
+LOT-0475,2021 Lexus LC,59050,63400,RWD,4,small,convertible,automatic,18,range-18-0,gasoline
+LOT-0476,2021 Lexus LC,71550,29500,RWD,4,small,convertible,automatic,18,range-18-1,gasoline
+LOT-0477,2021 Lexus LC,63700,43500,RWD,4,small,convertible,automatic,18,range-18-2,gasoline
+LOT-0478,2024 Kia EV9,42500,32800,AWD,7,roomy,SUV,automatic,83,range-19-0,electric
+LOT-0479,2024 Kia EV9,46700,8200,AWD,7,roomy,SUV,automatic,83,range-19-1,electric
+LOT-0480,2024 Kia EV9,47250,1400,AWD,7,roomy,SUV,automatic,83,range-19-2,electric
+LOT-0481,2018 Volkswagen Golf,14400,101700,AWD,5,roomy,wagon,manual,24,range-20-0,gasoline
+LOT-0482,2018 Volkswagen Golf,13750,109900,AWD,5,roomy,wagon,manual,24,range-20-1,gasoline
+LOT-0483,2018 Volkswagen Golf,14750,95800,AWD,5,roomy,wagon,manual,24,range-20-2,gasoline
+LOT-0484,2020 Mazda MX-5,21950,30900,RWD,2,small,convertible,manual,29,range-21-0,gasoline
+LOT-0485,2020 Mazda MX-5,19300,60900,RWD,2,small,convertible,manual,29,range-21-1,gasoline
+LOT-0486,2020 Mazda MX-5,23600,12200,RWD,2,small,convertible,manual,29,range-21-2,gasoline
+LOT-0487,2014 Subaru Outback,9350,115300,AWD,5,roomy,wagon,automatic,26,0,gasoline
+LOT-0488,2016 Toyota Corolla,7650,120700,FWD,5,small,sedan,automatic,32,1,gasoline
+LOT-0489,2011 Mazda MX-5 Miata,10200,94000,RWD,2,small,convertible,manual,24,2,gasoline
+LOT-0490,2015 Mazda CX-5,12800,74500,AWD,5,roomy,SUV,automatic,27,3,gasoline
+LOT-0491,2013 Honda Accord,8450,136000,FWD,5,small,sedan,manual,28,4,gasoline
+LOT-0492,2013 Subaru Forester,6450,174800,AWD,5,roomy,SUV,automatic,23,5,gasoline
+LOT-0493,2015 Ferrari F12,149050,151800,RWD,2,small,coupe,automatic,13,6,gasoline
+LOT-0494,2006 BMW M3 Convertible,8150,94500,RWD,4,small,convertible,automatic,16,15,gasoline
+LOT-0495,2010 Mitsubishi Endeavor AWD,10350,33500,AWD,5,roomy,SUV,automatic,17,18,gasoline
+LOT-0496,2019 Jaguar XE,15200,151700,RWD,5,small,sedan,automatic,36,20,gasoline
+LOT-0497,2000 Chevrolet Cavalier,12500,42600,FWD,5,small,sedan,manual,24,21,gasoline
+LOT-0498,2018 Ford Fusion FWD,15300,116700,FWD,5,small,sedan,automatic,25,22,gasoline
+LOT-0499,2018 Jaguar F-Pace,7250,155100,AWD,5,roomy,SUV,automatic,29,23,gasoline
+LOT-0500,2021 Toyota Corolla Hatchback,27250,140700,FWD,5,small,hatchback,automatic,35,30,gasoline
+LOT-0501,2016 Ford Focus FWD,22350,53700,FWD,5,small,sedan,automatic,30,36,gasoline
+LOT-0502,2021 Honda CR-V AWD,8450,47400,AWD,5,roomy,SUV,automatic,29,39,gasoline
+LOT-0503,2014 Subaru Outback,6550,172400,AWD,5,roomy,wagon,automatic,26,0-1,gasoline
+LOT-0504,2016 Toyota Corolla,10350,62500,FWD,5,small,sedan,automatic,32,1-1,gasoline
+LOT-0505,2011 Mazda MX-5 Miata,6450,170100,RWD,2,small,convertible,manual,24,2-1,gasoline
+LOT-0506,2015 Mazda CX-5,10500,120800,AWD,5,roomy,SUV,automatic,27,3-1,gasoline
+LOT-0507,2013 Honda Accord,6000,183300,FWD,5,small,sedan,manual,28,4-1,gasoline
+LOT-0508,2013 Subaru Forester,9200,108200,AWD,5,roomy,SUV,automatic,23,5-1,gasoline
+LOT-0509,2015 Ferrari F12,159850,121800,RWD,2,small,coupe,automatic,13,6-1,gasoline
+LOT-0510,2006 BMW M3 Convertible,6700,123800,RWD,4,small,convertible,automatic,16,15-1,gasoline
+LOT-0511,2010 Mitsubishi Endeavor AWD,8650,82000,AWD,5,roomy,SUV,automatic,17,18-1,gasoline
+LOT-0512,2019 Jaguar XE,13750,174400,RWD,5,small,sedan,automatic,36,20-1,gasoline
+LOT-0513,2000 Chevrolet Cavalier,9800,95100,FWD,5,small,sedan,manual,24,21-1,gasoline
+LOT-0514,2018 Ford Fusion FWD,11400,201700,FWD,5,small,sedan,automatic,25,22-1,gasoline
+LOT-0515,2018 Jaguar F-Pace,12050,65800,AWD,5,roomy,SUV,automatic,29,23-1,gasoline
+LOT-0516,2021 Toyota Corolla Hatchback,26300,133600,FWD,5,small,hatchback,automatic,35,30-1,gasoline
+LOT-0517,2016 Ford Focus FWD,19300,119000,FWD,5,small,sedan,automatic,30,36-1,gasoline
+LOT-0518,2021 Honda CR-V AWD,7650,68100,AWD,5,roomy,SUV,automatic,29,39-1,gasoline
+LOT-0519,2014 Subaru Outback,7850,131900,AWD,5,roomy,wagon,automatic,26,0-2,gasoline
+LOT-0520,2016 Toyota Corolla,4850,156100,FWD,5,small,sedan,automatic,32,1-2,gasoline
+LOT-0521,2011 Mazda MX-5 Miata,6850,171300,RWD,2,small,convertible,manual,24,2-2,gasoline
+LOT-0522,2015 Mazda CX-5,11500,101200,AWD,5,roomy,SUV,automatic,27,3-2,gasoline
+LOT-0523,2013 Honda Accord,6650,180000,FWD,5,small,sedan,manual,28,4-2,gasoline
+LOT-0524,2013 Subaru Forester,6500,160500,AWD,5,roomy,SUV,automatic,23,5-2,gasoline
+LOT-0525,2015 Ferrari F12,137250,175800,RWD,2,small,coupe,automatic,13,6-2,gasoline
+LOT-0526,2006 BMW M3 Convertible,6650,114300,RWD,4,small,convertible,automatic,16,15-2,gasoline
+LOT-0527,2010 Mitsubishi Endeavor AWD,8500,83800,AWD,5,roomy,SUV,automatic,17,18-2,gasoline
+LOT-0528,2019 Jaguar XE,16000,138600,RWD,5,small,sedan,automatic,36,20-2,gasoline
+LOT-0529,2000 Chevrolet Cavalier,7800,141500,FWD,5,small,sedan,manual,24,21-2,gasoline
+LOT-0530,2018 Ford Fusion FWD,15450,107000,FWD,5,small,sedan,automatic,25,22-2,gasoline
+LOT-0531,2018 Jaguar F-Pace,5500,211700,AWD,5,roomy,SUV,automatic,29,23-2,gasoline
+LOT-0532,2021 Toyota Corolla Hatchback,28700,97400,FWD,5,small,hatchback,automatic,35,30-2,gasoline
+LOT-0533,2016 Ford Focus FWD,21600,68100,FWD,5,small,sedan,automatic,30,36-2,gasoline
+LOT-0534,2021 Honda CR-V AWD,6350,90500,AWD,5,roomy,SUV,automatic,29,39-2,gasoline
+LOT-0535,2014 Subaru Outback,12250,55100,AWD,5,roomy,wagon,automatic,26,0-3,gasoline
+LOT-0536,2016 Toyota Corolla,6050,133100,FWD,5,small,sedan,automatic,32,1-3,gasoline
+LOT-0537,2011 Mazda MX-5 Miata,9300,109300,RWD,2,small,convertible,manual,24,2-3,gasoline
+LOT-0538,2015 Mazda CX-5,10850,113700,AWD,5,roomy,SUV,automatic,27,3-3,gasoline
+LOT-0539,2013 Honda Accord,13000,39600,FWD,5,small,sedan,manual,28,4-3,gasoline
+LOT-0540,2013 Subaru Forester,7400,157000,AWD,5,roomy,SUV,automatic,23,5-3,gasoline
+LOT-0541,2015 Ferrari F12,168050,128100,RWD,2,small,coupe,automatic,13,6-3,gasoline
+LOT-0542,2006 BMW M3 Convertible,9050,70600,RWD,4,small,convertible,automatic,16,15-3,gasoline
+LOT-0543,2010 Mitsubishi Endeavor AWD,9600,54300,AWD,5,roomy,SUV,automatic,17,18-3,gasoline
+LOT-0544,2019 Jaguar XE,20100,81600,RWD,5,small,sedan,automatic,36,20-3,gasoline
+LOT-0545,2000 Chevrolet Cavalier,9300,101600,FWD,5,small,sedan,manual,24,21-3,gasoline
+LOT-0546,2018 Ford Fusion FWD,15700,109200,FWD,5,small,sedan,automatic,25,22-3,gasoline
+LOT-0547,2018 Jaguar F-Pace,12000,67300,AWD,5,roomy,SUV,automatic,29,23-3,gasoline
+LOT-0548,2021 Toyota Corolla Hatchback,28950,90700,FWD,5,small,hatchback,automatic,35,30-3,gasoline
+LOT-0549,2016 Ford Focus FWD,18650,115900,FWD,5,small,sedan,automatic,30,36-3,gasoline
+LOT-0550,2021 Honda CR-V AWD,8100,46200,AWD,5,roomy,SUV,automatic,29,39-3,gasoline
+LOT-0551,2014 Subaru Outback,12500,51300,AWD,5,roomy,wagon,automatic,26,0-4,gasoline
+LOT-0552,2016 Toyota Corolla,10200,65600,FWD,5,small,sedan,automatic,32,1-4,gasoline
+LOT-0553,2011 Mazda MX-5 Miata,8900,115300,RWD,2,small,convertible,manual,24,2-4,gasoline
+LOT-0554,2015 Mazda CX-5,14200,47300,AWD,5,roomy,SUV,automatic,27,3-4,gasoline
+LOT-0555,2013 Honda Accord,7300,155600,FWD,5,small,sedan,manual,28,4-4,gasoline
+LOT-0556,2013 Subaru Forester,11150,73900,AWD,5,roomy,SUV,automatic,23,5-4,gasoline
+LOT-0557,2015 Ferrari F12,134700,182100,RWD,2,small,coupe,automatic,13,6-4,gasoline
+LOT-0558,2006 BMW M3 Convertible,9550,52700,RWD,4,small,convertible,automatic,16,15-4,gasoline
+LOT-0559,2010 Mitsubishi Endeavor AWD,8500,85900,AWD,5,roomy,SUV,automatic,17,18-4,gasoline
+LOT-0560,2019 Jaguar XE,13500,178400,RWD,5,small,sedan,automatic,36,20-4,gasoline
+LOT-0561,2000 Chevrolet Cavalier,10950,74700,FWD,5,small,sedan,manual,24,21-4,gasoline
+LOT-0562,2018 Ford Fusion FWD,17400,78300,FWD,5,small,sedan,automatic,25,22-4,gasoline
+LOT-0563,2018 Jaguar F-Pace,10050,108300,AWD,5,roomy,SUV,automatic,29,23-4,gasoline
+LOT-0564,2021 Toyota Corolla Hatchback,25000,138900,FWD,5,small,hatchback,automatic,35,30-4,gasoline
+LOT-0565,2016 Ford Focus FWD,20500,77100,FWD,5,small,sedan,automatic,30,36-4,gasoline
+LOT-0566,2021 Honda CR-V AWD,5250,93200,AWD,5,roomy,SUV,automatic,29,39-4,gasoline
+LOT-0567,2014 Subaru Outback,5600,204500,AWD,5,roomy,wagon,automatic,26,0-5,gasoline
+LOT-0568,2016 Toyota Corolla,10250,63600,FWD,5,small,sedan,automatic,32,1-5,gasoline
+LOT-0569,2011 Mazda MX-5 Miata,6300,164300,RWD,2,small,convertible,manual,24,2-5,gasoline
+LOT-0570,2015 Mazda CX-5,11200,107000,AWD,5,roomy,SUV,automatic,27,3-5,gasoline
+LOT-0571,2013 Honda Accord,7550,153900,FWD,5,small,sedan,manual,28,4-5,gasoline
+LOT-0572,2013 Subaru Forester,11350,70400,AWD,5,roomy,SUV,automatic,23,5-5,gasoline
+LOT-0573,2015 Ferrari F12,179000,95200,RWD,2,small,coupe,automatic,13,6-5,gasoline
+LOT-0574,2006 BMW M3 Convertible,7300,104600,RWD,4,small,convertible,automatic,16,15-5,gasoline
+LOT-0575,2010 Mitsubishi Endeavor AWD,7050,125700,AWD,5,roomy,SUV,automatic,17,18-5,gasoline
+LOT-0576,2019 Jaguar XE,23950,30900,RWD,5,small,sedan,automatic,36,20-5,gasoline
+LOT-0577,2000 Chevrolet Cavalier,13700,20500,FWD,5,small,sedan,manual,24,21-5,gasoline
+LOT-0578,2018 Ford Fusion FWD,13700,157200,FWD,5,small,sedan,automatic,25,22-5,gasoline
+LOT-0579,2018 Jaguar F-Pace,6850,176200,AWD,5,roomy,SUV,automatic,29,23-5,gasoline
+LOT-0580,2021 Toyota Corolla Hatchback,24600,171400,FWD,5,small,hatchback,automatic,35,30-5,gasoline
+LOT-0581,2016 Ford Focus FWD,18650,127600,FWD,5,small,sedan,automatic,30,36-5,gasoline
+LOT-0582,2021 Honda CR-V AWD,2900,157800,AWD,5,roomy,SUV,automatic,29,39-5,gasoline
+LOT-0583,2014 Subaru Outback,13100,40200,AWD,5,roomy,wagon,automatic,26,0-6,gasoline
+LOT-0584,2016 Toyota Corolla,5050,170300,FWD,5,small,sedan,automatic,32,1-6,gasoline
+LOT-0585,2011 Mazda MX-5 Miata,10400,87300,RWD,2,small,convertible,manual,24,2-6,gasoline
+LOT-0586,2015 Mazda CX-5,10450,123300,AWD,5,roomy,SUV,automatic,27,3-6,gasoline
+LOT-0587,2017 Chrysler Pacifica,13650,119000,FWD,7,roomy,van,automatic,22,range-0-0,gasoline
+LOT-0588,2017 Chrysler Pacifica,11800,148100,FWD,7,roomy,van,automatic,22,range-0-1,gasoline
+LOT-0589,2017 Chrysler Pacifica,13050,130300,FWD,7,roomy,van,automatic,22,range-0-2,gasoline
+LOT-0590,2022 Toyota Sienna,32000,83800,AWD,8,roomy,van,automatic,35,range-1-0,hybrid
+LOT-0591,2022 Toyota Sienna,31400,93200,AWD,8,roomy,van,automatic,35,range-1-1,hybrid
+LOT-0592,2022 Toyota Sienna,36850,51400,AWD,8,roomy,van,automatic,35,range-1-2,hybrid
+LOT-0593,2016 Ford Transit,24650,98900,RWD,12,roomy,van,automatic,15,range-2-0,gasoline
+LOT-0594,2016 Ford Transit,23000,117900,RWD,12,roomy,van,automatic,15,range-2-1,gasoline
+LOT-0595,2016 Ford Transit,23500,110800,RWD,12,roomy,van,automatic,15,range-2-2,gasoline
+LOT-0596,2014 Ford F-150,13650,158200,4WD,6,roomy,truck,automatic,17,range-3-0,gasoline
+LOT-0597,2014 Ford F-150,12800,169100,4WD,6,roomy,truck,automatic,17,range-3-1,gasoline
+LOT-0598,2014 Ford F-150,13500,161000,4WD,6,roomy,truck,automatic,17,range-3-2,gasoline
+LOT-0599,2021 Toyota Tacoma,32700,49000,4WD,5,roomy,truck,automatic,20,range-4-0,gasoline
+LOT-0600,2023 Rivian R1T,50300,38300,AWD,5,roomy,truck,automatic,73,range-5-0,electric
+LOT-0601,2023 Rivian R1T,51100,34500,AWD,5,roomy,truck,automatic,73,range-5-1,electric
+LOT-0602,2023 Rivian R1T,57950,500,AWD,5,roomy,truck,automatic,73,range-5-2,electric
+LOT-0603,2020 Nissan Leaf,9650,63600,FWD,5,small,hatchback,automatic,108,range-6-0,electric
+LOT-0604,2020 Nissan Leaf,10100,46200,FWD,5,small,hatchback,automatic,108,range-6-1,electric
+LOT-0605,2020 Nissan Leaf,11250,24600,FWD,5,small,hatchback,automatic,108,range-6-2,electric
+LOT-0606,2022 Tesla Model 3,23350,36400,RWD,5,small,sedan,automatic,132,range-7-0,electric
+LOT-0607,2022 Tesla Model 3,21600,56600,RWD,5,small,sedan,automatic,132,range-7-1,electric
+LOT-0608,2015 Toyota Prius,8850,129300,FWD,5,small,hatchback,automatic,50,range-8-0,hybrid
+LOT-0609,2015 Toyota Prius,8250,153300,FWD,5,small,hatchback,automatic,50,range-8-1,hybrid
+LOT-0610,2015 Toyota Prius,9550,103700,FWD,5,small,hatchback,automatic,50,range-8-2,hybrid
+LOT-0611,2018 Chevrolet Volt,14200,73600,FWD,5,small,hatchback,automatic,42,range-9-0,plug-in hybrid
+LOT-0612,2018 Chevrolet Volt,13500,83300,FWD,5,small,hatchback,automatic,42,range-9-1,plug-in hybrid
+LOT-0613,2015 Jeep Wrangler,16900,98200,4WD,4,roomy,SUV,manual,18,range-10-0,gasoline
+LOT-0614,2015 Jeep Wrangler,19050,69000,4WD,4,roomy,SUV,manual,18,range-10-1,gasoline
+LOT-0615,2015 Jeep Wrangler,17300,88800,4WD,4,roomy,SUV,manual,18,range-10-2,gasoline
+LOT-0616,2018 Chevrolet Suburban,23750,92100,4WD,8,roomy,SUV,automatic,18,range-11-0,gasoline
+LOT-0617,2018 Chevrolet Suburban,22150,110700,4WD,8,roomy,SUV,automatic,18,range-11-1,gasoline
+LOT-0618,2018 Chevrolet Suburban,22700,104100,4WD,8,roomy,SUV,automatic,18,range-11-2,gasoline
+LOT-0619,1999 Toyota Camry,2100,224600,FWD,5,small,sedan,automatic,23,range-12-0,gasoline
+LOT-0620,1999 Toyota Camry,2200,229300,FWD,5,small,sedan,automatic,23,range-12-1,gasoline
+LOT-0621,1999 Toyota Camry,1650,227200,FWD,5,small,sedan,automatic,23,range-12-2,gasoline
+LOT-0622,2013 Honda Fit,6200,149000,FWD,5,small,hatchback,manual,29,range-13-0,gasoline
+LOT-0623,2013 Honda Fit,5650,145000,FWD,5,small,hatchback,manual,29,range-13-1,gasoline
+LOT-0624,2013 Honda Fit,6300,129200,FWD,5,small,hatchback,manual,29,range-13-2,gasoline
+LOT-0625,2022 Porsche Taycan,68900,3000,AWD,4,small,sedan,automatic,79,range-14-0,electric
+LOT-0626,2022 Porsche Taycan,53750,72700,AWD,4,small,sedan,automatic,79,range-14-1,electric
+LOT-0627,2022 Porsche Taycan,57300,49900,AWD,4,small,sedan,automatic,79,range-14-2,electric
+LOT-0628,1967 Ford Mustang,33950,97800,RWD,4,small,coupe,manual,14,range-15-0,gasoline
+LOT-0629,1967 Ford Mustang,41550,48500,RWD,4,small,coupe,manual,14,range-15-1,gasoline
+LOT-0630,1967 Ford Mustang,31750,113200,RWD,4,small,coupe,manual,14,range-15-2,gasoline
+LOT-0631,2019 Ford Mustang,24800,74300,RWD,4,small,coupe,manual,18,range-16-0,gasoline
+LOT-0632,2019 Ford Mustang,28350,42200,RWD,4,small,coupe,manual,18,range-16-1,gasoline
+LOT-0633,2019 Ford Mustang,27050,52500,RWD,4,small,coupe,manual,18,range-16-2,gasoline
+LOT-0634,2022 Porsche 911,98850,39400,RWD,4,small,coupe,automatic,20,range-17-0,gasoline
+LOT-0635,2022 Porsche 911,118100,7100,RWD,4,small,coupe,automatic,20,range-17-1,gasoline
+LOT-0636,2022 Porsche 911,110200,14700,RWD,4,small,coupe,automatic,20,range-17-2,gasoline
+LOT-0637,2021 Lexus LC,67600,32900,RWD,4,small,convertible,automatic,18,range-18-0,gasoline
+LOT-0638,2021 Lexus LC,58500,77000,RWD,4,small,convertible,automatic,18,range-18-1,gasoline
+LOT-0639,2021 Lexus LC,75150,2900,RWD,4,small,convertible,automatic,18,range-18-2,gasoline
+LOT-0640,2024 Kia EV9,41950,35700,AWD,7,roomy,SUV,automatic,83,range-19-0,electric
+LOT-0641,2024 Kia EV9,46350,10100,AWD,7,roomy,SUV,automatic,83,range-19-1,electric
+LOT-0642,2024 Kia EV9,45850,9000,AWD,7,roomy,SUV,automatic,83,range-19-2,electric
+LOT-0643,2018 Volkswagen Golf,16350,69600,AWD,5,roomy,wagon,manual,24,range-20-0,gasoline
+LOT-0644,2018 Volkswagen Golf,13800,109200,AWD,5,roomy,wagon,manual,24,range-20-1,gasoline
+LOT-0645,2018 Volkswagen Golf,16050,73500,AWD,5,roomy,wagon,manual,24,range-20-2,gasoline
+LOT-0646,2020 Mazda MX-5,23300,15900,RWD,2,small,convertible,manual,29,range-21-0,gasoline
+LOT-0647,2020 Mazda MX-5,23200,16900,RWD,2,small,convertible,manual,29,range-21-1,gasoline
+LOT-0648,2020 Mazda MX-5,20800,44000,RWD,2,small,convertible,manual,29,range-21-2,gasoline
+LOT-0649,2014 Subaru Outback,9200,119400,AWD,5,roomy,wagon,automatic,26,0,gasoline
+LOT-0650,2016 Toyota Corolla,7500,125900,FWD,5,small,sedan,automatic,32,1,gasoline
+LOT-0651,2011 Mazda MX-5 Miata,10450,88400,RWD,2,small,convertible,manual,24,2,gasoline
+LOT-0652,2015 Mazda CX-5,11550,99800,AWD,5,roomy,SUV,automatic,27,3,gasoline
+LOT-0653,2013 Honda Accord,9350,112100,FWD,5,small,sedan,manual,28,4,gasoline
+LOT-0654,2013 Subaru Forester,7150,150200,AWD,5,roomy,SUV,automatic,23,5,gasoline
+LOT-0655,2015 Ferrari F12,169400,121600,RWD,2,small,coupe,automatic,13,6,gasoline
+LOT-0656,2006 BMW M3 Convertible,9850,50200,RWD,4,small,convertible,automatic,16,15,gasoline
+LOT-0657,2010 Mitsubishi Endeavor AWD,9150,63000,AWD,5,roomy,SUV,automatic,17,18,gasoline
+LOT-0658,2019 Jaguar XE,17200,120700,RWD,5,small,sedan,automatic,36,20,gasoline
+LOT-0659,2000 Chevrolet Cavalier,12600,39900,FWD,5,small,sedan,manual,24,21,gasoline
+LOT-0660,2018 Ford Fusion FWD,18000,77600,FWD,5,small,sedan,automatic,25,22,gasoline
+LOT-0661,2018 Jaguar F-Pace,7200,157100,AWD,5,roomy,SUV,automatic,29,23,gasoline
+LOT-0662,2021 Toyota Corolla Hatchback,21700,194200,FWD,5,small,hatchback,automatic,35,30,gasoline
+LOT-0663,2016 Ford Focus FWD,19400,86200,FWD,5,small,sedan,automatic,30,36,gasoline
+LOT-0664,2021 Honda CR-V AWD,8750,39600,AWD,5,roomy,SUV,automatic,29,39,gasoline
+LOT-0665,2014 Subaru Outback,7100,152100,AWD,5,roomy,wagon,automatic,26,0-1,gasoline
+LOT-0666,2016 Toyota Corolla,10750,54600,FWD,5,small,sedan,automatic,32,1-1,gasoline
+LOT-0667,2011 Mazda MX-5 Miata,7150,144400,RWD,2,small,convertible,manual,24,2-1,gasoline
+LOT-0668,2015 Mazda CX-5,12550,79700,AWD,5,roomy,SUV,automatic,27,3-1,gasoline
+LOT-0669,2013 Honda Accord,7000,144000,FWD,5,small,sedan,manual,28,4-1,gasoline
+LOT-0670,2013 Subaru Forester,8900,115600,AWD,5,roomy,SUV,automatic,23,5-1,gasoline
+LOT-0671,2015 Ferrari F12,196850,71900,RWD,2,small,coupe,automatic,13,6-1,gasoline
+LOT-0672,2006 BMW M3 Convertible,7900,83600,RWD,4,small,convertible,automatic,16,15-1,gasoline
+LOT-0673,2010 Mitsubishi Endeavor AWD,7700,108900,AWD,5,roomy,SUV,automatic,17,18-1,gasoline
+LOT-0674,2019 Jaguar XE,16900,126700,RWD,5,small,sedan,automatic,36,20-1,gasoline
+LOT-0675,2000 Chevrolet Cavalier,9700,98100,FWD,5,small,sedan,manual,24,21-1,gasoline
+LOT-0676,2018 Ford Fusion FWD,11250,204800,FWD,5,small,sedan,automatic,25,22-1,gasoline
+LOT-0677,2018 Jaguar F-Pace,12850,50600,AWD,5,roomy,SUV,automatic,29,23-1,gasoline
+LOT-0678,2021 Toyota Corolla Hatchback,27650,121200,FWD,5,small,hatchback,automatic,35,30-1,gasoline
+LOT-0679,2016 Ford Focus FWD,20350,104700,FWD,5,small,sedan,automatic,30,36-1,gasoline
+LOT-0680,2021 Honda CR-V AWD,9650,11400,AWD,5,roomy,SUV,automatic,29,39-1,gasoline
+LOT-0681,2014 Subaru Outback,7250,152800,AWD,5,roomy,wagon,automatic,26,0-2,gasoline
+LOT-0682,2016 Toyota Corolla,4100,197500,FWD,5,small,sedan,automatic,32,1-2,gasoline
+LOT-0683,2011 Mazda MX-5 Miata,8750,114600,RWD,2,small,convertible,manual,24,2-2,gasoline
+LOT-0684,2015 Mazda CX-5,12300,85000,AWD,5,roomy,SUV,automatic,27,3-2,gasoline
+LOT-0685,2013 Honda Accord,6650,179700,FWD,5,small,sedan,manual,28,4-2,gasoline
+LOT-0686,2013 Subaru Forester,6500,159700,AWD,5,roomy,SUV,automatic,23,5-2,gasoline
+LOT-0687,2015 Ferrari F12,176950,114300,RWD,2,small,coupe,automatic,13,6-2,gasoline
+LOT-0688,2006 BMW M3 Convertible,7450,85400,RWD,4,small,convertible,automatic,16,15-2,gasoline
+LOT-0689,2010 Mitsubishi Endeavor AWD,7750,107500,AWD,5,roomy,SUV,automatic,17,18-2,gasoline
+LOT-0690,2019 Jaguar XE,15250,148300,RWD,5,small,sedan,automatic,36,20-2,gasoline
+LOT-0691,2000 Chevrolet Cavalier,8500,120000,FWD,5,small,sedan,manual,24,21-2,gasoline
+LOT-0692,2018 Ford Fusion FWD,19400,53900,FWD,5,small,sedan,automatic,25,22-2,gasoline
+LOT-0693,2018 Jaguar F-Pace,5850,196700,AWD,5,roomy,SUV,automatic,29,23-2,gasoline
+LOT-0694,2021 Toyota Corolla Hatchback,31250,75200,FWD,5,small,hatchback,automatic,35,30-2,gasoline
+LOT-0695,2016 Ford Focus FWD,22950,53000,FWD,5,small,sedan,automatic,30,36-2,gasoline
+LOT-0696,2021 Honda CR-V AWD,5850,109300,AWD,5,roomy,SUV,automatic,29,39-2,gasoline
+LOT-0697,2014 Subaru Outback,13500,32800,AWD,5,roomy,wagon,automatic,26,0-3,gasoline
+LOT-0698,2016 Toyota Corolla,5950,137500,FWD,5,small,sedan,automatic,32,1-3,gasoline
+LOT-0699,2011 Mazda MX-5 Miata,9450,104900,RWD,2,small,convertible,manual,24,2-3,gasoline
+LOT-0700,2015 Mazda CX-5,11900,92900,AWD,5,roomy,SUV,automatic,27,3-3,gasoline
+LOT-0701,2013 Honda Accord,10500,90900,FWD,5,small,sedan,manual,28,4-3,gasoline
+LOT-0702,2013 Subaru Forester,7150,163200,AWD,5,roomy,SUV,automatic,23,5-3,gasoline
+LOT-0703,2015 Ferrari F12,156200,146700,RWD,2,small,coupe,automatic,13,6-3,gasoline
+LOT-0704,2006 BMW M3 Convertible,9150,69000,RWD,4,small,convertible,automatic,16,15-3,gasoline
+LOT-0705,2010 Mitsubishi Endeavor AWD,10250,38200,AWD,5,roomy,SUV,automatic,17,18-3,gasoline
+LOT-0706,2019 Jaguar XE,21850,60700,RWD,5,small,sedan,automatic,36,20-3,gasoline
+LOT-0707,2000 Chevrolet Cavalier,9400,98400,FWD,5,small,sedan,manual,24,21-3,gasoline
+LOT-0708,2018 Ford Fusion FWD,16050,104100,FWD,5,small,sedan,automatic,25,22-3,gasoline
+LOT-0709,2018 Jaguar F-Pace,12300,62400,AWD,5,roomy,SUV,automatic,29,23-3,gasoline
+LOT-0710,2021 Toyota Corolla Hatchback,28500,94800,FWD,5,small,hatchback,automatic,35,30-3,gasoline
+LOT-0711,2016 Ford Focus FWD,16850,137900,FWD,5,small,sedan,automatic,30,36-3,gasoline
+LOT-0712,2021 Honda CR-V AWD,6950,82500,AWD,5,roomy,SUV,automatic,29,39-3,gasoline
+LOT-0713,2014 Subaru Outback,11650,67400,AWD,5,roomy,wagon,automatic,26,0-4,gasoline
+LOT-0714,2016 Toyota Corolla,12850,11400,FWD,5,small,sedan,automatic,32,1-4,gasoline
+LOT-0715,2011 Mazda MX-5 Miata,9550,97800,RWD,2,small,convertible,manual,24,2-4,gasoline
+LOT-0716,2015 Mazda CX-5,14600,40000,AWD,5,roomy,SUV,automatic,27,3-4,gasoline
+LOT-0717,2013 Honda Accord,6550,179900,FWD,5,small,sedan,manual,28,4-4,gasoline
+LOT-0718,2013 Subaru Forester,9650,105900,AWD,5,roomy,SUV,automatic,23,5-4,gasoline
+LOT-0719,2015 Ferrari F12,134750,182000,RWD,2,small,coupe,automatic,13,6-4,gasoline
+LOT-0720,2006 BMW M3 Convertible,8600,78100,RWD,4,small,convertible,automatic,16,15-4,gasoline
+LOT-0721,2010 Mitsubishi Endeavor AWD,7400,119500,AWD,5,roomy,SUV,automatic,17,18-4,gasoline
+LOT-0722,2019 Jaguar XE,16950,124200,RWD,5,small,sedan,automatic,36,20-4,gasoline
+LOT-0723,2000 Chevrolet Cavalier,11650,59800,FWD,5,small,sedan,manual,24,21-4,gasoline
+LOT-0724,2018 Ford Fusion FWD,19100,55600,FWD,5,small,sedan,automatic,25,22-4,gasoline
+LOT-0725,2018 Jaguar F-Pace,11850,68000,AWD,5,roomy,SUV,automatic,29,23-4,gasoline
+LOT-0726,2021 Toyota Corolla Hatchback,28000,112400,FWD,5,small,hatchback,automatic,35,30-4,gasoline
+LOT-0727,2016 Ford Focus FWD,24000,38300,FWD,5,small,sedan,automatic,30,36-4,gasoline
+LOT-0728,2021 Honda CR-V AWD,4200,146800,AWD,5,roomy,SUV,automatic,29,39-4,gasoline
+LOT-0729,2014 Subaru Outback,7300,142600,AWD,5,roomy,wagon,automatic,26,0-5,gasoline
+LOT-0730,2016 Toyota Corolla,9800,73900,FWD,5,small,sedan,automatic,32,1-5,gasoline
+LOT-0731,2011 Mazda MX-5 Miata,5400,201400,RWD,2,small,convertible,manual,24,2-5,gasoline
+LOT-0732,2015 Mazda CX-5,12350,83100,AWD,5,roomy,SUV,automatic,27,3-5,gasoline
+LOT-0733,2013 Honda Accord,8950,111600,FWD,5,small,sedan,manual,28,4-5,gasoline
+LOT-0734,2013 Subaru Forester,11100,75300,AWD,5,roomy,SUV,automatic,23,5-5,gasoline
+LOT-0735,2015 Ferrari F12,176200,99000,RWD,2,small,coupe,automatic,13,6-5,gasoline
+LOT-0736,2006 BMW M3 Convertible,8300,72000,RWD,4,small,convertible,automatic,16,15-5,gasoline
+LOT-0737,2010 Mitsubishi Endeavor AWD,5950,165700,AWD,5,roomy,SUV,automatic,17,18-5,gasoline
+LOT-0738,2019 Jaguar XE,23000,41100,RWD,5,small,sedan,automatic,36,20-5,gasoline
+LOT-0739,2000 Chevrolet Cavalier,13100,32100,FWD,5,small,sedan,manual,24,21-5,gasoline
+LOT-0740,2018 Ford Fusion FWD,11700,193100,FWD,5,small,sedan,automatic,25,22-5,gasoline
+LOT-0741,2018 Jaguar F-Pace,7750,145200,AWD,5,roomy,SUV,automatic,29,23-5,gasoline
+LOT-0742,2021 Toyota Corolla Hatchback,24850,168800,FWD,5,small,hatchback,automatic,35,30-5,gasoline
+LOT-0743,2016 Ford Focus FWD,15650,168500,FWD,5,small,sedan,automatic,30,36-5,gasoline
+LOT-0744,2021 Honda CR-V AWD,2400,199700,AWD,5,roomy,SUV,automatic,29,39-5,gasoline
+LOT-0745,2014 Subaru Outback,10950,82400,AWD,5,roomy,wagon,automatic,26,0-6,gasoline
+LOT-0746,2016 Toyota Corolla,5150,166900,FWD,5,small,sedan,automatic,32,1-6,gasoline
+LOT-0747,2011 Mazda MX-5 Miata,9650,105400,RWD,2,small,convertible,manual,24,2-6,gasoline
+LOT-0748,2015 Mazda CX-5,10300,126200,AWD,5,roomy,SUV,automatic,27,3-6,gasoline
+LOT-0749,2017 Chrysler Pacifica,13150,127200,FWD,7,roomy,van,automatic,22,range-0-0,gasoline
+LOT-0750,2017 Chrysler Pacifica,12500,136100,FWD,7,roomy,van,automatic,22,range-0-1,gasoline
+LOT-0751,2017 Chrysler Pacifica,14250,111000,FWD,7,roomy,van,automatic,22,range-0-2,gasoline
+LOT-0752,2022 Toyota Sienna,31600,86500,AWD,8,roomy,van,automatic,35,range-1-0,hybrid
+LOT-0753,2022 Toyota Sienna,41100,28800,AWD,8,roomy,van,automatic,35,range-1-1,hybrid
+LOT-0754,2022 Toyota Sienna,37500,47100,AWD,8,roomy,van,automatic,35,range-1-2,hybrid
+LOT-0755,2016 Ford Transit,25350,91500,RWD,12,roomy,van,automatic,15,range-2-0,gasoline
+LOT-0756,2016 Ford Transit,20300,147200,RWD,12,roomy,van,automatic,15,range-2-1,gasoline
+LOT-0757,2016 Ford Transit,24850,96600,RWD,12,roomy,van,automatic,15,range-2-2,gasoline
+LOT-0758,2014 Ford F-150,16450,113100,4WD,6,roomy,truck,automatic,17,range-3-0,gasoline
+LOT-0759,2014 Ford F-150,15350,125000,4WD,6,roomy,truck,automatic,17,range-3-1,gasoline
+LOT-0760,2014 Ford F-150,15750,124800,4WD,6,roomy,truck,automatic,17,range-3-2,gasoline
+LOT-0761,2021 Toyota Tacoma,34850,32500,4WD,5,roomy,truck,automatic,20,range-4-0,gasoline
+LOT-0762,2023 Rivian R1T,44750,64500,AWD,5,roomy,truck,automatic,73,range-5-0,electric
+LOT-0763,2023 Rivian R1T,53850,21600,AWD,5,roomy,truck,automatic,73,range-5-1,electric
+LOT-0764,2023 Rivian R1T,49550,39700,AWD,5,roomy,truck,automatic,73,range-5-2,electric
+LOT-0765,2020 Nissan Leaf,11050,30800,FWD,5,small,hatchback,automatic,108,range-6-0,electric
+LOT-0766,2020 Nissan Leaf,11050,23800,FWD,5,small,hatchback,automatic,108,range-6-1,electric
+LOT-0767,2020 Nissan Leaf,11050,29600,FWD,5,small,hatchback,automatic,108,range-6-2,electric
+LOT-0768,2022 Tesla Model 3,20900,63500,RWD,5,small,sedan,automatic,132,range-7-0,electric
+LOT-0769,2022 Tesla Model 3,22500,46500,RWD,5,small,sedan,automatic,132,range-7-1,electric
+LOT-0770,2015 Toyota Prius,8150,147900,FWD,5,small,hatchback,automatic,50,range-8-0,hybrid
+LOT-0771,2015 Toyota Prius,9650,118100,FWD,5,small,hatchback,automatic,50,range-8-1,hybrid
+LOT-0772,2015 Toyota Prius,9350,108200,FWD,5,small,hatchback,automatic,50,range-8-2,hybrid
+LOT-0773,2018 Chevrolet Volt,11900,116000,FWD,5,small,hatchback,automatic,42,range-9-0,plug-in hybrid
+LOT-0774,2018 Chevrolet Volt,11700,117600,FWD,5,small,hatchback,automatic,42,range-9-1,plug-in hybrid
+LOT-0775,2015 Jeep Wrangler,16800,99600,4WD,4,roomy,SUV,manual,18,range-10-0,gasoline
+LOT-0776,2015 Jeep Wrangler,14700,131300,4WD,4,roomy,SUV,manual,18,range-10-1,gasoline
+LOT-0777,2015 Jeep Wrangler,17400,87100,4WD,4,roomy,SUV,manual,18,range-10-2,gasoline
+LOT-0778,2018 Chevrolet Suburban,22050,111300,4WD,8,roomy,SUV,automatic,18,range-11-0,gasoline
+LOT-0779,2018 Chevrolet Suburban,21850,113900,4WD,8,roomy,SUV,automatic,18,range-11-1,gasoline
+LOT-0780,2018 Chevrolet Suburban,22950,101200,4WD,8,roomy,SUV,automatic,18,range-11-2,gasoline
+LOT-0781,1999 Toyota Camry,2500,184700,FWD,5,small,sedan,automatic,23,range-12-0,gasoline
+LOT-0782,1999 Toyota Camry,2400,209600,FWD,5,small,sedan,automatic,23,range-12-1,gasoline
+LOT-0783,1999 Toyota Camry,1900,199700,FWD,5,small,sedan,automatic,23,range-12-2,gasoline
+LOT-0784,2013 Honda Fit,5750,165100,FWD,5,small,hatchback,manual,29,range-13-0,gasoline
+LOT-0785,2013 Honda Fit,5650,143900,FWD,5,small,hatchback,manual,29,range-13-1,gasoline
+LOT-0786,2013 Honda Fit,6000,141300,FWD,5,small,hatchback,manual,29,range-13-2,gasoline
+LOT-0787,2022 Porsche Taycan,65150,17500,AWD,4,small,sedan,automatic,79,range-14-0,electric
+LOT-0788,2022 Porsche Taycan,57900,56300,AWD,4,small,sedan,automatic,79,range-14-1,electric
+LOT-0789,2022 Porsche Taycan,62350,30100,AWD,4,small,sedan,automatic,79,range-14-2,electric
+LOT-0790,1967 Ford Mustang,37150,76700,RWD,4,small,coupe,manual,14,range-15-0,gasoline
+LOT-0791,1967 Ford Mustang,32450,108500,RWD,4,small,coupe,manual,14,range-15-1,gasoline
+LOT-0792,1967 Ford Mustang,34500,95100,RWD,4,small,coupe,manual,14,range-15-2,gasoline
+LOT-0793,2019 Ford Mustang,29100,34400,RWD,4,small,coupe,manual,18,range-16-0,gasoline
+LOT-0794,2019 Ford Mustang,26800,56700,RWD,4,small,coupe,manual,18,range-16-1,gasoline
+LOT-0795,2019 Ford Mustang,23900,81600,RWD,4,small,coupe,manual,18,range-16-2,gasoline
+LOT-0796,2022 Porsche 911,116500,500,RWD,4,small,coupe,automatic,20,range-17-0,gasoline
+LOT-0797,2022 Porsche 911,109750,25600,RWD,4,small,coupe,automatic,20,range-17-1,gasoline
+LOT-0798,2022 Porsche 911,98250,41100,RWD,4,small,coupe,automatic,20,range-17-2,gasoline
+LOT-0799,2021 Lexus LC,71250,19900,RWD,4,small,convertible,automatic,18,range-18-0,gasoline
+LOT-0800,2021 Lexus LC,71300,30400,RWD,4,small,convertible,automatic,18,range-18-1,gasoline
+LOT-0801,2021 Lexus LC,60850,53600,RWD,4,small,convertible,automatic,18,range-18-2,gasoline
+LOT-0802,2024 Kia EV9,38200,56100,AWD,7,roomy,SUV,automatic,83,range-19-0,electric
+LOT-0803,2024 Kia EV9,39600,46800,AWD,7,roomy,SUV,automatic,83,range-19-1,electric
+LOT-0804,2024 Kia EV9,47450,500,AWD,7,roomy,SUV,automatic,83,range-19-2,electric
+LOT-0805,2018 Volkswagen Golf,13950,109300,AWD,5,roomy,wagon,manual,24,range-20-0,gasoline
+LOT-0806,2018 Volkswagen Golf,14700,93500,AWD,5,roomy,wagon,manual,24,range-20-1,gasoline
+LOT-0807,2018 Volkswagen Golf,15750,78500,AWD,5,roomy,wagon,manual,24,range-20-2,gasoline
+LOT-0808,2020 Mazda MX-5,20200,51200,RWD,2,small,convertible,manual,29,range-21-0,gasoline
+LOT-0809,2020 Mazda MX-5,22100,29400,RWD,2,small,convertible,manual,29,range-21-1,gasoline
+LOT-0810,2020 Mazda MX-5,21450,36500,RWD,2,small,convertible,manual,29,range-21-2,gasoline
+LOT-0811,2014 Subaru Outback,9950,100800,AWD,5,roomy,wagon,automatic,26,0,gasoline
+LOT-0812,2016 Toyota Corolla,8150,105900,FWD,5,small,sedan,automatic,32,1,gasoline
+LOT-0813,2011 Mazda MX-5 Miata,9750,104100,RWD,2,small,convertible,manual,24,2,gasoline
+LOT-0814,2015 Mazda CX-5,10700,117600,AWD,5,roomy,SUV,automatic,27,3,gasoline
+LOT-0815,2013 Honda Accord,9400,110700,FWD,5,small,sedan,manual,28,4,gasoline
+LOT-0816,2013 Subaru Forester,7450,139700,AWD,5,roomy,SUV,automatic,23,5,gasoline
+LOT-0817,2015 Ferrari F12,182100,102800,RWD,2,small,coupe,automatic,13,6,gasoline
+LOT-0818,2006 BMW M3 Convertible,8600,82900,RWD,4,small,convertible,automatic,16,15,gasoline
+LOT-0819,2010 Mitsubishi Endeavor AWD,10550,29100,AWD,5,roomy,SUV,automatic,17,18,gasoline
+LOT-0820,2019 Jaguar XE,16900,125700,RWD,5,small,sedan,automatic,36,20,gasoline
+LOT-0821,2000 Chevrolet Cavalier,11100,71600,FWD,5,small,sedan,manual,24,21,gasoline
+LOT-0822,2018 Ford Fusion FWD,15700,111100,FWD,5,small,sedan,automatic,25,22,gasoline
+LOT-0823,2018 Jaguar F-Pace,5800,207300,AWD,5,roomy,SUV,automatic,29,23,gasoline
+LOT-0824,2021 Toyota Corolla Hatchback,23150,180400,FWD,5,small,hatchback,automatic,35,30,gasoline
+LOT-0825,2016 Ford Focus FWD,19700,82900,FWD,5,small,sedan,automatic,30,36,gasoline
+LOT-0826,2021 Honda CR-V AWD,9650,13800,AWD,5,roomy,SUV,automatic,29,39,gasoline
+LOT-0827,2014 Subaru Outback,6750,163800,AWD,5,roomy,wagon,automatic,26,0-1,gasoline
+LOT-0828,2016 Toyota Corolla,11550,36700,FWD,5,small,sedan,automatic,32,1-1,gasoline
+LOT-0829,2011 Mazda MX-5 Miata,6050,186000,RWD,2,small,convertible,manual,24,2-1,gasoline
+LOT-0830,2015 Mazda CX-5,10800,114800,AWD,5,roomy,SUV,automatic,27,3-1,gasoline
+LOT-0831,2013 Honda Accord,6900,147100,FWD,5,small,sedan,manual,28,4-1,gasoline
+LOT-0832,2013 Subaru Forester,8250,134300,AWD,5,roomy,SUV,automatic,23,5-1,gasoline
+LOT-0833,2015 Ferrari F12,186250,86200,RWD,2,small,coupe,automatic,13,6-1,gasoline
+LOT-0834,2006 BMW M3 Convertible,6950,115000,RWD,4,small,convertible,automatic,16,15-1,gasoline
+LOT-0835,2010 Mitsubishi Endeavor AWD,8950,73600,AWD,5,roomy,SUV,automatic,17,18-1,gasoline
+LOT-0836,2019 Jaguar XE,16100,139200,RWD,5,small,sedan,automatic,36,20-1,gasoline
+LOT-0837,2000 Chevrolet Cavalier,10300,82800,FWD,5,small,sedan,manual,24,21-1,gasoline
+LOT-0838,2018 Ford Fusion FWD,13300,165400,FWD,5,small,sedan,automatic,25,22-1,gasoline
+LOT-0839,2018 Jaguar F-Pace,11300,79300,AWD,5,roomy,SUV,automatic,29,23-1,gasoline
+LOT-0840,2021 Toyota Corolla Hatchback,22700,166000,FWD,5,small,hatchback,automatic,35,30-1,gasoline
+LOT-0841,2016 Ford Focus FWD,20400,104500,FWD,5,small,sedan,automatic,30,36-1,gasoline
+LOT-0842,2021 Honda CR-V AWD,7500,72400,AWD,5,roomy,SUV,automatic,29,39-1,gasoline
+LOT-0843,2014 Subaru Outback,7800,134000,AWD,5,roomy,wagon,automatic,26,0-2,gasoline
+LOT-0844,2016 Toyota Corolla,3900,209700,FWD,5,small,sedan,automatic,32,1-2,gasoline
+LOT-0845,2011 Mazda MX-5 Miata,7450,153800,RWD,2,small,convertible,manual,24,2-2,gasoline
+LOT-0846,2015 Mazda CX-5,11750,96000,AWD,5,roomy,SUV,automatic,27,3-2,gasoline
+LOT-0847,2013 Honda Accord,8500,122600,FWD,5,small,sedan,manual,28,4-2,gasoline
+LOT-0848,2013 Subaru Forester,6400,164200,AWD,5,roomy,SUV,automatic,23,5-2,gasoline
+LOT-0849,2015 Ferrari F12,149250,157200,RWD,2,small,coupe,automatic,13,6-2,gasoline
+LOT-0850,2006 BMW M3 Convertible,6600,116400,RWD,4,small,convertible,automatic,16,15-2,gasoline
+LOT-0851,2010 Mitsubishi Endeavor AWD,7400,118600,AWD,5,roomy,SUV,automatic,17,18-2,gasoline
+LOT-0852,2019 Jaguar XE,18900,99200,RWD,5,small,sedan,automatic,36,20-2,gasoline
+LOT-0853,2000 Chevrolet Cavalier,9150,101100,FWD,5,small,sedan,manual,24,21-2,gasoline
+LOT-0854,2018 Ford Fusion FWD,20250,42900,FWD,5,small,sedan,automatic,25,22-2,gasoline
+LOT-0855,2018 Jaguar F-Pace,6700,163700,AWD,5,roomy,SUV,automatic,29,23-2,gasoline
+LOT-0856,2021 Toyota Corolla Hatchback,28350,100500,FWD,5,small,hatchback,automatic,35,30-2,gasoline
+LOT-0857,2016 Ford Focus FWD,18100,108300,FWD,5,small,sedan,automatic,30,36-2,gasoline
+LOT-0858,2021 Honda CR-V AWD,6950,68600,AWD,5,roomy,SUV,automatic,29,39-2,gasoline
+LOT-0859,2014 Subaru Outback,14350,16800,AWD,5,roomy,wagon,automatic,26,0-3,gasoline
+LOT-0860,2016 Toyota Corolla,5500,156800,FWD,5,small,sedan,automatic,32,1-3,gasoline
+LOT-0861,2011 Mazda MX-5 Miata,9450,104800,RWD,2,small,convertible,manual,24,2-3,gasoline
+LOT-0862,2015 Mazda CX-5,10900,112700,AWD,5,roomy,SUV,automatic,27,3-3,gasoline
+LOT-0863,2013 Honda Accord,10900,82700,FWD,5,small,sedan,manual,28,4-3,gasoline
+LOT-0864,2013 Subaru Forester,8300,130900,AWD,5,roomy,SUV,automatic,23,5-3,gasoline
+LOT-0865,2015 Ferrari F12,172650,120900,RWD,2,small,coupe,automatic,13,6-3,gasoline
+LOT-0866,2006 BMW M3 Convertible,8550,83700,RWD,4,small,convertible,automatic,16,15-3,gasoline
+LOT-0867,2010 Mitsubishi Endeavor AWD,10100,42200,AWD,5,roomy,SUV,automatic,17,18-3,gasoline
+LOT-0868,2019 Jaguar XE,20900,71900,RWD,5,small,sedan,automatic,36,20-3,gasoline
+LOT-0869,2000 Chevrolet Cavalier,8650,118700,FWD,5,small,sedan,manual,24,21-3,gasoline
+LOT-0870,2018 Ford Fusion FWD,17100,89800,FWD,5,small,sedan,automatic,25,22-3,gasoline
+LOT-0871,2018 Jaguar F-Pace,12150,65000,AWD,5,roomy,SUV,automatic,29,23-3,gasoline
+LOT-0872,2021 Toyota Corolla Hatchback,28100,98000,FWD,5,small,hatchback,automatic,35,30-3,gasoline
+LOT-0873,2016 Ford Focus FWD,18750,114500,FWD,5,small,sedan,automatic,30,36-3,gasoline
+LOT-0874,2021 Honda CR-V AWD,8550,30900,AWD,5,roomy,SUV,automatic,29,39-3,gasoline
+LOT-0875,2014 Subaru Outback,14250,17800,AWD,5,roomy,wagon,automatic,26,0-4,gasoline
+LOT-0876,2016 Toyota Corolla,13150,5300,FWD,5,small,sedan,automatic,32,1-4,gasoline
+LOT-0877,2011 Mazda MX-5 Miata,7450,156900,RWD,2,small,convertible,manual,24,2-4,gasoline
+LOT-0878,2015 Mazda CX-5,12100,82700,AWD,5,roomy,SUV,automatic,27,3-4,gasoline
+LOT-0879,2013 Honda Accord,7100,162100,FWD,5,small,sedan,manual,28,4-4,gasoline
+LOT-0880,2013 Subaru Forester,9700,104800,AWD,5,roomy,SUV,automatic,23,5-4,gasoline
+LOT-0881,2015 Ferrari F12,166300,132200,RWD,2,small,coupe,automatic,13,6-4,gasoline
+LOT-0882,2006 BMW M3 Convertible,8300,87800,RWD,4,small,convertible,automatic,16,15-4,gasoline
+LOT-0883,2010 Mitsubishi Endeavor AWD,7350,120600,AWD,5,roomy,SUV,automatic,17,18-4,gasoline
+LOT-0884,2019 Jaguar XE,17050,122500,RWD,5,small,sedan,automatic,36,20-4,gasoline
+LOT-0885,2000 Chevrolet Cavalier,12300,45400,FWD,5,small,sedan,manual,24,21-4,gasoline
+LOT-0886,2018 Ford Fusion FWD,20250,40500,FWD,5,small,sedan,automatic,25,22-4,gasoline
+LOT-0887,2018 Jaguar F-Pace,10500,98900,AWD,5,roomy,SUV,automatic,29,23-4,gasoline
+LOT-0888,2021 Toyota Corolla Hatchback,29200,101800,FWD,5,small,hatchback,automatic,35,30-4,gasoline
+LOT-0889,2016 Ford Focus FWD,22450,55600,FWD,5,small,sedan,automatic,30,36-4,gasoline
+LOT-0890,2021 Honda CR-V AWD,4300,139800,AWD,5,roomy,SUV,automatic,29,39-4,gasoline
+LOT-0891,2014 Subaru Outback,7250,143800,AWD,5,roomy,wagon,automatic,26,0-5,gasoline
+LOT-0892,2016 Toyota Corolla,8800,97000,FWD,5,small,sedan,automatic,32,1-5,gasoline
+LOT-0893,2011 Mazda MX-5 Miata,6600,153700,RWD,2,small,convertible,manual,24,2-5,gasoline
+LOT-0894,2015 Mazda CX-5,12450,80800,AWD,5,roomy,SUV,automatic,27,3-5,gasoline
+LOT-0895,2013 Honda Accord,8650,120200,FWD,5,small,sedan,manual,28,4-5,gasoline
+LOT-0896,2013 Subaru Forester,10550,86900,AWD,5,roomy,SUV,automatic,23,5-5,gasoline
+LOT-0897,2015 Ferrari F12,162100,117800,RWD,2,small,coupe,automatic,13,6-5,gasoline
+LOT-0898,2006 BMW M3 Convertible,8400,70000,RWD,4,small,convertible,automatic,16,15-5,gasoline
+LOT-0899,2010 Mitsubishi Endeavor AWD,6900,129600,AWD,5,roomy,SUV,automatic,17,18-5,gasoline
+LOT-0900,2019 Jaguar XE,19500,78500,RWD,5,small,sedan,automatic,36,20-5,gasoline
+LOT-0901,2000 Chevrolet Cavalier,12950,35100,FWD,5,small,sedan,manual,24,21-5,gasoline
+LOT-0902,2018 Ford Fusion FWD,11750,192900,FWD,5,small,sedan,automatic,25,22-5,gasoline
+LOT-0903,2018 Jaguar F-Pace,8200,130000,AWD,5,roomy,SUV,automatic,29,23-5,gasoline
+LOT-0904,2021 Toyota Corolla Hatchback,22750,189600,FWD,5,small,hatchback,automatic,35,30-5,gasoline
+LOT-0905,2016 Ford Focus FWD,17800,139200,FWD,5,small,sedan,automatic,30,36-5,gasoline
+LOT-0906,2021 Honda CR-V AWD,3000,147300,AWD,5,roomy,SUV,automatic,29,39-5,gasoline
+LOT-0907,2014 Subaru Outback,13550,32100,AWD,5,roomy,wagon,automatic,26,0-6,gasoline
+LOT-0908,2016 Toyota Corolla,5800,136400,FWD,5,small,sedan,automatic,32,1-6,gasoline
+LOT-0909,2011 Mazda MX-5 Miata,9000,121400,RWD,2,small,convertible,manual,24,2-6,gasoline
+LOT-0910,2015 Mazda CX-5,10750,116100,AWD,5,roomy,SUV,automatic,27,3-6,gasoline
+LOT-0911,2017 Chrysler Pacifica,14300,108500,FWD,7,roomy,van,automatic,22,range-0-0,gasoline
+LOT-0912,2017 Chrysler Pacifica,13800,112500,FWD,7,roomy,van,automatic,22,range-0-1,gasoline
+LOT-0913,2017 Chrysler Pacifica,16150,80800,FWD,7,roomy,van,automatic,22,range-0-2,gasoline
+LOT-0914,2022 Toyota Sienna,37000,51300,AWD,8,roomy,van,automatic,35,range-1-0,hybrid
+LOT-0915,2022 Toyota Sienna,40400,33300,AWD,8,roomy,van,automatic,35,range-1-1,hybrid
+LOT-0916,2022 Toyota Sienna,31950,83300,AWD,8,roomy,van,automatic,35,range-1-2,hybrid
+LOT-0917,2016 Ford Transit,23450,111300,RWD,12,roomy,van,automatic,15,range-2-0,gasoline
+LOT-0918,2016 Ford Transit,23600,110900,RWD,12,roomy,van,automatic,15,range-2-1,gasoline
+LOT-0919,2016 Ford Transit,22300,123700,RWD,12,roomy,van,automatic,15,range-2-2,gasoline
+LOT-0920,2014 Ford F-150,13900,154300,4WD,6,roomy,truck,automatic,17,range-3-0,gasoline
+LOT-0921,2014 Ford F-150,14300,143500,4WD,6,roomy,truck,automatic,17,range-3-1,gasoline
+LOT-0922,2014 Ford F-150,15200,133900,4WD,6,roomy,truck,automatic,17,range-3-2,gasoline
+LOT-0923,2021 Toyota Tacoma,27500,89600,4WD,5,roomy,truck,automatic,20,range-4-0,gasoline
+LOT-0924,2023 Rivian R1T,46700,55300,AWD,5,roomy,truck,automatic,73,range-5-0,electric
+LOT-0925,2023 Rivian R1T,52750,26700,AWD,5,roomy,truck,automatic,73,range-5-1,electric
+LOT-0926,2023 Rivian R1T,51050,32600,AWD,5,roomy,truck,automatic,73,range-5-2,electric
+LOT-0927,2020 Nissan Leaf,10550,42200,FWD,5,small,hatchback,automatic,108,range-6-0,electric
+LOT-0928,2020 Nissan Leaf,10250,42800,FWD,5,small,hatchback,automatic,108,range-6-1,electric
+LOT-0929,2020 Nissan Leaf,11000,31200,FWD,5,small,hatchback,automatic,108,range-6-2,electric
+LOT-0930,2022 Tesla Model 3,21350,58800,RWD,5,small,sedan,automatic,132,range-7-0,electric
+LOT-0931,2022 Tesla Model 3,18250,95800,RWD,5,small,sedan,automatic,132,range-7-1,electric
+LOT-0932,2015 Toyota Prius,8150,148800,FWD,5,small,hatchback,automatic,50,range-8-0,hybrid
+LOT-0933,2015 Toyota Prius,9200,129000,FWD,5,small,hatchback,automatic,50,range-8-1,hybrid
+LOT-0934,2015 Toyota Prius,7400,164200,FWD,5,small,hatchback,automatic,50,range-8-2,hybrid
+LOT-0935,2018 Chevrolet Volt,13600,84600,FWD,5,small,hatchback,automatic,42,range-9-0,plug-in hybrid
+LOT-0936,2018 Chevrolet Volt,11700,118000,FWD,5,small,hatchback,automatic,42,range-9-1,plug-in hybrid
+LOT-0937,2015 Jeep Wrangler,16900,98400,4WD,4,roomy,SUV,manual,18,range-10-0,gasoline
+LOT-0938,2015 Jeep Wrangler,15250,123200,4WD,4,roomy,SUV,manual,18,range-10-1,gasoline
+LOT-0939,2015 Jeep Wrangler,14850,127700,4WD,4,roomy,SUV,manual,18,range-10-2,gasoline
+LOT-0940,2018 Chevrolet Suburban,22300,108600,4WD,8,roomy,SUV,automatic,18,range-11-0,gasoline
+LOT-0941,2018 Chevrolet Suburban,17650,163900,4WD,8,roomy,SUV,automatic,18,range-11-1,gasoline
+LOT-0942,2018 Chevrolet Suburban,21050,123300,4WD,8,roomy,SUV,automatic,18,range-11-2,gasoline
+LOT-0943,1999 Toyota Camry,2500,184300,FWD,5,small,sedan,automatic,23,range-12-0,gasoline
+LOT-0944,1999 Toyota Camry,2700,182200,FWD,5,small,sedan,automatic,23,range-12-1,gasoline
+LOT-0945,1999 Toyota Camry,1800,207500,FWD,5,small,sedan,automatic,23,range-12-2,gasoline
+LOT-0946,2013 Honda Fit,6950,119700,FWD,5,small,hatchback,manual,29,range-13-0,gasoline
+LOT-0947,2013 Honda Fit,4700,187500,FWD,5,small,hatchback,manual,29,range-13-1,gasoline
+LOT-0948,2013 Honda Fit,6350,127800,FWD,5,small,hatchback,manual,29,range-13-2,gasoline
+LOT-0949,2022 Porsche Taycan,55050,56900,AWD,4,small,sedan,automatic,79,range-14-0,electric
+LOT-0950,2022 Porsche Taycan,64650,29600,AWD,4,small,sedan,automatic,79,range-14-1,electric
+LOT-0951,2022 Porsche Taycan,57550,48900,AWD,4,small,sedan,automatic,79,range-14-2,electric
+LOT-0952,1967 Ford Mustang,38500,67900,RWD,4,small,coupe,manual,14,range-15-0,gasoline
+LOT-0953,1967 Ford Mustang,36800,79700,RWD,4,small,coupe,manual,14,range-15-1,gasoline
+LOT-0954,1967 Ford Mustang,40650,54600,RWD,4,small,coupe,manual,14,range-15-2,gasoline
+LOT-0955,2019 Ford Mustang,26050,63000,RWD,4,small,coupe,manual,18,range-16-0,gasoline
+LOT-0956,2019 Ford Mustang,23700,86000,RWD,4,small,coupe,manual,18,range-16-1,gasoline
+LOT-0957,2019 Ford Mustang,23200,88100,RWD,4,small,coupe,manual,18,range-16-2,gasoline
+LOT-0958,2022 Porsche 911,106750,21900,RWD,4,small,coupe,automatic,20,range-17-0,gasoline
+LOT-0959,2022 Porsche 911,95400,57500,RWD,4,small,coupe,automatic,20,range-17-1,gasoline
+LOT-0960,2022 Porsche 911,94850,48600,RWD,4,small,coupe,automatic,20,range-17-2,gasoline
+LOT-0961,2021 Lexus LC,60950,56700,RWD,4,small,convertible,automatic,18,range-18-0,gasoline
+LOT-0962,2021 Lexus LC,68950,39000,RWD,4,small,convertible,automatic,18,range-18-1,gasoline
+LOT-0963,2021 Lexus LC,63000,46000,RWD,4,small,convertible,automatic,18,range-18-2,gasoline
+LOT-0964,2024 Kia EV9,46700,9800,AWD,7,roomy,SUV,automatic,83,range-19-0,electric
+LOT-0965,2024 Kia EV9,45600,14300,AWD,7,roomy,SUV,automatic,83,range-19-1,electric
+LOT-0966,2024 Kia EV9,40200,39000,AWD,7,roomy,SUV,automatic,83,range-19-2,electric
+LOT-0967,2018 Volkswagen Golf,13700,113400,AWD,5,roomy,wagon,manual,24,range-20-0,gasoline
+LOT-0968,2018 Volkswagen Golf,13900,107500,AWD,5,roomy,wagon,manual,24,range-20-1,gasoline
+LOT-0969,2018 Volkswagen Golf,12650,130700,AWD,5,roomy,wagon,manual,24,range-20-2,gasoline
+LOT-0970,2020 Mazda MX-5,20900,43200,RWD,2,small,convertible,manual,29,range-21-0,gasoline
+LOT-0971,2020 Mazda MX-5,19650,56900,RWD,2,small,convertible,manual,29,range-21-1,gasoline
+LOT-0972,2020 Mazda MX-5,19550,57800,RWD,2,small,convertible,manual,29,range-21-2,gasoline
+LOT-0973,2014 Subaru Outback,8700,131900,AWD,5,roomy,wagon,automatic,26,0,gasoline
+LOT-0974,2016 Toyota Corolla,9200,76100,FWD,5,small,sedan,automatic,32,1,gasoline
+LOT-0975,2011 Mazda MX-5 Miata,10800,81000,RWD,2,small,convertible,manual,24,2,gasoline
+LOT-0976,2015 Mazda CX-5,11400,103300,AWD,5,roomy,SUV,automatic,27,3,gasoline
+LOT-0977,2013 Honda Accord,8150,143300,FWD,5,small,sedan,manual,28,4,gasoline
+LOT-0978,2013 Subaru Forester,6450,173900,AWD,5,roomy,SUV,automatic,23,5,gasoline
+LOT-0979,2015 Ferrari F12,183850,100200,RWD,2,small,coupe,automatic,13,6,gasoline
+LOT-0980,2006 BMW M3 Convertible,9600,57500,RWD,4,small,convertible,automatic,16,15,gasoline
+LOT-0981,2010 Mitsubishi Endeavor AWD,10350,32900,AWD,5,roomy,SUV,automatic,17,18,gasoline
+LOT-0982,2019 Jaguar XE,17150,121900,RWD,5,small,sedan,automatic,36,20,gasoline
+LOT-0983,2000 Chevrolet Cavalier,10800,78000,FWD,5,small,sedan,manual,24,21,gasoline
+LOT-0984,2018 Ford Fusion FWD,18900,65100,FWD,5,small,sedan,automatic,25,22,gasoline
+LOT-0985,2018 Jaguar F-Pace,7100,160200,AWD,5,roomy,SUV,automatic,29,23,gasoline
+LOT-0986,2021 Toyota Corolla Hatchback,23350,178300,FWD,5,small,hatchback,automatic,35,30,gasoline
+LOT-0987,2016 Ford Focus FWD,20000,79800,FWD,5,small,sedan,automatic,30,36,gasoline
+LOT-0988,2021 Honda CR-V AWD,9550,16900,AWD,5,roomy,SUV,automatic,29,39,gasoline
+LOT-0989,2014 Subaru Outback,6600,169100,AWD,5,roomy,wagon,automatic,26,0-1,gasoline
+LOT-0990,2016 Toyota Corolla,10250,65500,FWD,5,small,sedan,automatic,32,1-1,gasoline
+LOT-0991,2011 Mazda MX-5 Miata,7200,142900,RWD,2,small,convertible,manual,24,2-1,gasoline
+LOT-0992,2015 Mazda CX-5,12600,78400,AWD,5,roomy,SUV,automatic,27,3-1,gasoline
+LOT-0993,2013 Honda Accord,5750,192900,FWD,5,small,sedan,manual,28,4-1,gasoline
+LOT-0994,2013 Subaru Forester,8150,137600,AWD,5,roomy,SUV,automatic,23,5-1,gasoline
+LOT-0995,2015 Ferrari F12,153450,130400,RWD,2,small,coupe,automatic,13,6-1,gasoline
+LOT-0996,2006 BMW M3 Convertible,7050,111500,RWD,4,small,convertible,automatic,16,15-1,gasoline
+LOT-0997,2010 Mitsubishi Endeavor AWD,7600,111400,AWD,5,roomy,SUV,automatic,17,18-1,gasoline
+LOT-0998,2019 Jaguar XE,17950,111100,RWD,5,small,sedan,automatic,36,20-1,gasoline
+LOT-1000,2018 Ford Fusion FWD,11050,208500,FWD,5,small,sedan,automatic,25,22-1,gasoline

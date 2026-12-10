@@ -13,7 +13,7 @@ The student-facing website is hosted on Render; the AI agent, tools, and both ki
 
 ## 2. Render (public URL, no student accounts)
 
-1. Push the contents of this directory (not the enclosing folder) to `dinozerg/unicorn-car-hunt` or another private repo. All code is credential-free; do not commit secrets or Databricks export outputs containing credentials. Sign in to https://dashboard.render.com/ with GitHub.
+1. Push the contents of this directory (not the enclosing folder) to `dinozerg/unicorn-car-finder` or another private repo. All code is credential-free; do not commit secrets or Databricks export outputs containing credentials. Sign in to https://dashboard.render.com/ with GitHub.
 2. New > Web Service > choose repo. Name `unicorn-car-hunt`, Root Directory `gateway`, Python, Build Command `pip install -r requirements.txt`, Start Command `uvicorn gateway:app --host 0.0.0.0 --port $PORT`, instance Free ($0 within included quotas). Health Check Path `/healthz`. Or use New > Blueprint with the root `render.yaml`.
 3. Add environment variables (secret values only in Render dashboard):
    - `UNICORN_APP_URL`: exact deployed app origin, e.g. `https://<app>-<id>.aws.databricksapps.com`, no path.
@@ -61,3 +61,17 @@ The notebook embeds a copy of the native files and writes into the workspace
 source directory. For live acceptance, compare dashboard totals with the count
 of active structured profiles in Lakebase, check model-serving traffic across
 isolated refreshes, and verify presenter and student access with separate identities.
+
+### Connecting the CarGurus dashboard source
+
+The dashboard source switch accepts a licensed CarGurus inventory export through a server-side adapter. Configure `CARGURUS_FEED_URL` on the native Databricks App with the HTTPS address of the authorized export or a service that translates it into the format below. For bearer authentication, bind a secret to `CARGURUS_FEED_TOKEN`. These are application settings, not public CarGurus API endpoints.
+
+The JSON object contains an ISO 8601 `updated_at` with timezone and a `listings` array of active vehicles. Each listing needs a display `name`, a positive integer USD `price`, and an HTTPS CarGurus listing `url`. Optional fields are `miles`, `drive`, `seats`, `cargo`, `body`, `transmission`, `mpg`, and `fuel` using the engine's normalized values. Publish an empty array when the lot is empty. Exports over 48 hours old display a stale-feed message. Switching the dashboard source preserves the buyer lookup. Classroom sales and chat tools continue to use the synthetic catalog.
+
+Presenters can also open **Record a listing or import a screenshot** in the CarGurus view. Review the extracted facts, observation date and source link before saving each vehicle. For repeat sightings, choose the existing vehicle record. Mark a vehicle **Sold** only when confirmed, or **No longer available** for a removed listing. Lakebase retains the observations and the dashboard ranks only records whose latest status is Listed. A missed sighting does not change availability.
+
+### Signup availability
+
+The join screen checks the native app through the gateway’s `/api/connection` endpoint. When Databricks reports stopped compute, the production gateway requests the **Start Unicorn Car Finder on demand** job. The job checks the app state again and starts only `unicorn-car-hunt`. The gateway has `CAN_MANAGE_RUN` on this job and `CAN_USE` on the app. The job runs on demand and accepts no application name from the browser. [Recovery notebook](ops/start_demo.py)
+
+For a separate deployment, import the recovery notebook, create a single-task job under an identity authorized to start the app, grant the gateway permission to run that job, and set `UNICORN_RECOVERY_JOB_ID` on the gateway. An empty value disables recovery requests. The app must still have compute quota available. [Databricks Free Edition limits](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations)

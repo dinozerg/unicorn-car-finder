@@ -58,10 +58,11 @@ class JoinTests(unittest.IsolatedAsyncioTestCase):
                 return SimpleNamespace(value=saved[ns[1]]) if ns[1] in saved else None
         async def matches(store, token, name):
             return [{"user":u,"name":v["name"],"time":1} for u,v in saved.items()
-                    if v.get("device") == server.device_hash(token) and v["name"].casefold()==name.casefold()]
+                    if (v.get("name_lookup") or v.get("device") == server.device_hash(token))
+                    and v["name"].casefold()==name.casefold()]
         async def snapshot(u):
             return {"profile": profiles.get(u, {})}
-        async def turn(message, thread, u):
+        async def turn(message, thread, u, *, mobile=False):
             profiles.setdefault(u, {})["drive"] = "AWD"
             return "Recorded"
         agent = SimpleNamespace(store=Store(), snapshot=snapshot, run_agent=turn)
@@ -84,6 +85,18 @@ class JoinTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(stale.status_code, 409)
                 updated = await client.post("/api/chat", json={"conversation":result["conversation"],"message":"Prefer AWD"})
                 self.assertEqual(updated.json()["context"]["profile"], {"budget":12000,"drive":"AWD"})
+                async with httpx.AsyncClient(transport=transport, base_url="https://classroom.example") as visitor:
+                    lookup = {"mode":"return", "name":"sam"}
+                    self.assertEqual((await visitor.post("/api/join", json=lookup)).status_code, 404)
+                    self.assertTrue(result["can_enable_lookup"])
+                    self.assertEqual((await join("enable_lookup")).status_code, 200)
+                    restored = (await visitor.post("/api/join", json=lookup)).json()
+                    self.assertEqual(restored["context"], updated.json()["context"])
+                    self.assertNotEqual(restored["conversation"], result["conversation"])
+                    await join("new", name_lookup=True)
+                    self.assertEqual(len((await visitor.post("/api/join", json=lookup)).json()["choices"]), 2)
+                    portable_user = server.serializer.loads(client.cookies[server.COOKIE])["u"]
+                    saved.pop(portable_user)
                 saved.pop(user)
                 self.assertEqual((await join("return", choice=user)).status_code, 404)
                 client.cookies.clear()

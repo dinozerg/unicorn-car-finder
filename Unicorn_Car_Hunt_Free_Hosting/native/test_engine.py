@@ -1,6 +1,16 @@
 import unittest, json
 from engine import TARGET, CARS, PRESETS, assess, cohort, merge, rank_cars, monthly_payment, normalize
 class Tests(unittest.TestCase):
+    def test_budget_upgrade_preserves_fit_and_cash_limits(self):
+        from engine import best_options
+        inventory = [dict(TARGET, id=str(price), price=price) for price in (25000, 39000, 58000, 70000)]
+        inventory.append(dict(TARGET, id='wrong-drive', drive='FWD', price=60000))
+        for cap, expected in [(40000, 39000), (60000, 58000)]:
+            top, fit, value = best_options({'drive':'AWD', 'budget':cap}, inventory)
+            self.assertEqual((top['price'], fit['matches'], value['price']), (expected, 1, 25000))
+        top, _, _ = best_options({'drive':'AWD','budget':60000,'payment':'cash','cash':40000}, inventory)
+        self.assertEqual(top['price'], 39000)
+
     def test_baseline_unknown(self):
         a=assess(TARGET,{})
         self.assertIsNone(a['score']); self.assertEqual(a['budget'],'Unknown'); self.assertEqual(a['action'],'Clarify context')

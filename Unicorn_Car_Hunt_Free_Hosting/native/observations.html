@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Record a listing</title><style>
+*{box-sizing:border-box}body{margin:2rem auto;padding:0 1rem;max-width:42rem;font:1rem/1.5 system-ui;color:#17352e;background:#f5f7f3}input,select,button{font:inherit;padding:.5rem;width:100%}label{display:block;margin:.7rem 0}button{background:#165747;color:white;cursor:pointer}a{color:#165747}
+</style><a href="/presenter?source=cargurus">← Real listings</a><h1>Record a listing</h1>
+<label>Read a screenshot<input type="file" accept="image/*" id="image"></label><div id="drafts"></div>
+<form><label>Vehicle record<select id="existing"><option value="">New vehicle</option></select></label>
+<label>Observed on<input type="date" name="observed" required></label><label>Year, make, model and trim<input name="name" required maxlength="150"></label>
+<label>Location<input name="location"></label><label>Asking price ($)<input type="number" min="1" name="price" required></label>
+<label>Odometer (miles)<input type="number" min="0" name="miles"></label><label>Drivetrain<select name="drive"><option value="">Unknown</option><option>AWD</option><option>4WD</option><option>RWD</option><option>FWD</option></select></label>
+<label>CarGurus listing or search URL<input type="url" name="url" required></label><label>Availability<select name="status"><option>Listed</option><option>No longer available</option><option>Sold</option></select></label>
+<button>Save observation</button></form><p role="status" id="msg"></p>
+<script>
+const records=RECORDS_JSON, form=document.querySelector('form'), fields=form.elements, existing=document.querySelector('#existing'), msg=document.querySelector('#msg');
+let id=crypto.randomUUID(), updating=false;const today=new Date().toLocaleDateString('en-CA');
+function fill(data){for(const [k,v] of Object.entries(data))if(fields.namedItem(k))fields.namedItem(k).value=v??'';}
+function choose(){form.reset();existing.value=id in records?id:'';fill(records[id]||{});fields.observed.value=today;}
+for(const [key,row] of Object.entries(records))existing.add(new Option(row.name+' · '+row.location+' · '+(row.miles??'?')+' mi',key));
+id=new URLSearchParams(location.search).get('id')||id;choose();
+existing.onchange=()=>{updating=!!existing.value;id=existing.value||crypto.randomUUID();choose();};
+form.onsubmit=async e=>{e.preventDefault();const button=form.querySelector('button');button.disabled=true;try{
+ const entry=Object.fromEntries(new FormData(form));entry.id=id;entry.price=Number(entry.price);entry.miles=entry.miles?Number(entry.miles):null;
+ const r=await fetch('/presenter/observations',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(entry)});
+ if(!r.ok)throw Error('Could not save. Check the fields and your presenter sign-in.');
+ if(!records[id])existing.add(new Option(entry.name+' · '+entry.location,id));records[id]=entry;existing.value=id;updating=false;msg.textContent='Observation saved.';
+}catch(e){msg.textContent=e.message;}finally{button.disabled=false;}};
+document.querySelector('#image').onchange=async e=>{const drafts=document.querySelector('#drafts');drafts.replaceChildren();msg.textContent='Reading screenshot…';
+try{const bitmap=await createImageBitmap(e.target.files[0]),scale=Math.min(1,2200/bitmap.width,2200/bitmap.height),canvas=document.createElement('canvas');canvas.width=bitmap.width*scale;canvas.height=bitmap.height*scale;canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
+const r=await fetch('/presenter/observations/preview',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:canvas.toDataURL('image/jpeg',.85)})});if(!r.ok)throw Error();
+const {rows}=await r.json();msg.textContent=rows.length?'Choose a card, review the details, and save. For a repeat sighting, select its existing vehicle record first.':'No priced listings found. Enter one below.';
+for(const row of rows){const b=document.createElement('button');b.textContent=row.name+' · $'+row.price;b.onclick=()=>{if(!updating){const url=fields.url.value;id=crypto.randomUUID();choose();fields.url.value=url;}fill(row);msg.textContent='Review the vehicle record, date and source URL before saving.';};drafts.append(b);}
+}catch{msg.textContent='Could not read screenshot. Enter the listing below.';}};
+</script></html>

@@ -5,7 +5,7 @@ from engine import FIELDS, normalize
 INFERABLE = {"drive", "cargo", "body", "transmission"}
 
 
-CONTEXT_TOPICS = ("relationships", "passengers", "activities", "daily_routine", "environment", "other_context")
+CONTEXT_TOPICS = ("relationships", "passengers", "activities", "daily_routine", "environment", "credit_context", "door_preference", "accessibility", "other_context")
 
 
 def field_schema(key):
@@ -40,9 +40,16 @@ Return only changes. Preserve omitted fields. Use null to remove a withdrawn pre
 For multiple acceptable body styles, store all in body as an array. Preserve previous choices unless changed.
 Confirmed means explicitly stated or directly entailed (e.g. driver plus three passengers
 requires at least four seats). Understand paraphrases, number words, units and corrections.
+Keep explicit door counts in context.door_preference, e.g. "Prefers 2 doors".
+Replace the earlier count when corrected. Door count alone establishes neither body style nor seats.
+Remove superseded door notes in volunteered_context.remove when migrating an older note.
+Record an explicitly volunteered functional limitation in context.accessibility, using the buyer's
+words concisely (e.g. "Reports declining vision"). Do not guess a diagnosis, ability to drive,
+equipment need, or vehicle preference. Preserve it across unrelated turns and clear it on withdrawal.
 Distinguish asking price, spending cap, available cash, and monthly limit. Never invent a
 money amount, financing intention, miles limit, MPG, or seat count. Cash set aside for the
 purchase is cash; use payment=cash when cash is the stated funding method.
+A purchase cap alone says nothing about how the buyer will pay. Set lender only for a stated dealer, bank or credit union. Store an explicitly volunteered fictional credit description in credit_context; do not infer credit, rates or loan approval.
 Estimated means a plausible nonfinancial vehicle preference supported by concrete use:
 regularly hauling bulky gear suggests roomy cargo; regularly driving through snow on
 unplowed roads can suggest AWD. Do not infer a drivetrain just from a state or city,
@@ -50,14 +57,17 @@ or a vehicle body or budget from age. A previously owned vehicle is not necessar
 preference. Do not force a match if the text contains no relevant signal. Do not
 convert a prior estimate to confirmed unless the buyer actually confirms it.
 Use context for short notes on explicitly volunteered fictional buyer details, even before
-a vehicle requirement is clear. "I have a boyfriend" belongs in relationships. Only add
+a vehicle requirement is clear. Retain the underlying fact (such as owning animals) even when it also suggests a vehicle preference (such as roomy cargo). "I have a boyfriend" belongs in relationships. Only add
 passenger or seating criteria when the buyer describes ride needs. Preserve unrelated
 details within each topic when updating its note, reflect corrections, and use null to
 withdraw a topic. Omit names of third parties, contact details, precise addresses and
 account identifiers. Never infer identity, orientation, or relationships. For a question
 with no new buyer information return empty patches.
 For miscellaneous explicit buyer statements outside the structured fields and named
-topics, use volunteered_context.add. Keep one short factual note per distinct detail,
+topics, use volunteered_context.add. Put incidental interests such as watching ESPN here,
+even if the chat is mainly about vehicle requirements. Record the stated interest once.
+A sports or media interest alone does not imply a sport trim, SUV, off-road use or drivetrain.
+Keep one short factual note per distinct detail,
 including preferences or anecdotes with no clear car implication. Use this instead
 of other_context. Compare with previous notes, avoid duplicates, and on correction
 or withdrawal put the exact old note in remove. Capture the buyer’s words or a faithful
@@ -67,6 +77,8 @@ identifier exclusions apply to loose notes. Fuel preference must be explicit."""
 
 def apply_capture(old, patch):
     result = dict(old)
+    if {"payment","lender"} & patch.get("confirmed", {}).keys():
+        result.pop("payment_options", None)
     notes = dict(result.get("_context", {}))
     for topic, value in patch.get("context", {}).items():
         if topic not in CONTEXT_TOPICS:
@@ -112,6 +124,10 @@ def apply_capture(old, patch):
                 estimates.pop(key, None)
             else:
                 estimates[key] = value
+    if result.get("lender") and "lender" in patch.get("confirmed", {}) and "payment" not in patch.get("confirmed", {}):
+        result["payment"] = "finance"
+    if result.get("payment") != "finance":
+        result.pop("lender", None)
     if estimates:
         result["_inferred"] = estimates
     return result

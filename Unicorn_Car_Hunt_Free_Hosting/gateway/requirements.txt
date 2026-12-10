@@ -2,3 +2,4 @@ fastapi
 uvicorn[standard]
 databricks-sdk
 httpx
+markdown-it-py==4.2.0

@@ -9,7 +9,7 @@ os.environ['UNICORN_APP_URL']='https://unicorn-test.aws.databricksapps.com'
 import server,gateway
 class FakeAgent:
     async def snapshot(self,user): return {'profile': {'test_user':user},'facts':{},'target':{}}
-    async def run_agent(self,m,t,u): return 'test result'
+    async def run_agent(self,m,t,u, *, mobile=False): return 'test result'
 server.app.state.agent=FakeAgent()
 class HTTPTests(unittest.TestCase):
     def test_native_session_and_reset(self):
@@ -30,6 +30,23 @@ class HTTPTests(unittest.TestCase):
             self.assertTrue(first.json()["ready"])
             self.assertIn("unicorn_session=", first.headers["set-cookie"])
             self.assertNotIn("set-cookie", client.get("/api/start").headers)
+
+    def test_connection_requests_one_restart_then_reports_ready(self):
+        from unittest.mock import Mock
+        workspace = Mock()
+        workspace.apps.get.return_value.compute_status.state.value = 'STOPPED'
+        offline = httpx.Response(503)
+        ready = httpx.Response(200, json={'status':'ready'})
+        with patch.object(gateway, 'workspace_client', return_value=workspace), patch.object(
+            gateway, 'auth_headers', return_value={}
+        ), patch.object(gateway, 'recovery_job', '123'), patch.object(
+            gateway, 'next_start', 0
+        ), patch.object(gateway.httpx, 'get', side_effect=[offline, offline, ready]):
+            self.assertEqual(gateway.probe_connection(), 'restart_requested')
+            self.assertEqual(gateway.probe_connection(), 'restart_requested')
+            self.assertEqual(gateway.probe_connection(), 'ready')
+            workspace.jobs.run_now.assert_called_once()
+            self.assertEqual(workspace.jobs.run_now.call_args.kwargs['job_id'], 123)
 
     def test_gateway(self):
         c=TestClient(gateway.app,base_url='https://public.example')
