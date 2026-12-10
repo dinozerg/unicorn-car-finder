@@ -518,7 +518,7 @@ async function sendChat(text, {suggested=false, method=null, vehicleLabels=[]} =
   showOtherStyleHint(false);
   funding.hidden = styles.hidden = true;
   statusLine.classList.add('thinking');
-  const loadingLabel = 'Loading… (usually about 10 seconds)';
+  const loadingLabel = 'Loading... (usually ~10 seconds)';
   statusLine.textContent = pendingJoin ? 'Your message will send when your profile is ready' : loadingLabel;
   field.readOnly = true;
   if (!suggested) field.value = "";
