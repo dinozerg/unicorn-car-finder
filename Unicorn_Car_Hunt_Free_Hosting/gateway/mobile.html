@@ -13,6 +13,7 @@ header{text-align:center;padding:calc(16px + env(safe-area-inset-top)) 0 12px}h1
 #messages:empty{display:none}#messages:empty + form{margin-block:auto}#messages:not(:empty) + form .opening{display:none}
 #messages{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px 0}
 .message{max-width:90%;width:fit-content;margin:10px 0;padding:12px 14px;background:#20313b;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+.vehicle-selections{display:flex;flex-wrap:wrap;gap:4px}.vehicle-selections span{padding:1px 8px;border:1px solid #84b9ae;border-radius:1em;font-size:.85em}
 .reply-document{white-space:normal;line-height:1.55;overflow-x:auto}
 .reply-document p,.reply-document ul,.reply-document ol,.reply-document table{margin:.5em 0}
 .reply-document :is(h1,h2,h3,h4,h5,h6){font-size:1.06em;line-height:1.3;margin:1em 0 .35em}
@@ -104,17 +105,27 @@ let busy = false;
 let completedReplies = 0;
 
 function updateComposer() {
-  send.disabled = busy || !(field.value.trim() || carPreference());
+  send.disabled = busy || !(field.value.trim() || selectedVehicleLabels().length);
   field.style.height = 'auto';
   field.style.height = field.scrollHeight + 'px';
 }
-function appendMessage(speaker, text, mine, formatted) {
+function appendMessage(speaker, text, mine, formatted, vehicleLabels=[]) {
   const bubble = document.createElement('div');
   bubble.className = mine ? 'message mine' : 'message';
   const label = document.createElement('span');
   label.className = 'speaker';
   label.textContent = speaker;
   bubble.append(label);
+  if (vehicleLabels.length) {
+    const selections = document.createElement('div');
+    selections.className = 'vehicle-selections';
+    for (const value of vehicleLabels) {
+      const chip = document.createElement('span');
+      chip.textContent = value;
+      selections.append(chip);
+    }
+    bubble.append(selections);
+  }
   if (!mine && formatted) {
     const documentBody = document.createElement('div');
     documentBody.className = 'reply-document';
@@ -313,10 +324,9 @@ nameForm.addEventListener('submit', event => {
 const styles = document.querySelector('#styles');
 const carType = document.querySelector('#car-type');
 const doorChoices = document.querySelector('#car-doors');
-function carPreference() {
-  if (styles.hidden || doorChoices.hidden) return '';
-  const doors = doorChoices.querySelector('[aria-pressed="true"]')?.dataset.doors;
-  return doors ? 'I’m interested in a ' + doors + '-door car.' : 'I’m interested in a car.';
+function selectedVehicleLabels() {
+  if (styles.hidden) return [];
+  return Array.from(styles.querySelectorAll('button[aria-pressed="true"]'), button => button.textContent.trim());
 }
 const otherStyleButton = document.querySelector('#describe-style');
 const otherStyleHint = document.querySelector('#other-style-hint');
@@ -351,12 +361,14 @@ styles.addEventListener('click', event => {
   if (button === otherStyleButton) {
     const opening = otherStyleHint.hidden;
     showOtherStyleHint(opening);
+    updateComposer();
     if (opening) field.focus();
     return;
   }
   showOtherStyleHint(false);
   const selected = button.getAttribute('aria-pressed') !== 'true';
   button.setAttribute('aria-pressed', String(selected));
+  updateComposer();
   if (selected) field.focus();
   const values = styleButtons.filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.value);
   savingStyles = savingStyles.then(async () => {
@@ -481,11 +493,12 @@ field.addEventListener('keydown', event => {
 field.addEventListener('input', updateComposer);
 document.querySelector('#composer').addEventListener('submit', event => {
   event.preventDefault();
-  sendChat([carPreference(), field.value.trim()].filter(Boolean).join(' '));
+  sendChat(field.value.trim(), {vehicleLabels:selectedVehicleLabels()});
 });
-async function sendChat(text, {suggested=false, method=null} = {}) {
+async function sendChat(text, {suggested=false, method=null, vehicleLabels=[]} = {}) {
   const draft = field.value;
-  if (!text || busy) return;
+  const message = [vehicleLabels.join(' · '), text].filter(Boolean).join('\n');
+  if (!message || busy) return;
   busy = true;
   const restoreStyles = !styles.hidden;
   const restoreFunding = !funding.hidden;
@@ -499,7 +512,7 @@ async function sendChat(text, {suggested=false, method=null} = {}) {
   field.readOnly = true;
   if (!suggested) field.value = "";
   updateComposer();
-  const pending = appendMessage('You', text, true);
+  const pending = appendMessage('You', text, true, null, vehicleLabels);
   try {
     if (pendingJoin) {
       if (!await pendingJoin) { funding.hidden = !restoreFunding; styles.hidden = !restoreStyles; showPaymentHint(wasOther); field.value = draft; pending.remove(); statusLine.textContent = ''; return; }
@@ -514,7 +527,7 @@ async function sendChat(text, {suggested=false, method=null} = {}) {
     if (method) {
       await request('/api/funding', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({methods:[method]})});
     }
-    const result = await request('/api/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({message:text, conversation, offer_choices:completedReplies === 1, payment_detail:Boolean(method) || wasOther})});
+    const result = await request('/api/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({message, conversation, offer_choices:completedReplies === 1, payment_detail:Boolean(method) || wasOther})});
     if (typeof result.answer !== 'string') throw new Error('No reply was received. Your text is still here.');
     showProfile(result.context);
     const reply = appendMessage('Unicorn Car Finder', result.answer, false, result.answer_html);
