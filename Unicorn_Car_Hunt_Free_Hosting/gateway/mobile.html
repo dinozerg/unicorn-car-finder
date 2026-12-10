@@ -12,9 +12,8 @@ header{text-align:center;padding:calc(16px + env(safe-area-inset-top)) 0 12px}h1
 .opening{text-align:center;margin:0 0 18px;font-size:clamp(21px,5.4vw,30px);line-height:1.2;font-weight:600;letter-spacing:-.04em}
 #messages:empty{display:none}#messages:empty + form{margin-block:clamp(12px,3vh,24px) 0}#messages:not(:empty) + form .opening{display:none}
 #messages{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px 0}
-#messages:not(:empty){display:flex;flex-direction:column}
-#messages>.message{flex:none}
-#messages>.message:first-child{margin-top:auto}
+main:has(#messages:not(:empty)){position:fixed;inset:var(--chat-top,0px) 0 auto;height:var(--chat-height,100dvh)}
+#messages:not(:empty) + form{margin:0}
 .message{max-width:90%;width:fit-content;margin:10px 0;padding:12px 14px;background:#20313b;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
 .vehicle-selections{display:flex;flex-wrap:wrap;gap:4px}.vehicle-selections span{padding:1px 8px;border:1px solid #84b9ae;border-radius:1em;font-size:.85em}
 .reply-document{white-space:normal;line-height:1.55;overflow-x:auto}
@@ -100,6 +99,17 @@ button{background:#e9f4f0;color:#152322;font:600 23px/1 system-ui;border:0;borde
 document.querySelector('.brand-refresh').addEventListener('click', event => { event.preventDefault(); window.location.reload(); });
 
 const field = document.querySelector('#context');
+// Some mobile keyboards resize only the visible viewport.
+const viewport = window.visualViewport;
+function sizeChatViewport() {
+  if (!viewport || viewport.scale !== 1) return;
+  const style = document.documentElement.style;
+  style.setProperty('--chat-top', viewport.offsetTop + 'px');
+  style.setProperty('--chat-height', viewport.height + 'px');
+}
+viewport?.addEventListener('resize', sizeChatViewport);
+viewport?.addEventListener('scroll', sizeChatViewport);
+sizeChatViewport();
 const send = document.querySelector('#send');
 const messages = document.querySelector('#messages');
 const statusLine = document.querySelector('#status');
