@@ -349,7 +349,15 @@ funding.addEventListener('click', async event => {
       }
       showProfile(lastContext);
     }
-    fundingNote.textContent = '';
+    const profile = lastContext?.profile || {};
+    let next = 'What else should I know about the vehicle you want?';
+    if (button.value === 'cash' && profile.cash == null && profile.budget == null) {
+      next = 'How much would you like to spend?';
+    } else if (['dealer','bank','finance'].includes(button.value) && profile.monthly_cap == null) {
+      next = 'Do you have a monthly payment in mind?';
+    }
+    const acknowledgment = button.value === 'undecided' ? 'You can decide later.' : button.textContent.trim() + ' saved.';
+    fundingNote.textContent = acknowledgment + ' ' + next;
   } catch {
     markFunding(savedMethods);
     fundingNote.textContent = 'Could not save your answer. Tap an option to try again.';
