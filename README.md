@@ -196,3 +196,8 @@ python -m unittest discover -s Unicorn_Car_Hunt_Free_Hosting/tests
 ```
 
 **Credits and data.** The agent adapts the Databricks classroom Lakebase memory example. Development used OpenAI Codex. EPA/DOE vehicle data informed the catalog’s model years and specifications. Photos illustrate models and may recur across years. Each photo record identifies its source, creator and license. [FuelEconomy.gov data](https://www.fueleconomy.gov/feg/download.shtml) · [Photo credits](Unicorn_Car_Hunt_Free_Hosting/native/dealer_photos.json)
+
+## Team
+- Drew Langer
+- Lucas Johnson
+- Brock Gion
