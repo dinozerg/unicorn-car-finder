@@ -5,7 +5,7 @@ from engine import FIELDS, normalize
 INFERABLE = {"drive", "cargo", "body", "transmission"}
 
 
-CONTEXT_TOPICS = ("relationships", "passengers", "activities", "daily_routine", "environment", "credit_context", "other_context")
+CONTEXT_TOPICS = ("relationships", "passengers", "activities", "daily_routine", "environment", "credit_context", "door_preference", "accessibility", "other_context")
 
 
 def field_schema(key):
@@ -40,6 +40,12 @@ Return only changes. Preserve omitted fields. Use null to remove a withdrawn pre
 For multiple acceptable body styles, store all in body as an array. Preserve previous choices unless changed.
 Confirmed means explicitly stated or directly entailed (e.g. driver plus three passengers
 requires at least four seats). Understand paraphrases, number words, units and corrections.
+Keep explicit door counts in context.door_preference, e.g. "Prefers 2 doors".
+Replace the earlier count when corrected. Door count alone establishes neither body style nor seats.
+Remove superseded door notes in volunteered_context.remove when migrating an older note.
+Record an explicitly volunteered functional limitation in context.accessibility, using the buyer's
+words concisely (e.g. "Reports declining vision"). Do not guess a diagnosis, ability to drive,
+equipment need, or vehicle preference. Preserve it across unrelated turns and clear it on withdrawal.
 Distinguish asking price, spending cap, available cash, and monthly limit. Never invent a
 money amount, financing intention, miles limit, MPG, or seat count. Cash set aside for the
 purchase is cash; use payment=cash when cash is the stated funding method.

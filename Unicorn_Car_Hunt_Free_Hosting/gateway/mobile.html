@@ -479,8 +479,19 @@ function showProfile(context) {
     return [label(key) + ': ' + format(value)];
   });
   panel.replaceChildren();
-  if (notes.length) section('', [...new Set(notes)]);
-  section('Inferred context', Object.entries(inferred).map(([key,value]) => label(key) + ': ' + format(value)), 'None yet.');
+  const highlights = [
+    facts.door_preference, facts.accessibility, facts.driving_use, facts.activities,
+    ...Object.entries(preferences).filter(([key]) => payment[key] != null && !(key in inferred))
+      .map(([key,name]) => name + ': ' + format(payment[key])),
+    ...Object.entries(facts).filter(([key]) => key !== 'purchased_vehicles')
+      .flatMap(([key,value]) => key === 'volunteered_context' ? String(value).split(' · ') : [value])
+  ].filter(Boolean);
+  const bio = [...new Set(highlights)].join(' · ');
+  const intro = document.createElement('p');
+  intro.textContent = bio.length > 150 ? bio.slice(0,149).replace(/\s+\S*$/, '') + '…' : bio || 'No buyer details yet.';
+  panel.append(intro);
+  if (notes.length) section('Shared details', [...new Set(notes)], '', 'shared');
+  section('Inferred context', Object.entries(inferred).map(([key,value]) => label(key) + ': ' + format(value)), 'None yet.', 'inferred');
   const criteria = Object.entries(preferences);
   const known = criteria.filter(([key]) => (payment[key] ?? inferred[key]) != null).length;
   section(`Vehicle matching criteria (${known}/${criteria.length})`, criteria.map(([key,name]) => {
