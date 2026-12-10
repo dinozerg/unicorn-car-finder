@@ -39,6 +39,7 @@ Try the app with fictional buyer details and simulated vehicle listings and pric
 ## Contents
 
 - [The value of context for buyers and sellers](#the-value-of-context-for-buyers-and-sellers)
+- [How Databricks Lakebase remembers a buyer](#how-databricks-lakebase-remembers-a-buyer)
 - [How matching works](#from-remembered-context-to-a-vehicle-match)
 - [Classroom guide](#try-it-in-class)
 - [FIN 471 project criteria](#fin-471-project-criteria)
@@ -57,6 +58,14 @@ Suppose a seller has one vehicle and several interested buyers. What would help 
 Once buyers describe how they drive and what they can spend, the seller can see who wants this kind of vehicle. A buyer can see which of their preferences it meets and whether the asking price fits their budget. [Project slides 12–13](docs/classroom-presentation.pdf)
 
 [![No Context vs. Context. Two buyers want an SUV within their budgets. Another prefers a truck.](media/slide-13-one-vehicle-different-people.png)](media/slide-13-one-vehicle-different-people.png)
+
+## How Databricks Lakebase remembers a buyer
+
+When a buyer comes back and says “my budget has changed,” they can pick up where they left off. Lakebase Postgres keeps the conversation history for each thread and a separate profile that follows the buyer across conversations.
+
+The Databricks App reads the buyer’s saved `structured_profile` and gives it to Claude with the new message. The app validates the proposed changes and writes the updated profile under the same buyer ID in `unicorn_memory.store`. A new budget can change which cars the buyer can afford while their seating and cargo preferences still guide the match. [Profile update workflow](Unicorn_Car_Hunt_Free_Hosting/native/agent.py)
+
+[![Databricks Lakebase Postgres project dashboard showing the production branch and its primary compute](media/lakebase-project-dashboard.png)](media/lakebase-project-dashboard.png)
 
 <a name="the-eight-vehicle-fit-criteria"></a>
 

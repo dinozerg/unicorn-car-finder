@@ -70,7 +70,7 @@ class PresenterTests(unittest.TestCase):
             page = client.get("/presenter/records", headers=headers)
             self.assertEqual(page.status_code, 200)
             self.assertEqual(page.headers["cache-control"], "no-store")
-            for fragment in ["<b>4</b>", "<b>2</b>", "$12,000", "2/8 known", "Shortlist / verify", "Clarify context"]:
+            for fragment in ["<b>4</b>", "<b>2</b>", "$12,000", "2 of 8 known", "Shortlist / verify", "Clarify context"]:
                 self.assertIn(fragment, page.text)
             for private in [*NAMES, "private text"]:
                 self.assertNotIn(private, page.text)
@@ -100,14 +100,14 @@ class PresenterTests(unittest.TestCase):
     def test_public_dashboard(self):
         public = TestClient(gateway.app)
         upstream = AsyncMock()
-        upstream.get.return_value = httpx.Response(200, text="<h1>Classroom buyers</h1>",
+        upstream.get.return_value = httpx.Response(200, text="<h1>Unicorn Car Finder Dashboard</h1>",
                                                    headers={"content-type": "text/html"})
         with patch.object(gateway, "auth_headers", return_value={"Authorization": "Bearer service"}), \
              patch.object(gateway.httpx, "AsyncClient") as factory:
             factory.return_value.__aenter__.return_value = upstream
             page = public.get("/dashboard?sort=coverage")
             self.assertEqual(page.status_code, 200)
-            self.assertIn("Classroom buyers", page.text)
+            self.assertIn("Unicorn Car Finder Dashboard", page.text)
             upstream.get.assert_awaited_once_with(gateway.APP_URL + "/api/classroom",
                                                   params={"sort": "coverage", "first_name": "", "lot": 300, "vehicle": 1, "deal": 0},
                                                   headers={"Authorization": "Bearer service"})

@@ -236,7 +236,7 @@ def best_match_card(name, profile, sold=()):
             f'<small>Compared {len(inventory)} listings. {pricing}</small></div></div>')
 
 
-def render(records, sort, first_name="", public=False, lot=300, vehicle=1, manage=False, deal=0, sold=(), style=""):
+def render(records, sort, first_name="", public=False, lot=300, vehicle=1, manage=False, deal=0, sold=(), style="", recommendation=""):
     lot = int(lot)
     vehicle = min(int(vehicle), lot)
     inventory = dealer_inventory(lot, deal)
@@ -292,10 +292,18 @@ def render(records, sort, first_name="", public=False, lot=300, vehicle=1, manag
         next_deal = secrets.choice(choices) if choices else deal
         if not choices:
             next_vehicle = vehicle
-    shuffle = urlencode(dict(vehicle=next_vehicle, deal=next_deal, lot=lot, sort=sort, first_name=first_name, style=style))
+    shuffle = urlencode(dict(vehicle=next_vehicle, deal=next_deal, lot=lot, sort=sort, first_name=first_name, style=style, recommendation=recommendation))
     rows = []
     visible = [row for row in sort_buyers(visible, sort)
                if row[0].casefold().startswith(first_name.strip().casefold())]
+    recommendations = {row[2]["action"] for row in visible if row[4] != "name_only"}
+    if recommendation:
+        recommendations.add(recommendation)
+        visible = [row for row in visible if row[4] != "name_only" and row[2]["action"] == recommendation]
+    recommendation_options = "".join(
+        f'<option{" selected" if value == recommendation else ""}>{escape(value)}</option>'
+        for value in sorted(recommendations)
+    )
     saved_profiles = [row for row in visible if row[4] == "buyer"]
     exact = [row for row in visible if row[0].casefold() == first_name.strip().casefold()]
     personal_match = '<div id="my-match" aria-live="polite">'
@@ -338,7 +346,7 @@ def render(records, sort, first_name="", public=False, lot=300, vehicle=1, manag
         summary = " · ".join(context) or "Expand for saved details"
         rows.append(
             f'{row_start}<details><summary>{label}</summary><ul>{details or "<li>No confirmed fields</li>"}</ul></details></td>'
-            f'<td class="context">{summary}<span class="phone-fit">{meter}</span></td><td>{meter}</td><td>{result["matches"]} matched · {result["total"]}/{len(PREFERENCE_FIELDS)} known</td>'
+            f'<td class="context">{summary}<span class="phone-fit">{meter}</span></td><td>{meter}</td><td>{result["total"]} of {len(PREFERENCE_FIELDS)} known</td>'
             f'<td>{budget}</td><td>{result["financial"]}</td><td>{result["action"]}</td>'
             f'<td>{stamp}</td>{actions}</tr>'
         )
@@ -362,7 +370,7 @@ def render(records, sort, first_name="", public=False, lot=300, vehicle=1, manag
             label = value if value == "SUV" else value.capitalize()
             chips.append(f'<span aria-disabled="true" title="No available vehicles of this type in this lot">{label}</span>')
             continue
-        params = urlencode(dict(lot=lot, deal=deal, vehicle=vehicle, first_name=first_name, sort=sort, style=value))
+        params = urlencode(dict(lot=lot, deal=deal, vehicle=vehicle, first_name=first_name, sort=sort, style=value, recommendation=recommendation))
         current = ' aria-current="true"' if value == style else ""
         chips.append(f'<a href="?{escape(params)}#inventory"{current}>{escape(value.capitalize() if value and value != "SUV" else value or "All types")}</a>')
     if sold_out:
@@ -376,7 +384,7 @@ def render(records, sort, first_name="", public=False, lot=300, vehicle=1, manag
                      f'data-price="${car["price"]:,}"><label>Sell to buyer<select required name="buyer">'
                      '<option value="">Choose buyer</option>' + "".join(sale_options) +
                      '</select></label><button>Confirm sale…</button></form>')
-    return template.substitute(chips="".join(chips), style=escape(style), body=escape(car["body"]), sale_form=sale_form, listing_status="Sold · This lot is sold out" if sold_out else "Simulated vehicle listing", deal=deal, shuffle=escape(shuffle),
+    return template.substitute(recommendation_options=recommendation_options, recommendation=escape(recommendation, quote=True), chips="".join(chips), style=escape(style), body=escape(car["body"]), sale_form=sale_form, listing_status="Sold · This lot is sold out" if sold_out else "Simulated vehicle listing", deal=deal, shuffle=escape(shuffle),
                                photo=photo["jpeg"], photo_source=escape(photo["source"]),
                                photographer=escape(photo["author"]), license=escape(photo["license"]),
                                license_url=escape(photo["url"] or photo["source"]),
@@ -412,7 +420,7 @@ async def dashboard_page(request, sort, first_name, *, public, lot, vehicle, man
             return HTMLResponse(html, headers={"Cache-Control":"no-store"})
         sold = await sold_ids(request.app.state.agent.store)
         from starlette.concurrency import run_in_threadpool
-        html = await run_in_threadpool(render, records, sort, first_name, public, lot, vehicle, manage, deal, sold, request.query_params.get("style", ""))
+        html = await run_in_threadpool(render, records, sort, first_name, public, lot, vehicle, manage, deal, sold, request.query_params.get("style", ""), request.query_params.get("recommendation", "")[:80])
         html = html.replace("</header>", "</header>" + source_switch(request.query_params, False), 1)
         return HTMLResponse(html, headers={"Cache-Control": "no-store"})
     except Exception:

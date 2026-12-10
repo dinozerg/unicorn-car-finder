@@ -1,0 +1,44 @@
+[
+  {
+    "vin": "4S4BRBGC0B3428044",
+    "price_source": "https://www.corwinsubaru.com/commercial-used/Subaru/2011-Subaru-Outback-34460f3aac181099731b9f3afc6e801d.htm",
+    "additional_vehicle_specs": {
+      "transmission": "automatic",
+      "seats": 5,
+      "mpg": 25,
+      "fuel": "gasoline"
+    },
+    "observation": {
+      "id": "f0eedc62-3295-5126-88e4-74649b89da6a",
+      "observed": "2026-12-09",
+      "name": "2011 Subaru Outback 2.5i Premium",
+      "location": "Fargo, ND",
+      "price": 7497,
+      "miles": 162475,
+      "drive": "AWD",
+      "url": "https://www.cargurus.com/Cars/s-Used-Subaru-Outback-Under-10000-West-Fargo-d380_spt377_L25986",
+      "status": "Listed"
+    }
+  },
+  {
+    "vin": "4S4BSABC8K3212741",
+    "price_source": "https://vinassessment.com/vehicle/2019-Subaru-Outback-Base-ES-4S4BSABC8K3212741",
+    "additional_vehicle_specs": {
+      "body": "wagon",
+      "transmission": "automatic",
+      "mpg": 28,
+      "fuel": "gasoline"
+    },
+    "observation": {
+      "id": "e7b0bb45-2d69-5e29-8e85-cd5bb66a108f",
+      "observed": "2026-12-09",
+      "name": "2019 Subaru Outback Base ES",
+      "location": "Fertile, MN",
+      "price": 15995,
+      "miles": 104418,
+      "drive": "AWD",
+      "url": "https://www.cargurus.com/Cars/s-Used-Wagon-Under-20000-Grand-Forks-AFB-bg9_spt379_L25992",
+      "status": "Listed"
+    }
+  }
+]
