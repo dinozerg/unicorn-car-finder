@@ -53,6 +53,7 @@ button{background:#e9f4f0;color:#152322;font:600 23px/1 system-ui;border:0;borde
 
 #composer .opening{margin-bottom:8px}
 #saved-profile{font-size:.88rem;margin:6px 0 14px}#saved-profile summary{cursor:pointer}
+#saved-profile details{margin-top:.7em}#saved-profile details ul{margin-top:.35em}
 #saved-profile h3{font-size:1em;margin:1em 0 .3em}
 #saved-profile ul{margin:0;padding-left:1.5em;line-height:1.5;overflow-wrap:anywhere}
 #saved-profile p{margin:0;color:#bdc5c8}
@@ -400,14 +401,21 @@ function showProfile(context) {
     apr:'Loan APR (%)', months:'Loan term (months)', monthly_cap:'Maximum monthly payment ($)', payment:'Payment method'};
   const label = key => labels[key] || (key.charAt(0).toUpperCase() + key.slice(1)).replaceAll('_',' ');
   const format = value => Array.isArray(value) ? value.join(', ') : typeof value === 'number' ? value.toLocaleString('en-US') : value;
-  function section(title, lines, emptyText) {
-    const heading = document.createElement('h3');
+  const expanded = new Set([...panel.querySelectorAll('details[open]')].map(el => el.dataset.group));
+  function section(title, lines, emptyText, group) {
+    const container = group ? document.createElement('details') : panel;
+    if (group) {
+      container.dataset.group = group;
+      container.open = expanded.has(group);
+      panel.append(container);
+    }
+    const heading = document.createElement(group ? 'summary' : 'h3');
     heading.textContent = title;
-    panel.append(heading);
+    container.append(heading);
     if (!lines.length) {
       const empty = document.createElement('p');
       empty.textContent = emptyText;
-      panel.append(empty);
+      container.append(empty);
       return;
     }
     const list = document.createElement('ul');
@@ -416,7 +424,7 @@ function showProfile(context) {
       item.textContent = line;
       list.append(item);
     }
-    panel.append(list);
+    container.append(list);
   }
   const facts = context.facts || {};
   const inferred = context.inferred || {};
@@ -426,17 +434,17 @@ function showProfile(context) {
     return [label(key) + ': ' + format(value)];
   });
   panel.replaceChildren();
-  section('What you shared', notes, 'No details shared yet.');
-  section('Inferred preferences', Object.entries(inferred).map(([key,value]) => label(key) + ': ' + format(value)), 'None inferred yet.');
-  section('Vehicle matching preferences', Object.entries(preferences).map(([key,name]) => {
+  section('What you shared', [...new Set(notes)], 'None yet.');
+  section('Inferred preferences', Object.entries(inferred).map(([key,value]) => label(key) + ': ' + format(value)), 'None yet.');
+  section('Matching criteria (8)', Object.entries(preferences).map(([key,name]) => {
     const value = payment[key] ?? inferred[key];
     return name + ': ' + (value == null ? 'Unknown' : format(value) + (key in inferred ? ' (inferred)' : ''));
-  }));
+  }), '', 'matching');
   const other = Object.entries(payment).filter(([key]) => !(key in preferences))
     .map(([key,value]) => label(key) + ': ' + format(value));
   if (context.payment_options?.length) other.push('Payment choices: ' + format(context.payment_options));
   if (facts.purchased_vehicles) other.push(...String(facts.purchased_vehicles).split(' · ').map(v => 'Purchased: ' + v));
-  if (other.length) section('Purchase details', other);
+  if (other.length) section('Purchase details', other, '', 'purchase');
   profilePanel.hidden = false;
 }
 field.addEventListener('keydown', event => {
