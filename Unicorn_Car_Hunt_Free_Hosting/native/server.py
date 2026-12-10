@@ -388,12 +388,11 @@ async def chat(body:ChatRequest,request:Request,response:Response):
                 options["offer_choices"] = True
             answer = await request.app.state.agent.run_agent(message,thread,user, **options)
             choices = []
-            if options.get("offer_choices"):
-                answer, marker, labels = answer.partition("QUICK_REPLIES:")
-                if marker:
-                    choices = [label.strip(" *\n") for label in labels.split("|")]
-                    choices = [label for label in choices if 0 < len(label) <= 120][:3]
-                    answer = answer.rstrip(" *\n")
+            marker = re.search(r"(?im)^\s*[*`_]{0,2}QUICK_REPLIES\s*:\s*[*`_]{0,2}", answer)
+            if marker:
+                labels = (part.strip(" *\n") for part in answer[marker.end():].split("|"))
+                choices = list(dict.fromkeys(label for label in labels if 0 < len(label) <= 120))[:8]
+                answer = answer[:marker.start()].rstrip()
             return {'answer':answer, 'choices':choices, 'context':await request.app.state.agent.snapshot(user),
                     'elapsed_ms':round((time.monotonic()-start)*1000)}
     except HTTPException: raise

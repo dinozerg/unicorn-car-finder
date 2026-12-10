@@ -57,8 +57,8 @@ button{background:#e9f4f0;color:#152322;font:600 23px/1 system-ui;border:0;borde
 #saved-profile h3{font-size:1em;margin:1em 0 .3em}
 #saved-profile ul{margin:0;padding-left:1.5em;line-height:1.5;overflow-wrap:anywhere}
 #saved-profile p{margin:0;color:#bdc5c8}
-#saved-profile > .profile-body{padding:8px 0 0 1em}
-main:has(#saved-profile[open]){height:calc(100dvh + var(--profile-height, 0px))}
+#saved-profile > .profile-body{max-height:min(18dvh,9rem);overflow-y:auto;overscroll-behavior:contain;padding:4px 0 0 .75em}
+#saved-profile h3,#saved-profile details{margin-top:.45em}
 .returning{display:flex;align-items:center;justify-content:center;gap:6px;margin:12px auto 0;color:#bdc5c8;font-size:.9rem}.returning input{min-height:0;flex:none;width:16px;height:16px}#choices{max-width:100%;margin:8px auto;padding:6px}#choices:not([hidden]){display:block}.thinking::after{content:"";display:inline-block;width:4px;height:4px;border-radius:50%;background:currentColor;vertical-align:middle;margin-left:6px;box-shadow:7px 0 currentColor,14px 0 currentColor;animation:thinking-pulse 1.15s ease-in-out infinite alternate}@keyframes thinking-pulse{from{opacity:.25;transform:translateY(1px)}to{opacity:1;transform:translateY(-1px)}}@media(prefers-reduced-motion:reduce){.thinking::after{animation:none}}.brand-mark{width:96px;height:64px;object-fit:contain;flex:none;border-radius:6px;opacity:.95;filter:saturate(.72)}header{position:relative;padding-inline:104px;min-height:80px}header .brand-refresh{position:absolute;left:0;top:calc(10px + env(safe-area-inset-top))}
 :is(#styles,#funding){border:0;margin:10px auto 14px;padding:0;text-align:center;max-width:31rem}:is(#styles,#funding) legend{margin:auto;font-size:.88rem;color:#c0cccb}:is(#styles,#funding,.quick-replies) button{width:auto;height:auto;padding:8px 12px;margin:3px;border-radius:2rem;background:#202a2d;color:#dae3e2;border:1px solid #465758;font:500 .9rem system-ui}:is(#styles,#funding) button[aria-pressed=true]{background:#acf0d8;color:#112822}#style-status{display:block}#car-doors{border:0;padding:0;margin:.5rem 0 0}
 .quick-replies{margin-top:8px;white-space:normal}
@@ -405,11 +405,6 @@ funding.addEventListener('click', async event => {
   await sendChat(button.textContent.trim(), {suggested:true, method:button.value});
 });
 const profilePanel = document.querySelector('#saved-profile');
-const profileBody = profilePanel.querySelector('.profile-body');
-// Give the page the extra height so expanding details never borrows space from the chat.
-new ResizeObserver(() => {
-  profilePanel.closest('main').style.setProperty('--profile-height', profileBody.getBoundingClientRect().height + 'px');
-}).observe(profileBody, {box:'border-box'});
 let lastContext;
 function showProfile(context) {
   if (!context) return;
@@ -523,11 +518,14 @@ async function sendChat(text, {suggested=false, method=null} = {}) {
     const reply = appendMessage('Unicorn Car Finder', result.answer, false, result.answer_html);
     messages.querySelector('.quick-replies')?.remove();
     completedReplies += 1;
-    if (completedReplies === 1) offerShoppingReplies(reply, result.answer);
-    if (completedReplies === 2 && result.choices?.length) addQuickReplies(reply, result.choices);
+
     if (completedReplies === 3 && !savedMethods.length) {
       reply.append(funding);
       funding.hidden = false;
+    } else if (result.choices?.length) {
+      addQuickReplies(reply, result.choices);
+    } else if (completedReplies === 1) {
+      offerShoppingReplies(reply, result.answer);
     }
     statusLine.textContent = '';
   } catch (error) {

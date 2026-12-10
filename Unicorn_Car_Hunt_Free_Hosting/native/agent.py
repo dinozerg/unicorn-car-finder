@@ -184,6 +184,7 @@ class Agent:
                         " Lead with the answer. Aim for 40–80 words for ordinary chat and up to 120 for a vehicle match."
                         " Use one detail the buyer shared to explain why the advice fits. For a match, keep the price,"
                         " main reason, and any important missed requirement. Ask at most one useful follow-up."
+                        " For a payment follow-up with a few clear alternative answers, end with a separate line QUICK_REPLIES: followed by those short answers separated by |. For an amount, let the buyer type it."
                         " Skip recaps, tables, and repeated prompts unless requested. Expand when the buyer asks for detail."
                     )
                 if config['configurable'].get('offer_choices'):
