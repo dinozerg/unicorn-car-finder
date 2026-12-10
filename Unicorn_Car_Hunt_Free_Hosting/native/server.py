@@ -68,6 +68,7 @@ def set_session(response,user,thread):
 
 class ChatRequest(BaseModel):
     payment_detail: bool = False
+    payment_question: Literal["monthly", "budget"] | None = None
     conversation: uuid.UUID | None = None
     message: str = Field(min_length=1,max_length=1200)
 
@@ -367,6 +368,9 @@ async def chat(body:ChatRequest,request:Request,response:Response):
     if not message: raise HTTPException(422,'Enter a message.')
     if body.payment_detail:
         message = 'Payment method: ' + message
+    elif body.payment_question:
+        question = 'What monthly payment would feel comfortable?' if body.payment_question == 'monthly' else 'How much would you like to spend?'
+        message = f'In response to “{question}”: {message}'
     if not slots.acquire(blocking=False):
         raise HTTPException(429,'Classroom is busy. Try again in a few seconds.')
     admitted=False

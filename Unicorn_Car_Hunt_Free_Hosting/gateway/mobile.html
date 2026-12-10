@@ -327,10 +327,21 @@ const fundingNote = document.querySelector('#funding-note');
 const fundingButtons = Array.from(funding.querySelectorAll('button[value]'));
 const otherFunding = document.querySelector('#other-funding');
 const paymentHint = document.querySelector('#other-funding-hint');
-function showPaymentHint(show) {
-  otherFunding.setAttribute('aria-pressed', String(show));
-  paymentHint.hidden = !show;
-  field.setAttribute('aria-describedby', show ? paymentHint.id : 'freeform-hint');
+const paymentPrompts = {
+  other: ['How do you plan to pay?', 'Describe your payment plan…'],
+  budget: ['How much would you like to spend?', 'Enter your budget or a range…'],
+  monthly: ['What monthly payment would feel comfortable?', 'Enter a monthly amount or range…'],
+  priority: ['What matters most to you in your next vehicle?', 'Tell me what matters most…']
+};
+let paymentStep = '';
+function showPaymentPrompt(step) {
+  paymentStep = step;
+  const prompt = paymentPrompts[step];
+  otherFunding.setAttribute('aria-pressed', String(step === 'other'));
+  paymentHint.hidden = !prompt;
+  paymentHint.textContent = prompt?.[0] || '';
+  field.placeholder = prompt?.[1] || 'Type anything…';
+  field.setAttribute('aria-describedby', prompt ? paymentHint.id : 'freeform-hint');
 }
 let savedMethods = [];
 function markFunding(values) {
@@ -340,18 +351,21 @@ funding.addEventListener('click', async event => {
   const button = event.target.closest('button');
   if (!button || busy || !initialized) return;
   if (button === otherFunding) {
-    showPaymentHint(paymentHint.hidden);
+    const opening = paymentStep !== 'other';
+    showPaymentPrompt(opening ? 'other' : '');
+    markFunding(opening ? [] : savedMethods);
     fundingNote.textContent = '';
     if (!paymentHint.hidden) field.focus();
     return;
   }
-  showPaymentHint(false);
+  const previousStep = paymentStep;
+  showPaymentPrompt('');
   if (button.id === 'skip-funding') {
     funding.hidden = true;
     field.focus();
     return;
   }
-  const methods = [button.value];
+  const methods = savedMethods.includes(button.value) ? [] : [button.value];
   busy = true;
   funding.disabled = true;
   markFunding(methods);
@@ -373,16 +387,14 @@ funding.addEventListener('click', async event => {
       showProfile(lastContext);
     }
     const profile = lastContext?.profile || {};
-    let next = 'What else should I know about the vehicle you want?';
-    if (button.value === 'cash' && profile.cash == null && profile.budget == null) {
-      next = 'How much would you like to spend?';
-    } else if (['dealer','bank','finance'].includes(button.value) && profile.monthly_cap == null) {
-      next = 'Do you have a monthly payment in mind?';
-    }
-    const acknowledgment = button.value === 'undecided' ? 'You can decide later.' : button.textContent.trim() + ' saved.';
-    fundingNote.textContent = acknowledgment + ' ' + next;
+    let next = methods.length ? 'priority' : '';
+    if (methods[0] === 'cash' && profile.cash == null && profile.budget == null) next = 'budget';
+    if (['dealer','bank','finance'].includes(methods[0]) && profile.monthly_cap == null) next = 'monthly';
+    showPaymentPrompt(next);
+    fundingNote.textContent = '';
   } catch {
-    markFunding(savedMethods);
+    showPaymentPrompt(previousStep);
+    markFunding(previousStep === 'other' ? [] : savedMethods);
     fundingNote.textContent = 'Could not save your answer. Tap an option to try again.';
   } finally {
     busy = false;
@@ -422,8 +434,8 @@ document.querySelector('#composer').addEventListener('submit', async event => {
   busy = true;
   const restoreStyles = !styles.hidden;
   const restoreFunding = !funding.hidden;
-  const customPayment = !paymentHint.hidden;
-  showPaymentHint(false);
+  const step = paymentStep;
+  showPaymentPrompt('');
   showOtherStyleHint(false);
   funding.hidden = styles.hidden = true;
   statusLine.classList.add('thinking');
@@ -435,7 +447,7 @@ document.querySelector('#composer').addEventListener('submit', async event => {
   const pending = appendMessage('You', text, true);
   try {
     if (pendingJoin) {
-      if (!await pendingJoin) { funding.hidden = !restoreFunding; styles.hidden = !restoreStyles; showPaymentHint(customPayment); field.value = draft; pending.remove(); statusLine.textContent = ''; return; }
+      if (!await pendingJoin) { funding.hidden = !restoreFunding; styles.hidden = !restoreStyles; showPaymentPrompt(step); field.value = draft; pending.remove(); statusLine.textContent = ''; return; }
     }
     if (!initialized) {
       await request('/api/start');
@@ -444,7 +456,7 @@ document.querySelector('#composer').addEventListener('submit', async event => {
     await savingStyles;
     statusLine.classList.add('loading');
     statusLine.textContent = loadingLabel;
-    const result = await request('/api/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({message:text, conversation, payment_detail:customPayment})});
+    const result = await request('/api/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({message:text, conversation, payment_detail:step === 'other', payment_question:['monthly','budget'].includes(step) ? step : null})});
     if (typeof result.answer !== 'string') throw new Error('No reply was received. Your text is still here.');
     showProfile(result.context);
     const reply = appendMessage('Unicorn Car Finder', result.answer, false, result.answer_html);
@@ -455,7 +467,7 @@ document.querySelector('#composer').addEventListener('submit', async event => {
     }
     statusLine.textContent = '';
   } catch (error) {
-    funding.hidden = !restoreFunding; styles.hidden = !restoreStyles; showPaymentHint(customPayment);
+    funding.hidden = !restoreFunding; styles.hidden = !restoreStyles; showPaymentPrompt(step);
     pending.remove();
     field.value = draft;
     statusLine.textContent = error instanceof TypeError ? 'Connection interrupted. Your text is still here.' : error.message;
