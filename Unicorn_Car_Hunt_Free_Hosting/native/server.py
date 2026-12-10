@@ -68,6 +68,7 @@ def set_session(response,user,thread):
 
 class ChatRequest(BaseModel):
     offer_choices: bool = False
+    payment_turn: bool = False
     payment_detail: bool = False
     payment_question: Literal["monthly", "budget"] | None = None
     conversation: uuid.UUID | None = None
@@ -386,6 +387,8 @@ async def chat(body:ChatRequest,request:Request,response:Response):
             options = {"mobile":body.conversation is not None}
             if body.conversation and body.offer_choices:
                 options["offer_choices"] = True
+            if body.conversation and body.payment_turn:
+                options["payment_turn"] = True
             answer = await request.app.state.agent.run_agent(message,thread,user, **options)
             choices = []
             marker = re.search(r"(?im)^\s*[*`_]{0,2}QUICK_REPLIES\s*:\s*[*`_]{0,2}", answer)

@@ -177,7 +177,7 @@ class Agent:
                         " Follow their lead. When a question would help, ask about the one unknown that matters"
                         " most for their use. The eight matching criteria are available checks, not an interview script."
                         " If they are just exploring, stay with their interests. Leave payment and budget prompts"
-                        " to the optional payment controls on reply three unless the buyer brings up money."
+                        " to the optional payment prompt after the third question is answered unless the buyer brings up money."
                         " Answer financial questions when asked and use financial details they volunteer."
                     )
                     instructions += (
@@ -195,6 +195,12 @@ class Agent:
                         " End with a separate line starting QUICK_REPLIES: followed by 2 or 3 brief first-person"
                         " answers separated by |. Each must directly answer your question and make sense as"
                         " the buyer's next chat message on its own. Include a low-pressure undecided answer."
+                    )
+                if config['configurable'].get('payment_turn'):
+                    instructions += (
+                        " Respond briefly to what the buyer just said and answer any request they made."
+                        " End with a statement. The interface handles the next question in a separate message."
+                        " Omit follow-up questions and QUICK_REPLIES for this transition."
                     )
                 system_message={'role':'system','content':instructions}
                 response=await llm_with_tools.ainvoke([system_message]+state['messages'])
@@ -239,8 +245,8 @@ class Agent:
             await self.store.aput(("buyers",user_id), PROFILE_KEY, {"content":json.dumps(updated)})
         return updated
 
-    async def run_agent(self,query,thread_id,user_id, *, mobile=False, offer_choices=False):
-        config={'configurable':{'thread_id':thread_id,'user_id':user_id,'mobile':mobile,'offer_choices':offer_choices},'metadata':{'user_id':user_id},'recursion_limit':16}
+    async def run_agent(self,query,thread_id,user_id, *, mobile=False, offer_choices=False, payment_turn=False):
+        config={'configurable':{'thread_id':thread_id,'user_id':user_id,'mobile':mobile,'offer_choices':offer_choices,'payment_turn':payment_turn},'metadata':{'user_id':user_id},'recursion_limit':16}
         result=await self.graph.ainvoke({'messages':[{'role':'user','content':query}]},config)
         content=result['messages'][-1].content
         if isinstance(content,list):
