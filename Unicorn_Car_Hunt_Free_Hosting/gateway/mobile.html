@@ -435,6 +435,7 @@ function showProfile(context) {
   const label = key => labels[key] || (key.charAt(0).toUpperCase() + key.slice(1)).replaceAll('_',' ');
   const format = value => Array.isArray(value) ? value.join(', ') : typeof value === 'number' ? value.toLocaleString('en-US') : value;
   const expanded = new Set([...panel.querySelectorAll('details[open]')].map(el => el.dataset.group));
+  if (!panel.querySelector('[data-group=shared]')) expanded.add('shared');
   function section(title, lines, emptyText, group) {
     const container = group ? document.createElement('details') : panel;
     if (group) {
@@ -470,17 +471,6 @@ function showProfile(context) {
     return [label(key) + ': ' + format(value)];
   });
   panel.replaceChildren();
-  const highlights = [
-    facts.door_preference, facts.accessibility, facts.driving_use, facts.activities,
-    ...Object.entries(preferences).filter(([key]) => payment[key] != null && !(key in inferred))
-      .map(([key,name]) => name + ': ' + format(payment[key])),
-    ...Object.entries(facts).filter(([key]) => key !== 'purchased_vehicles')
-      .flatMap(([key,value]) => key === 'volunteered_context' ? String(value).split(' · ') : [value])
-  ].filter(Boolean);
-  const bio = [...new Set(highlights)].join(' · ');
-  const intro = document.createElement('p');
-  intro.textContent = bio.length > 150 ? bio.slice(0,149).replace(/\s+\S*$/, '') + '…' : bio || 'No buyer details yet.';
-  panel.append(intro);
   if (notes.length) section('Shared details', [...new Set(notes)], '', 'shared');
   section('Inferred context', Object.entries(inferred).map(([key,value]) => label(key) + ': ' + format(value)), 'None yet.', 'inferred');
   const criteria = Object.entries(preferences);
