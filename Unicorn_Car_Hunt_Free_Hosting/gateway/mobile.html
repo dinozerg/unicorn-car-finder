@@ -52,7 +52,7 @@ button{background:#e9f4f0;color:#152322;font:600 23px/1 system-ui;border:0;borde
 .message #funding{text-align:left;margin:12px 0 0;min-width:0;white-space:normal}
 .message #funding legend{margin:0 0 4px;color:inherit}
 #funding #skip-funding{background:transparent;border:0;text-decoration:underline}
-#status.thinking{font-size:clamp(1.125rem,3.5vw,1.375rem);font-weight:700;line-height:1.35;color:#c2f6e6;padding:10px 25px 10px 12px;background:#19332f;border-inline-start:3px solid #83e6cf}
+#status.thinking{font-size:.9rem;font-weight:400;line-height:1.35;color:#c2f6e6;padding:10px 25px 10px 12px;background:#19332f;border-inline-start:3px solid #83e6cf}
 @media(max-width:680px){.brand-mark{width:66px;height:44px;opacity:.95}}@media(max-width:680px){header{padding-inline:67px;min-height:58px}header .brand-refresh{top:calc(5px + env(safe-area-inset-top))}}
 .brand-refresh{display:inline-flex;align-items:center;justify-content:center;width:auto;height:auto;min-width:44px;min-height:44px;padding:0;margin:0;border:0;border-radius:6px;background:transparent;color:inherit;cursor:pointer}
 .brand-refresh:focus-visible{outline:2px solid currentColor;outline-offset:2px}
@@ -400,7 +400,6 @@ document.querySelector('#composer').addEventListener('submit', async event => {
   field.value = "";
   updateComposer();
   const pending = appendMessage('You', text, true);
-  let loadingTimer;
   try {
     if (pendingJoin) {
       if (!await pendingJoin) { funding.hidden = !restoreFunding; styles.hidden = !restoreStyles; field.value = draft; pending.remove(); statusLine.textContent = ''; return; }
@@ -412,11 +411,6 @@ document.querySelector('#composer').addEventListener('submit', async event => {
     await savingStyles;
     statusLine.classList.add('loading');
     statusLine.textContent = loadingLabel;
-    const started = performance.now();
-    loadingTimer = setInterval(() => {
-      const seconds = Math.floor((performance.now() - started) / 1000);
-      statusLine.textContent = loadingLabel + ' · ' + seconds + ' seconds elapsed';
-    }, 10000);
     const result = await request('/api/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({message:text, conversation})});
     if (typeof result.answer !== 'string') throw new Error('No reply was received. Your text is still here.');
     showProfile(result.context);
@@ -434,7 +428,6 @@ document.querySelector('#composer').addEventListener('submit', async event => {
     statusLine.textContent = error instanceof TypeError ? 'Connection interrupted. Your text is still here.' : error.message;
   } finally {
     busy = false;
-    clearInterval(loadingTimer);
     statusLine.classList.remove('thinking', 'loading');
     field.readOnly = false;
     updateComposer();
