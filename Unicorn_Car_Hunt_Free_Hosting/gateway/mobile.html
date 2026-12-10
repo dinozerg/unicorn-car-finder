@@ -130,6 +130,27 @@ function resetChoices() {
 }
 returning.addEventListener('change', resetChoices);
 nameField.addEventListener('input', resetChoices);
+async function waitForProfiles(onWait) {
+  const deadline = Date.now() + 4 * 60 * 1000;
+  while (Date.now() < deadline) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
+    try {
+      const response = await fetch('/api/health', {cache:'no-store', signal:controller.signal});
+      if (response.ok && (await response.json()).status === 'ready') return;
+      if (!response.ok && ![429,502,503,504].includes(response.status)) {
+        throw new Error('The profile service is unavailable. Try again shortly.');
+      }
+    } catch (error) {
+      if (!(error instanceof TypeError || error instanceof SyntaxError || error.name === 'AbortError')) throw error;
+    } finally {
+      clearTimeout(timeout);
+    }
+    onWait();
+    await new Promise(resolve => setTimeout(resolve, 8000 + Math.random() * 4000));
+  }
+  throw new Error('The profile service is still offline. Your name is here. Tap the arrow to try again.');
+}
 let pendingJoin = null;
 nameForm.addEventListener('submit', event => {
   event.preventDefault();
@@ -150,10 +171,14 @@ nameForm.addEventListener('submit', event => {
     openChat();
     savingNotice = setTimeout(() => { saveStatus.textContent = 'Saving name…'; }, 750);
   }
-  pendingJoin = request('/api/join', {
+  pendingJoin = waitForProfiles(() => {
+    clearTimeout(savingNotice);
+    const indicator = returning.checked ? nameStatus : saveStatus;
+    indicator.textContent = 'Waiting for the profile service. Retrying automatically…';
+  }).then(() => request('/api/join', {
     method:'POST', headers:{'Content-Type':'application/json'},
     body:JSON.stringify({name, name_lookup: !returning.checked, mode:returning.checked ? "return" : "new", choice:choices.hidden ? "" : choices.value})
-  }).then(saved => {
+  })).then(saved => {
     if (saved.choices) {
       choices.replaceChildren();
       saved.choices.forEach((entry, i) => {
@@ -310,7 +335,7 @@ document.querySelector('#composer').addEventListener('submit', async event => {
   const restoreFunding = !funding.hidden;
   funding.hidden = styles.hidden = true;
   statusLine.classList.add('thinking');
-  statusLine.textContent = 'Thinking (usually about 10 seconds)';
+  statusLine.textContent = pendingJoin ? 'Your message will send when your profile is ready' : 'Thinking (usually about 10 seconds)';
   field.readOnly = true;
   field.value = "";
   updateComposer();
@@ -324,6 +349,7 @@ document.querySelector('#composer').addEventListener('submit', async event => {
       initialized = true;
     }
     await savingStyles;
+    statusLine.textContent = 'Thinking (usually about 10 seconds)';
     const result = await request('/api/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({message:text, conversation})});
     if (typeof result.answer !== 'string') throw new Error('No reply was received. Your text is still here.');
     showProfile(result.context);
