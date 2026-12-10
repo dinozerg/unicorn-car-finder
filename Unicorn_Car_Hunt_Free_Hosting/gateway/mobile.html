@@ -191,6 +191,7 @@ const share = document.querySelector('#share');
 const nameWarning = document.querySelector("#name-warning");
 const nameStatus = document.querySelector('#name-status');
 function openChat() {
+  if (document.activeElement === nameField) nameField.blur();
   nameForm.hidden = true;
   document.querySelector('#composer').hidden = false;
 }
@@ -346,13 +347,6 @@ let storedStyles = [];
 styles.addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button || busy) return;
-  // Leave touch keyboards and keyboard navigation under the buyer's control.
-  const focusForTyping = () => {
-    if (event.detail && (event.pointerType === 'mouse' ||
-        (!event.pointerType && matchMedia('(hover:hover) and (pointer:fine)').matches))) {
-      field.focus({preventScroll:true});
-    }
-  };
   if (button === carType || doorChoices.contains(button)) {
     showOtherStyleHint(false);
     if (button === carType) {
@@ -364,21 +358,18 @@ styles.addEventListener('click', event => {
     const next = button.dataset.doors && button.getAttribute('aria-pressed') === 'false' ? button : null;
     for (const choice of doorChoices.querySelectorAll('button')) choice.setAttribute('aria-pressed', String(choice === next));
     updateSendButton();
-    focusForTyping();
     return;
   }
   if (button === otherStyleButton) {
     const opening = otherStyleHint.hidden;
     showOtherStyleHint(opening);
     updateSendButton();
-    if (opening) focusForTyping();
     return;
   }
   showOtherStyleHint(false);
   const selected = button.getAttribute('aria-pressed') !== 'true';
   button.setAttribute('aria-pressed', String(selected));
   updateSendButton();
-  if (selected) focusForTyping();
   const values = styleButtons.filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.value);
   savingStyles = savingStyles.then(async () => {
     if (pendingJoin && !await pendingJoin) throw new Error();

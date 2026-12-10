@@ -83,8 +83,12 @@ private_query = f"""
         FROM unicorn_memory.checkpoints
         WHERE (metadata ->> 'user_id') ~ '^[0-9a-f]{{8}}(-[0-9a-f]{{4}}){{3}}-[0-9a-f]{{12}}$'
     )
-    SELECT prefix, content, updated_at, settings, facts.facts
-    FROM dashboard FULL JOIN facts USING (prefix) FULL JOIN owners USING (prefix) ORDER BY prefix
+    SELECT prefix, content, updated_at, settings, facts.facts, feedback.decisions
+    FROM dashboard FULL JOIN facts USING (prefix) FULL JOIN owners USING (prefix)
+    LEFT JOIN (
+        SELECT prefix, value::jsonb AS decisions FROM unicorn_memory.store
+        WHERE key = 'listing_feedback' AND (expires_at IS NULL OR expires_at > CURRENT_TIMESTAMP)
+    ) feedback USING (prefix) ORDER BY prefix
 """
 
 
@@ -254,6 +258,8 @@ def render(records, sort, first_name="", public=False, lot=300, vehicle=1, manag
     saved = [(row[0], row[1], row[2]) for row in records if row[1] is not None]
     buyers, _ = build_view(saved, sort, car)
     by_label = {row[0]: row for row in buyers}
+    catalog = dealer_inventory()
+    listings = {item["id"]:(i,item) for i,item in enumerate(catalog,1)}
     visible = []
     sale_options = []
     for namespace, content, updated, *extra in records:
@@ -262,6 +268,11 @@ def render(records, sort, first_name="", public=False, lot=300, vehicle=1, manag
         label = hashlib.sha256(namespace.encode()).hexdigest()[:10]
         facts = extra[1] if not public and len(extra) > 1 and extra[1] else {}
         buyer_id = None if public and not manage else UUID(namespace.split(".", 1)[1])
+        if (manage or not public) and len(extra) > 2 and extra[2]:
+            interested = [listings[key][1]["name"] + " · " + key for key, feedback in extra[2].items()
+                          if feedback.get("decision") == "interested" and key in listings]
+            if interested and (not public or settings.get("share_profile") is True):
+                facts = {**facts, "marked_interested": " · ".join(interested)}
         if public and not name:
             continue
         if buyer_id and (name or content is not None):
@@ -366,6 +377,8 @@ def render(records, sort, first_name="", public=False, lot=300, vehicle=1, manag
     vehicle_options = "".join(
         f'<optgroup label="{escape(body.upper())}">{"".join(groups[body])}</optgroup>'
         for body in sorted(groups, key=str.casefold))
+    lookup_options = "".join(f'<option value="{escape(item["name"], quote=True)} · {escape(key)}" data-index="{i}"></option>'
+                             for key,(i,item) in listings.items() if key not in sold)
     chips = []
     for value in ["", *FIELDS["body"][1]]:
         if value and value not in styles:
@@ -386,7 +399,7 @@ def render(records, sort, first_name="", public=False, lot=300, vehicle=1, manag
                      f'data-price="${car["price"]:,}"><label>Sell to buyer<select required name="buyer">'
                      '<option value="">Choose buyer</option>' + "".join(sale_options) +
                      '</select></label><button>Confirm sale…</button></form>')
-    return template.substitute(recommendation_options=recommendation_options, recommendation=escape(recommendation, quote=True), chips="".join(chips), style=escape(style), body=escape(car["body"]), sale_form=sale_form, listing_status="Sold · This lot is sold out" if sold_out else "Simulated vehicle listing", deal=deal, shuffle=escape(shuffle),
+    return template.substitute(lookup_options=lookup_options, recommendation_options=recommendation_options, recommendation=escape(recommendation, quote=True), chips="".join(chips), style=escape(style), body=escape(car["body"]), sale_form=sale_form, listing_status="Sold · This lot is sold out" if sold_out else "Simulated vehicle listing", deal=deal, shuffle=escape(shuffle),
                                photo=photo["jpeg"], photo_source=escape(photo["source"]),
                                photographer=escape(photo["author"]), license=escape(photo["license"]),
                                license_url=escape(photo["url"] or photo["source"]),
@@ -409,7 +422,7 @@ def render(records, sort, first_name="", public=False, lot=300, vehicle=1, manag
 
 async def dashboard_page(request, sort, first_name, *, public, lot, vehicle, manage=False, deal=0):
     try:
-        records = await read_profiles(request.app.state.agent.store, public=public)
+        records = await read_profiles(request.app.state.agent.store, public=public and not manage)
         if request.query_params.get("source") == "cargurus":
             cars, status = await read_feed()
             groups = await read_observations(request.app.state.agent.store)

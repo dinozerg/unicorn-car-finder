@@ -30,7 +30,7 @@ button.brand-refresh:focus-visible{outline:2px solid currentColor;outline-offset
 $manage_link</section>
 <section id="inventory" class="match"><h2>Match a vehicle to buyers</h2>
 <nav class="type-chips" aria-label="Filter vehicles by body style">$chips</nav>
-<form method="get" action="#inventory"><input type="hidden" name="tab" value=""><label>Cars in the lot<input name="lot" type="number" min="1" max="$capacity" required value="$lot"></label><label>Vehicle<select name="vehicle">$vehicle_options</select></label><input type="hidden" name="recommendation" value="$recommendation"><input type="hidden" name="first_name" value="$first_name"><input type="hidden" name="style" value="$style"><input type="hidden" name="deal" value="$deal"><input type="hidden" name="sort" value="$sort"><a class="shuffle" title="Pick a random vehicle" href="?$shuffle#inventory">⟳ Shuffle vehicle</a></form>
+<form method="get" action="#inventory"><input type="hidden" name="tab" value=""><label>Cars in the lot<input name="lot" type="number" min="1" max="$capacity" required value="$lot"></label><label>Find a vehicle<input id="vehicle-lookup" type="search" list="listing-names" placeholder="Model or lot ID" autocomplete="off"><datalist id="listing-names">$lookup_options</datalist></label><label>Vehicle<select name="vehicle">$vehicle_options</select></label><input type="hidden" name="recommendation" value="$recommendation"><input type="hidden" name="first_name" value="$first_name"><input type="hidden" name="style" value="$style"><input type="hidden" name="deal" value="$deal"><input type="hidden" name="sort" value="$sort"><a class="shuffle" title="Pick a random vehicle" href="?$shuffle#inventory">⟳ Shuffle vehicle</a></form>
 <article class="listing"><div class="listing-head"><figure><img src="data:image/jpeg;base64,$photo" alt="$vehicle model reference photo">
 <figcaption><details><summary>Model photo</summary><a href="$photo_source">$photographer</a> · <a href="$license_url">$license</a></details></figcaption></figure>
 <div><small>$listing_status</small><h2>$vehicle <span class="body-pill">$body</span></h2><strong class="price">$$$price</strong><p>$miles miles · $specs</p>$sale_form</div></div>
@@ -81,7 +81,22 @@ saleForm?.addEventListener('submit', async event => {
 const buyerSearch = document.getElementById('buyer-search');
 buyerSearch.elements.recommendation.addEventListener('change', () => buyerSearch.requestSubmit());
 const vehiclePicker = document.querySelector('#inventory select[name=vehicle]');
-vehiclePicker.form.addEventListener('change', () => {
+const lookup = document.getElementById('vehicle-lookup');
+lookup.addEventListener('input', () => {
+  const match = Array.from(lookup.list.options).find(option => option.value === lookup.value);
+  if (!match) return;
+  const params = new URLSearchParams(location.search);
+  params.set('vehicle', match.dataset.index);
+  params.set('lot', Math.max(Number(vehiclePicker.form.elements.lot.value), Number(match.dataset.index)));
+  params.delete('deal');
+  params.delete('style');
+  location.assign('?' + params.toString() + '#inventory');
+});
+vehiclePicker.form.addEventListener('submit', event => {
+  if (document.activeElement === lookup) event.preventDefault();
+});
+vehiclePicker.form.addEventListener('change', event => {
+  if (event.target === lookup) return;
   if (vehiclePicker.form.checkValidity()) vehiclePicker.form.requestSubmit();
 });
 const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
