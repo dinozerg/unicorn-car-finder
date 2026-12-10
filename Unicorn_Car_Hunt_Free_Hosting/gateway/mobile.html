@@ -23,9 +23,11 @@ header{text-align:center;padding:calc(16px + env(safe-area-inset-top)) 0 12px}h1
 .reply-document hr{border:0;border-top:1px solid #53656b;margin:.85em 0}
 .reply-document>:first-child{margin-top:0}.reply-document>:last-child{margin-bottom:0}
 #status.loading::after{display:none}
+#status.loading{position:relative}
+#status.loading::before{content:"";position:absolute;bottom:0;left:0;width:25%;height:3px;border-radius:2px;background:#83e6cf}
 @media(prefers-reduced-motion:no-preference){
-  #status.loading{animation:loading-accent 2s ease-in-out infinite alternate}
-  @keyframes loading-accent{from{border-inline-start-color:#64ab9b}to{border-inline-start-color:#83e6cf}}
+  #status.loading::before{animation:loading-sweep 1.5s ease-in-out infinite alternate}
+  @keyframes loading-sweep{from{transform:translateX(0)}to{transform:translateX(300%)}}
 }
 .mine{margin-left:auto;background:#17594e}.speaker{display:block;font-size:.75rem;font-weight:700;color:#b0e6dc;margin-bottom:3px}
 form{padding:4px 0 max(14px,env(safe-area-inset-bottom));flex:none}
