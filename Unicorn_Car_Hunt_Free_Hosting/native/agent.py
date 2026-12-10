@@ -173,6 +173,12 @@ class Agent:
                 instructions = SYSTEM_PROMPT
                 if config['configurable'].get('mobile'):
                     instructions += " On mobile the interface asks for the payment method after reply two. Leave that question to the payment chips. Use funding details the buyer volunteers and answer direct questions about financing."
+                    instructions += (
+                        " Lead with the answer. Aim for 40–80 words for ordinary chat and up to 120 for a vehicle match."
+                        " Use one detail the buyer shared to explain why the advice fits. For a match, keep the price,"
+                        " main reason, and any important missed requirement. Ask at most one useful follow-up."
+                        " Skip recaps, tables, and repeated prompts unless requested. Expand when the buyer asks for detail."
+                    )
                 system_message={'role':'system','content':instructions}
                 response=await llm_with_tools.ainvoke([system_message]+state['messages'])
                 return {'messages':[response]}

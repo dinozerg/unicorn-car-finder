@@ -35,7 +35,7 @@ button{background:#e9f4f0;color:#152322;font:600 23px/1 system-ui;border:0;borde
 #name-warning:empty{margin:0}
 .returning{min-height:44px;cursor:pointer}
 .hint{text-align:center;color:#bdc5c8;font-size:.9rem;margin:12px 0 0}
-#other-style-hint{margin-bottom:8px}
+#other-style-hint,#other-funding-hint{margin-bottom:8px}
 #connection-status{display:block;font-size:.75rem;color:#bdc5c8;margin-top:5px}
 #connection-status[data-state="ready"]{color:#adb5b8}
 #lookup{display:block;color:#b0e6dc;font-size:.85rem;margin:6px auto 0;width:fit-content}
@@ -66,8 +66,9 @@ button{background:#e9f4f0;color:#152322;font:600 23px/1 system-ui;border:0;borde
 <select aria-label="Choose your saved buyer" id="choices" hidden></select>
 <p class="hint" role="status" id="name-status"></p></div><label class="returning"><input type="checkbox" id="returning"> Returning user? Look up by first name</label></form>
 <section id="messages" role="log" aria-live="polite" aria-label="Conversation"></section>
-<form id="composer" hidden><h2 class="opening"><label for="context">Tell me about yourself.</label></h2><p class="hint" id="freeform-hint">Write anything you like. I’ll pick out the details that matter for your car search.</p><button hidden type="button" id="enable-lookup">Allow anyone with my name to reopen this profile on another device</button><small id="lookup-status" role="status"></small><fieldset id="styles"><legend>Any vehicle types you like? (optional)</legend><button type="button" aria-pressed="false" value="SUV">SUV</button><button type="button" aria-pressed="false" value="truck">Truck</button><button type="button" aria-pressed="false" value="sedan">Sedan</button><button type="button" aria-pressed="false" value="coupe">Coupe</button><button type="button" aria-pressed="false" value="hatchback">Hatchback</button><button type="button" aria-pressed="false" value="wagon">Wagon</button><button type="button" aria-pressed="false" value="van">Van</button><button type="button" aria-pressed="false" value="convertible">Convertible</button><button type="button" aria-pressed="false" value="motorcycle">Motorcycle</button><button type="button" id="describe-style" aria-pressed="false" aria-controls="other-style-hint">Other / not sure</button><small role="status" id="style-status"></small></fieldset><fieldset id="funding" hidden><legend>Have a payment method in mind?</legend><button type="button" aria-pressed="false" value="cash">Pay cash</button><button type="button" aria-pressed="false" value="dealer">Dealer financing</button><button type="button" aria-pressed="false" value="bank">Bank or credit union</button><button type="button" aria-pressed="false" value="finance">Finance · lender undecided</button><button type="button" aria-pressed="false" value="undecided">I’m not sure yet</button><button type="button" id="skip-funding">Skip for now</button><small id="funding-note" role="status" style="display:block"></small></fieldset><details id="saved-profile" hidden><summary>My structured profile</summary><ul></ul></details><p id="status" role="status"></p>
+<form id="composer" hidden><h2 class="opening"><label for="context">Tell me about yourself.</label></h2><p class="hint" id="freeform-hint">Write anything you like. I’ll pick out the details that matter for your car search.</p><button hidden type="button" id="enable-lookup">Allow anyone with my name to reopen this profile on another device</button><small id="lookup-status" role="status"></small><fieldset id="styles"><legend>Any vehicle types you like? (optional)</legend><button type="button" aria-pressed="false" value="SUV">SUV</button><button type="button" aria-pressed="false" value="truck">Truck</button><button type="button" aria-pressed="false" value="sedan">Sedan</button><button type="button" aria-pressed="false" value="coupe">Coupe</button><button type="button" aria-pressed="false" value="hatchback">Hatchback</button><button type="button" aria-pressed="false" value="wagon">Wagon</button><button type="button" aria-pressed="false" value="van">Van</button><button type="button" aria-pressed="false" value="convertible">Convertible</button><button type="button" aria-pressed="false" value="motorcycle">Motorcycle</button><button type="button" id="describe-style" aria-pressed="false" aria-controls="other-style-hint">Other / not sure</button><small role="status" id="style-status"></small></fieldset><fieldset id="funding" hidden><legend>Have a payment method in mind?</legend><button type="button" aria-pressed="false" value="cash">Pay cash</button><button type="button" aria-pressed="false" value="dealer">Dealer financing</button><button type="button" aria-pressed="false" value="bank">Bank or credit union</button><button type="button" aria-pressed="false" value="finance">Finance · lender undecided</button><button type="button" aria-pressed="false" value="undecided">I’m not sure yet</button><button type="button" id="other-funding" aria-pressed="false" aria-controls="other-funding-hint">Other</button><button type="button" id="skip-funding">Skip for now</button><small id="funding-note" role="status" style="display:block"></small></fieldset><details id="saved-profile" hidden><summary>My structured profile</summary><ul></ul></details><p id="status" role="status"></p>
 <p id="other-style-hint" class="hint" hidden>Describe another vehicle type, or tell me how you’ll use the car.</p>
+<p id="other-funding-hint" class="hint" hidden>How do you plan to pay? Tell me in your own words.</p>
 <div class="bar">
 <textarea enterkeyhint="send" id="context" rows="1" maxlength="1200" aria-label="Message" aria-describedby="freeform-hint" placeholder="Type anything…"></textarea>
 <button id="send" type="submit" aria-label="Send" disabled>↑</button></div>
@@ -316,6 +317,13 @@ styles.addEventListener('click', event => {
 const funding = document.querySelector('#funding');
 const fundingNote = document.querySelector('#funding-note');
 const fundingButtons = Array.from(funding.querySelectorAll('button[value]'));
+const otherFunding = document.querySelector('#other-funding');
+const paymentHint = document.querySelector('#other-funding-hint');
+function showPaymentHint(show) {
+  otherFunding.setAttribute('aria-pressed', String(show));
+  paymentHint.hidden = !show;
+  field.setAttribute('aria-describedby', show ? paymentHint.id : 'freeform-hint');
+}
 let savedMethods = [];
 function markFunding(values) {
   for (const chip of fundingButtons) chip.setAttribute('aria-pressed', String(values.includes(chip.value)));
@@ -323,6 +331,13 @@ function markFunding(values) {
 funding.addEventListener('click', async event => {
   const button = event.target.closest('button');
   if (!button || busy || !initialized) return;
+  if (button === otherFunding) {
+    showPaymentHint(paymentHint.hidden);
+    fundingNote.textContent = '';
+    if (!paymentHint.hidden) field.focus();
+    return;
+  }
+  showPaymentHint(false);
   if (button.id === 'skip-funding') {
     funding.hidden = true;
     field.focus();
@@ -399,6 +414,8 @@ document.querySelector('#composer').addEventListener('submit', async event => {
   busy = true;
   const restoreStyles = !styles.hidden;
   const restoreFunding = !funding.hidden;
+  const customPayment = !paymentHint.hidden;
+  showPaymentHint(false);
   showOtherStyleHint(false);
   funding.hidden = styles.hidden = true;
   statusLine.classList.add('thinking');
@@ -410,7 +427,7 @@ document.querySelector('#composer').addEventListener('submit', async event => {
   const pending = appendMessage('You', text, true);
   try {
     if (pendingJoin) {
-      if (!await pendingJoin) { funding.hidden = !restoreFunding; styles.hidden = !restoreStyles; field.value = draft; pending.remove(); statusLine.textContent = ''; return; }
+      if (!await pendingJoin) { funding.hidden = !restoreFunding; styles.hidden = !restoreStyles; showPaymentHint(customPayment); field.value = draft; pending.remove(); statusLine.textContent = ''; return; }
     }
     if (!initialized) {
       await request('/api/start');
@@ -419,7 +436,7 @@ document.querySelector('#composer').addEventListener('submit', async event => {
     await savingStyles;
     statusLine.classList.add('loading');
     statusLine.textContent = loadingLabel;
-    const result = await request('/api/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({message:text, conversation})});
+    const result = await request('/api/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({message:text, conversation, payment_detail:customPayment})});
     if (typeof result.answer !== 'string') throw new Error('No reply was received. Your text is still here.');
     showProfile(result.context);
     const reply = appendMessage('Unicorn Car Finder', result.answer, false, result.answer_html);
@@ -430,7 +447,7 @@ document.querySelector('#composer').addEventListener('submit', async event => {
     }
     statusLine.textContent = '';
   } catch (error) {
-    funding.hidden = !restoreFunding; styles.hidden = !restoreStyles;
+    funding.hidden = !restoreFunding; styles.hidden = !restoreStyles; showPaymentHint(customPayment);
     pending.remove();
     field.value = draft;
     statusLine.textContent = error instanceof TypeError ? 'Connection interrupted. Your text is still here.' : error.message;

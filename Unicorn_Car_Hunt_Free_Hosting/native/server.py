@@ -67,6 +67,7 @@ def set_session(response,user,thread):
                         httponly=True,secure=secure_cookie,samesite='strict',path='/')
 
 class ChatRequest(BaseModel):
+    payment_detail: bool = False
     conversation: uuid.UUID | None = None
     message: str = Field(min_length=1,max_length=1200)
 
@@ -364,6 +365,8 @@ async def chat(body:ChatRequest,request:Request,response:Response):
         raise HTTPException(409, "Another conversation is active. Refresh to choose your buyer.")
     message=body.message.strip()
     if not message: raise HTTPException(422,'Enter a message.')
+    if body.payment_detail:
+        message = 'Payment method: ' + message
     if not slots.acquire(blocking=False):
         raise HTTPException(429,'Classroom is busy. Try again in a few seconds.')
     admitted=False
