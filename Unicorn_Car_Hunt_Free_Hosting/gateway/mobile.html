@@ -544,8 +544,10 @@ async function sendChat(text, {suggested=false, method=null, vehicleLabels=[]} =
     messages.querySelector('.quick-replies')?.remove();
     completedReplies += 1;
 
-    if (paymentTurn && !savedMethods.length && !result.choices?.length && !result.answer.includes('?')) {
-      const prompt = appendMessage('Unicorn Car Finder', 'Have a payment method in mind?', false);
+    const paymentQuestion = 'Have a payment method in mind?';
+    if (paymentTurn && !savedMethods.length && !result.choices?.length &&
+        (result.answer === paymentQuestion || !result.answer.includes('?'))) {
+      const prompt = result.answer === paymentQuestion ? reply : appendMessage('Unicorn Car Finder', paymentQuestion, false);
       prompt.append(funding);
       paymentPromptShown = true;
       funding.hidden = false;

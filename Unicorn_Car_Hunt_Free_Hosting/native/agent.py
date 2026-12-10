@@ -170,6 +170,11 @@ class Agent:
             llm_with_tools=model.bind_tools(all_tools)
             SYSTEM_PROMPT=cfg('SYSTEM_PROMPT') + ' If a buyer gives a budget but no funding method, ask whether they plan to pay cash or finance. If financing, ask one relevant missing detail at a time, such as lender, down payment, monthly comfort or any preapproved terms. A fictional credit description is optional; do not estimate APR or loan approval from credit. When a purchase budget changes or the buyer asks for a recommendation, call find_unicorn_match using the updated profile. Explain the asking price relative to their cap and the specific matched and missed criteria. When equally matched, the seller option is closest to the cap. Mention the lower-priced alternative and concrete differences, without assuming price means quality. The profile is already extracted before this turn. _inferred contains estimated preferences; label them as tentative and ask to confirm. Do not call update_buyer_context to restate an estimate.'
             async def agent_node(state: MessagesState, config: RunnableConfig):
+                last = state['messages'][-1]
+                if config['configurable'].get('payment_turn') and last.type == 'human' and '?' not in last.content:
+                    profile = await read_profile(self.store, config['configurable']['user_id'])
+                    if not profile.get('payment') and not profile.get('payment_options'):
+                        return {'messages':[{'role':'assistant', 'content':'Have a payment method in mind?'}]}
                 instructions = SYSTEM_PROMPT
                 if config['configurable'].get('mobile'):
                     instructions += (
