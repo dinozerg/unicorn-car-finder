@@ -13,6 +13,16 @@ header{text-align:center;padding:calc(16px + env(safe-area-inset-top)) 0 12px}h1
 #messages:empty{display:none}#messages:empty + form{margin-block:auto}#messages:not(:empty) + form .opening{display:none}
 #messages{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px 0}
 .message{max-width:90%;width:fit-content;margin:10px 0;padding:12px 14px;background:#20313b;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+.reply-document{white-space:normal;line-height:1.55;overflow-x:auto}
+.reply-document p,.reply-document ul,.reply-document ol,.reply-document table{margin:.5em 0}
+.reply-document :is(h1,h2,h3,h4,h5,h6){font-size:1.06em;line-height:1.3;margin:1em 0 .35em}
+.reply-document :is(ul,ol){padding-left:1.4em}
+.reply-document li+li{margin-top:.25em}
+.reply-document table{border-collapse:collapse;font-size:.94em}
+.reply-document :is(th,td){border:1px solid #53656b;padding:.35em .6em;text-align:left}
+.reply-document hr{border:0;border-top:1px solid #53656b;margin:.85em 0}
+.reply-document>:first-child{margin-top:0}.reply-document>:last-child{margin-bottom:0}
+#status.loading::after{display:none}
 .mine{margin-left:auto;background:#17594e}.speaker{display:block;font-size:.75rem;font-weight:700;color:#b0e6dc;margin-bottom:3px}
 form{padding:4px 0 max(14px,env(safe-area-inset-bottom));flex:none}
 .bar{display:flex;align-items:flex-end;gap:8px;background:#27292a;border:1px solid #424546;border-radius:28px;padding:4px 5px 4px 14px}.bar:focus-within{outline:2px solid #83e6cf}
@@ -80,13 +90,21 @@ function updateComposer() {
   field.style.height = 'auto';
   field.style.height = field.scrollHeight + 'px';
 }
-function appendMessage(speaker, text, mine) {
+function appendMessage(speaker, text, mine, formatted) {
   const bubble = document.createElement('div');
   bubble.className = mine ? 'message mine' : 'message';
   const label = document.createElement('span');
   label.className = 'speaker';
   label.textContent = speaker;
-  bubble.append(label, document.createTextNode(text));
+  bubble.append(label);
+  if (!mine && formatted) {
+    const documentBody = document.createElement('div');
+    documentBody.className = 'reply-document';
+    documentBody.innerHTML = formatted;
+    bubble.append(documentBody);
+  } else {
+    bubble.append(document.createTextNode(text));
+  }
   messages.append(bubble);
   if (mine) {
     messages.scrollTop = messages.scrollHeight;
@@ -361,7 +379,8 @@ document.querySelector('#composer').addEventListener('submit', async event => {
   const restoreFunding = !funding.hidden;
   funding.hidden = styles.hidden = true;
   statusLine.classList.add('thinking');
-  statusLine.textContent = pendingJoin ? 'Your message will send when your profile is ready' : 'Loading';
+  const loadingLabel = 'Loading… (usually about 10 seconds)';
+  statusLine.textContent = pendingJoin ? 'Your message will send when your profile is ready' : loadingLabel;
   field.readOnly = true;
   field.value = "";
   updateComposer();
@@ -376,16 +395,17 @@ document.querySelector('#composer').addEventListener('submit', async event => {
       initialized = true;
     }
     await savingStyles;
-    statusLine.textContent = 'Loading';
+    statusLine.classList.add('loading');
+    statusLine.textContent = loadingLabel;
     const started = performance.now();
     loadingTimer = setInterval(() => {
       const seconds = Math.floor((performance.now() - started) / 1000);
-      statusLine.textContent = 'Loading (' + seconds + ' seconds elapsed)';
+      statusLine.textContent = loadingLabel + ' · ' + seconds + ' seconds elapsed';
     }, 10000);
     const result = await request('/api/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({message:text, conversation})});
     if (typeof result.answer !== 'string') throw new Error('No reply was received. Your text is still here.');
     showProfile(result.context);
-    const reply = appendMessage('Unicorn Car Finder', result.answer, false);
+    const reply = appendMessage('Unicorn Car Finder', result.answer, false, result.answer_html);
     completedReplies += 1;
     if (completedReplies === 2 && !savedMethods.length) {
       reply.append(funding);
@@ -400,7 +420,7 @@ document.querySelector('#composer').addEventListener('submit', async event => {
   } finally {
     busy = false;
     clearInterval(loadingTimer);
-    statusLine.classList.remove('thinking');
+    statusLine.classList.remove('thinking', 'loading');
     field.readOnly = false;
     updateComposer();
   }

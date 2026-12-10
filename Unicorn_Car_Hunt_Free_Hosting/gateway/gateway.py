@@ -10,10 +10,13 @@ from starlette.concurrency import run_in_threadpool
 from fastapi import FastAPI, Request, Query
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 import httpx
+from markdown_it import MarkdownIt
 
 APP_URL=os.environ.get('UNICORN_APP_URL','').rstrip('/')
 if not re.fullmatch(r'https://[a-zA-Z0-9.-]+\.databricksapps\.com',APP_URL):
     raise RuntimeError('Set UNICORN_APP_URL to the exact HTTPS native Databricks App origin.')
+# Only formatted text is needed in replies. Raw HTML and external embeds are disabled.
+reply_markdown = MarkdownIt('commonmark', {'html': False}).enable('table').disable(['image', 'link', 'autolink'])
 COOKIE='unicorn_session'
 ROUTES={('POST','funding'),('POST','body-styles'),('POST','join'),('GET','start'),('GET','session'),('GET','my-match'),('GET','health'),('GET','sharing'),('POST','sharing'),('POST','chat'),('POST','new-thread'),('POST','new-buyer')}
 app=FastAPI(docs_url=None,redoc_url=None,openapi_url=None)
@@ -184,7 +187,13 @@ async def forward(route:str,request:Request):
             return JSONResponse({'detail':'Databricks backend unavailable. Presenter: verify OAuth and CAN USE permission.'},status_code=503)
         if 'application/json' not in upstream.headers.get('content-type',''):
             return JSONResponse({'detail':'Databricks app unavailable. Presenter: check app compute and deployment status.'},status_code=503)
-        response=Response(upstream.content,status_code=upstream.status_code,media_type='application/json',headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'})
+        content = upstream.content
+        if route == 'chat' and upstream.is_success:
+            payload = upstream.json()
+            if isinstance(payload.get('answer'), str):
+                payload['answer_html'] = reply_markdown.render(payload['answer'])
+                content = JSONResponse(payload).body
+        response=Response(content,status_code=upstream.status_code,media_type='application/json',headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'})
         # Forward only our signed session cookie, never Databricks platform cookies.
         for item in upstream.headers.get_list('set-cookie'):
             if any(item.startswith(key+'=') for key in names) and not re.search(r';\s*domain=',item,re.I):
