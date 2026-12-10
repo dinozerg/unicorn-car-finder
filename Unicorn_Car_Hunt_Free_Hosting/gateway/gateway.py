@@ -2,7 +2,7 @@
 Never forward user authorization headers, accept arbitrary destinations, or expose credentials.
 Run one worker for this classroom version. The native app enforces signed sessions and turn quotas.
 """
-import logging, os, re, time, threading
+import asyncio, logging, os, re, time, threading
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -124,6 +124,33 @@ async def public_dashboard(source: Literal["synthetic","cargurus"] = "synthetic"
     return Response('Classroom dashboard temporarily unavailable. Please refresh to retry.',
                     status_code=503, media_type='text/plain')
 
+# The native app admits eight model turns at once. Buffer a classroom burst
+# here, before starting the upstream timeout, leaving other routes available.
+chat_slots = asyncio.Semaphore(8)
+pending_chats = set()
+
+
+async def send_chat(client, url, headers, data, session):
+    if not session:
+        return httpx.Response(409, json={'detail':'Initialize the browser session first.'})
+    if session in pending_chats:
+        return httpx.Response(429, json={'detail':'Your previous turn is still running.'})
+    if len(pending_chats) >= 40:
+        return httpx.Response(429, json={'detail':'Classroom is busy. Try again shortly.'})
+    pending_chats.add(session)
+    try:
+        try:
+            await asyncio.wait_for(chat_slots.acquire(), timeout=120)
+        except asyncio.TimeoutError:
+            return httpx.Response(429, json={'detail':'Classroom is busy. Try again shortly.'})
+        try:
+            return await client.request('POST', url, headers=headers, content=data)
+        finally:
+            chat_slots.release()
+    finally:
+        pending_chats.discard(session)
+
+
 @app.api_route('/api/{route}',methods=['GET','POST'])
 async def forward(route:str,request:Request):
     if (request.method,route) not in ROUTES:
@@ -148,7 +175,11 @@ async def forward(route:str,request:Request):
         if cookies:
             headers['Cookie'] = '; '.join(cookies)
         async with httpx.AsyncClient(timeout=110.0,follow_redirects=False) as client:
-            upstream=await client.request(request.method,APP_URL+'/api/'+route,headers=headers,content=data)
+            url = APP_URL + '/api/' + route
+            if route == 'chat':
+                upstream = await send_chat(client, url, headers, data, request.cookies.get(COOKIE))
+            else:
+                upstream = await client.request(request.method, url, headers=headers, content=data)
         if upstream.is_redirect or upstream.status_code in (401,403):
             return JSONResponse({'detail':'Databricks backend unavailable. Presenter: verify OAuth and CAN USE permission.'},status_code=503)
         if 'application/json' not in upstream.headers.get('content-type',''):
