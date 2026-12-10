@@ -186,6 +186,15 @@ class Agent:
                         " main reason, and any important missed requirement. Ask at most one useful follow-up."
                         " Skip recaps, tables, and repeated prompts unless requested. Expand when the buyer asks for detail."
                     )
+                if config['configurable'].get('offer_choices'):
+                    instructions += (
+                        " After answering, ask one short question that naturally develops a missing or tentative"
+                        " matching preference: seats, cargo space, body style, drivetrain, fuel type, transmission,"
+                        " maximum mileage or minimum fuel economy. Choose whichever matters to this buyer."
+                        " End with a separate line starting QUICK_REPLIES: followed by 2 or 3 brief first-person"
+                        " answers separated by |. Each must directly answer your question and make sense as"
+                        " the buyer's next chat message on its own. Include a low-pressure undecided answer."
+                    )
                 system_message={'role':'system','content':instructions}
                 response=await llm_with_tools.ainvoke([system_message]+state['messages'])
                 return {'messages':[response]}
@@ -229,8 +238,8 @@ class Agent:
             await self.store.aput(("buyers",user_id), PROFILE_KEY, {"content":json.dumps(updated)})
         return updated
 
-    async def run_agent(self,query,thread_id,user_id, *, mobile=False):
-        config={'configurable':{'thread_id':thread_id,'user_id':user_id,'mobile':mobile},'metadata':{'user_id':user_id},'recursion_limit':16}
+    async def run_agent(self,query,thread_id,user_id, *, mobile=False, offer_choices=False):
+        config={'configurable':{'thread_id':thread_id,'user_id':user_id,'mobile':mobile,'offer_choices':offer_choices},'metadata':{'user_id':user_id},'recursion_limit':16}
         result=await self.graph.ainvoke({'messages':[{'role':'user','content':query}]},config)
         content=result['messages'][-1].content
         if isinstance(content,list):

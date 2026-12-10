@@ -57,7 +57,6 @@ button{background:#e9f4f0;color:#152322;font:600 23px/1 system-ui;border:0;borde
 :is(#styles,#funding){border:0;margin:10px auto 14px;padding:0;text-align:center;max-width:31rem}:is(#styles,#funding) legend{margin:auto;font-size:.88rem;color:#c0cccb}:is(#styles,#funding,.quick-replies) button{width:auto;height:auto;padding:8px 12px;margin:3px;border-radius:2rem;background:#202a2d;color:#dae3e2;border:1px solid #465758;font:500 .9rem system-ui}:is(#styles,#funding) button[aria-pressed=true]{background:#acf0d8;color:#112822}#style-status{display:block}
 .quick-replies{margin-top:8px;white-space:normal}
 .message #funding{text-align:left;margin:12px 0 0;min-width:0;white-space:normal}
-.payment-details{margin-top:12px;font-size:.9rem}.payment-details summary{cursor:pointer}.payment-details:has(#funding[hidden]){display:none}
 .message #funding legend{margin:0 0 4px;color:inherit}
 #funding #skip-funding{background:transparent;border:0;text-decoration:underline}
 #status.thinking{font-size:.9rem;font-weight:400;line-height:1.35;color:#c2f6e6;padding:10px 25px 10px 12px;background:#19332f;border-inline-start:3px solid #83e6cf}
@@ -130,11 +129,14 @@ function offerShoppingReplies(reply, answer) {
   const question = answer.match(/[^.!?]*\?[^.!?]*$/)?.[0] || '';
   if (!/\b(exploring|browsing|looking around)\b/i.test(question) ||
       !/\b(shop(?:ping)?|buy(?:ing)?|ready|right now|specific)\b/i.test(question)) return;
+  addQuickReplies(reply, ['Just exploring', 'I know what I want']);
+}
+function addQuickReplies(reply, labels) {
   const choices = document.createElement('div');
   choices.className = 'quick-replies';
   choices.setAttribute('role', 'group');
   choices.setAttribute('aria-label', 'Suggested replies');
-  for (const label of ['Just exploring', 'I know what I want']) {
+  for (const label of labels) {
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = label;
@@ -434,20 +436,16 @@ async function sendChat(text, {suggested=false, method=null} = {}) {
     if (method) {
       await request('/api/funding', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({methods:[method]})});
     }
-    const result = await request('/api/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({message:text, conversation, payment_detail:Boolean(method) || wasOther})});
+    const result = await request('/api/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({message:text, conversation, offer_choices:completedReplies === 1, payment_detail:Boolean(method) || wasOther})});
     if (typeof result.answer !== 'string') throw new Error('No reply was received. Your text is still here.');
     showProfile(result.context);
     const reply = appendMessage('Unicorn Car Finder', result.answer, false, result.answer_html);
     messages.querySelector('.quick-replies')?.remove();
     completedReplies += 1;
     if (completedReplies === 1) offerShoppingReplies(reply, result.answer);
+    if (completedReplies === 2 && result.choices?.length) addQuickReplies(reply, result.choices);
     if (completedReplies === 3 && !savedMethods.length) {
-      const details = document.createElement('details');
-      details.className = 'payment-details';
-      const summary = document.createElement('summary');
-      summary.textContent = 'Add payment details (optional)';
-      details.append(summary, funding);
-      reply.append(details);
+      reply.append(funding);
       funding.hidden = false;
     }
     statusLine.textContent = '';

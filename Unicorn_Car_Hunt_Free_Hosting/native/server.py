@@ -67,6 +67,7 @@ def set_session(response,user,thread):
                         httponly=True,secure=secure_cookie,samesite='strict',path='/')
 
 class ChatRequest(BaseModel):
+    offer_choices: bool = False
     payment_detail: bool = False
     payment_question: Literal["monthly", "budget"] | None = None
     conversation: uuid.UUID | None = None
@@ -382,8 +383,18 @@ async def chat(body:ChatRequest,request:Request,response:Response):
             total+=1; counts[user]=counts.get(user,0)+1; busy.add(user); admitted=True
         start=time.monotonic()
         with buyer_write(user):
-            answer=await request.app.state.agent.run_agent(message,thread,user, mobile=body.conversation is not None)
-            return {'answer':answer, 'context':await request.app.state.agent.snapshot(user),
+            options = {"mobile":body.conversation is not None}
+            if body.conversation and body.offer_choices:
+                options["offer_choices"] = True
+            answer = await request.app.state.agent.run_agent(message,thread,user, **options)
+            choices = []
+            if options.get("offer_choices"):
+                answer, marker, labels = answer.partition("QUICK_REPLIES:")
+                if marker:
+                    choices = [label.strip(" *\n") for label in labels.split("|")]
+                    choices = [label for label in choices if 0 < len(label) <= 120][:3]
+                    answer = answer.rstrip(" *\n")
+            return {'answer':answer, 'choices':choices, 'context':await request.app.state.agent.snapshot(user),
                     'elapsed_ms':round((time.monotonic()-start)*1000)}
     except HTTPException: raise
     except Exception:
