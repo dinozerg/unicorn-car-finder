@@ -1,4 +1,4 @@
-# Unicorn Car Hunt | FIN471 group capstone project
+# Unicorn Car Finder
 
 <img align="right" src="media/unicorn-car-finder-logo.webp" width="140" alt="">
 
