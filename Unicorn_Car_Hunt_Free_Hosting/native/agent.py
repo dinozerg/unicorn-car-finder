@@ -4,7 +4,6 @@ patterns are preserved. Buyer-specific tool/domain logic and guardrails are new.
 """
 import json
 import os
-import asyncio
 from contextlib import AsyncExitStack
 from pathlib import Path
 from psycopg_pool import AsyncConnectionPool
@@ -21,12 +20,11 @@ import mlflow
 
 from context_profile import CAPTURE, INSTRUCTIONS, apply_capture, effective
 from sales import sold_ids, available_cars
-from engine import CARS, FIELDS, assess, dealer_inventory, best_options
+from engine import CARS, assess, dealer_inventory, best_options
 
 CANONICAL_FACTS = {'vehicle_history','driving_use','lifestyle','purchase_intent','favorite_vehicle','why_it_matters','location_climate','ownership_priorities'}
 INTENTS = {'not shopping','opportunistic','actively shopping','urgent','unknown'}
 PROFILE_KEY = 'structured_profile'
-profile_lock = asyncio.Lock()
 
 # Training notebook B3: same namespace, put, and semantic search APIs.
 @tool
@@ -63,26 +61,6 @@ async def read_profile(store, user_id):
 async def get_buyer_context(config: RunnableConfig, store: Annotated[BaseStore, InjectedStore]) -> str:
     """Read the current confirmed structured buyer profile. Missing fields mean unknown."""
     return json.dumps(await read_profile(store,config['configurable']['user_id']))
-
-@tool
-async def update_buyer_context(patch_json: str, config: RunnableConfig, store: Annotated[BaseStore, InjectedStore]) -> str:
-    """Merge confirmed buyer constraints as JSON object; unspecified fields persist, null clears.
-    Keys: budget, drive (AWD/FWD/RWD/4WD), seats, cargo (roomy/small), body, transmission
-    (manual/automatic), min_mpg, max_miles, payment (cash/finance/undecided), cash, down,
-    apr (percent), months, monthly_cap. Only save explicit user facts, not model guesses.
-    """
-    user_id=config['configurable']['user_id']; namespace=('buyers',user_id)
-    try:
-        patch=json.loads(patch_json)
-        if not isinstance(patch,dict) or not patch or len(patch)>len(FIELDS): raise ValueError('Expected a nonempty object')
-        async with profile_lock:
-            old=await read_profile(store,user_id)
-            if patch.keys() - FIELDS.keys(): raise ValueError("Unknown profile field")
-            updated=apply_capture(old, {"confirmed":patch})
-            await store.aput(namespace,PROFILE_KEY,{'content':json.dumps(updated,sort_keys=True)})
-        return json.dumps({'before':old,'after':updated})
-    except (ValueError,TypeError,KeyError) as exc:
-        return 'Invalid profile update: '+str(exc)
 
 @tool
 async def find_unicorn_match(config: RunnableConfig, store: Annotated[BaseStore, InjectedStore]) -> str:
@@ -164,11 +142,11 @@ class Agent:
                 for t in inventory_tools: t.name=t.name.replace('.','_')
             else:
                 inventory_tools=[find_matching_vehicles,get_vehicle]
-            all_tools=inventory_tools+[find_unicorn_match,save_memory,recall_memories,get_buyer_context,update_buyer_context,assess_vehicle]
+            all_tools=inventory_tools+[find_unicorn_match,save_memory,recall_memories,get_buyer_context,assess_vehicle]
             model=ChatDatabricks(endpoint=self.llm_endpoint)
             self.extractor=model.bind_tools([CAPTURE], tool_choice="capture_profile")
             llm_with_tools=model.bind_tools(all_tools)
-            SYSTEM_PROMPT=cfg('SYSTEM_PROMPT') + ' If a buyer gives a budget but no funding method, ask whether they plan to pay cash or finance. If financing, ask one relevant missing detail at a time, such as lender, down payment, monthly comfort or any preapproved terms. A fictional credit description is optional; do not estimate APR or loan approval from credit. When a purchase budget changes or the buyer asks for a recommendation, call find_unicorn_match using the updated profile. Explain the asking price relative to their cap and the specific matched and missed criteria. When equally matched, the seller option is closest to the cap. Mention the lower-priced alternative and concrete differences, without assuming price means quality. The profile is already extracted before this turn. _inferred contains estimated preferences; label them as tentative and ask to confirm. Do not call update_buyer_context to restate an estimate.'
+            SYSTEM_PROMPT=cfg('SYSTEM_PROMPT') + ' If a buyer gives a budget but no funding method, ask whether they plan to pay cash or finance. If financing, ask one relevant missing detail at a time, such as lender, down payment, monthly comfort or any preapproved terms. A fictional credit description is optional; do not estimate APR or loan approval from credit. When a purchase budget changes or the buyer asks for a recommendation, call find_unicorn_match using the updated profile. Explain the asking price relative to their cap and the specific matched and missed criteria. When equally matched, the seller option is closest to the cap. Mention the lower-priced alternative and concrete differences, without assuming price means quality. The profile is already extracted before this turn. _inferred contains estimated preferences; label them as tentative and ask to confirm. Read the saved profile with get_buyer_context when discussing preferences.'
             async def agent_node(state: MessagesState, config: RunnableConfig):
                 last = state['messages'][-1]
                 if config['configurable'].get('payment_turn') and last.type == 'human' and '?' not in last.content:

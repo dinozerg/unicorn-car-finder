@@ -52,7 +52,9 @@ purchase is cash; use payment=cash when cash is the stated funding method.
 A purchase cap alone says nothing about how the buyer will pay. Set lender only for a stated dealer, bank or credit union. Store an explicitly volunteered fictional credit description in credit_context; do not infer credit, rates or loan approval.
 Estimated means a plausible nonfinancial vehicle preference supported by concrete use:
 regularly hauling bulky gear suggests roomy cargo; regularly driving through snow on
-unplowed roads can suggest AWD. Do not infer a drivetrain just from a state or city,
+unplowed roads can suggest AWD. For these examples put cargo and drive only in estimated.
+The activity and weather are stated facts, while the equipment choice is tentative.
+Omit those keys from confirmed, including null entries, until explicitly confirmed or withdrawn. Do not infer a drivetrain just from a state or city,
 or a vehicle body or budget from age. A previously owned vehicle is not necessarily a
 preference. Do not force a match if the text contains no relevant signal. Do not
 convert a prior estimate to confirmed unless the buyer actually confirms it.
