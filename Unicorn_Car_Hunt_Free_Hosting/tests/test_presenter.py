@@ -208,7 +208,7 @@ class PresenterTests(unittest.TestCase):
         self.assertEqual(presenter.dealer_inventory(5), presenter.dealer_inventory(100)[:5])
         self.assertIn("2014 Subaru Outback", presenter.render([], "fit", lot=1, vehicle=999))
         public = TestClient(gateway.app)
-        for query in ["lot=0", "lot=1001", "vehicle=1001", "vehicle=-1"]:
+        for query in ["lot=0", "lot=1002", "vehicle=1002", "vehicle=-1"]:
             self.assertEqual(public.get("/dashboard?" + query).status_code, 422)
 
     def test_dashboard_rosters_are_identical(self):
@@ -261,7 +261,7 @@ class PresenterTests(unittest.TestCase):
 
     def test_personal_and_selected_vehicle_fit(self):
         inventory = presenter.dealer_inventory()
-        self.assertEqual(len({row["id"] for row in inventory}), 1000)
+        self.assertEqual(len({row["id"] for row in inventory}), 1001)
         card = presenter.best_match_card("Demo", {"fuel":"electric", "seats":7, "budget":55000})
         self.assertIn("Kia EV9", card)
         self.assertIn('value="100" aria-label="Preference match"', card)

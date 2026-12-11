@@ -122,7 +122,7 @@ def classroom_rate_limit():
 
 
 @app.get('/dashboard')
-async def public_dashboard(recommendation: str = '', source: Literal["synthetic","cargurus"] = "synthetic", style: str = "", sort: Literal['fit','coverage','readiness','name','credit'] = 'fit', first_name: str = '', lot: int = Query(300, ge=1, le=1000), vehicle: int = Query(1, ge=1, le=1000), deal: int = Query(0, ge=0, le=999)):
+async def public_dashboard(recommendation: str = '', source: Literal["synthetic","cargurus"] = "synthetic", style: str = "", sort: Literal['fit','coverage','readiness','name','credit'] = 'fit', first_name: str = '', lot: int = Query(300, ge=1, le=1001), vehicle: int = Query(1, ge=1, le=1001), deal: int = Query(0, ge=0, le=1000)):
     if limited := classroom_rate_limit():
         return limited
     try:
