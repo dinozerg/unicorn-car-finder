@@ -48,6 +48,19 @@ class HTTPTests(unittest.TestCase):
             workspace.jobs.run_now.assert_called_once()
             self.assertEqual(workspace.jobs.run_now.call_args.kwargs['job_id'], 123)
 
+    def test_active_compute_waiting_for_app(self):
+        from unittest.mock import Mock
+        workspace = Mock()
+        app_info = workspace.apps.get.return_value
+        app_info.compute_status.state.value = 'ACTIVE'
+        with patch.object(gateway, 'workspace_client', return_value=workspace), patch.object(
+            gateway, 'auth_headers', return_value={}
+        ), patch.object(gateway.httpx, 'get', return_value=httpx.Response(503)):
+            for state, expected in [('IN_PROGRESS', 'starting'), ('FAILED', 'unavailable'), ('SUCCEEDED', 'unavailable')]:
+                app_info.active_deployment.status.state.value = state
+                self.assertEqual(gateway.probe_connection(), expected)
+            workspace.jobs.run_now.assert_not_called()
+
     def test_gateway(self):
         c=TestClient(gateway.app,base_url='https://public.example')
         self.assertEqual(c.get('/healthz').status_code,200)

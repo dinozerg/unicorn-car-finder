@@ -79,7 +79,8 @@ def probe_connection():
         pass
     workspace = workspace_client()
     app_name = APP_URL.split('//')[1].rsplit('-', 1)[0]
-    compute = workspace.apps.get(app_name).compute_status
+    app_info = workspace.apps.get(app_name)
+    compute = app_info.compute_status
     state = compute.state.value if compute and compute.state else ''
     if state == 'STOPPED' and recovery_job:
         if time.monotonic() >= next_start:
@@ -87,7 +88,13 @@ def probe_connection():
                                    idempotency_token=f'unicorn-recovery-{int(time.time()) // 600}')
             next_start = time.monotonic() + 600
         return 'restart_requested'
-    return 'starting' if state == 'STARTING' else 'unavailable'
+    if state == 'STARTING':
+        return 'starting'
+    deployment = app_info.active_deployment
+    if state == 'ACTIVE' and deployment and deployment.status and deployment.status.state:
+        if deployment.status.state.value == 'IN_PROGRESS':
+            return 'starting'
+    return 'unavailable'
 
 
 @app.get('/api/connection')
