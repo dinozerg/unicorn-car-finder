@@ -335,15 +335,16 @@ def render(records, sort, first_name="", public=False, lot=300, vehicle=1, manag
         label, profile, result, updated, kind, buyer_id, facts, *provenance = row
         inferred = provenance[0] if provenance else {}
         label = escape(label)
-        actions = (f'<td><button type="button" data-delete="{buyer_id}" data-label="{label}">Delete</button></td>'
-                  if buyer_id else "")
+        actions = ""
         if buyer_id:
-            actions = actions.replace("</td>", f'<a href="/presenter/buyers/{buyer_id}/history">Message history</a></td>')
-        if buyer_id and facts and not profile:
-            actions = actions.replace("</td>", f'<button type="button" data-structure="{buyer_id}">Structure saved facts</button></td>')
+            structure = (f'<button type="button" data-structure="{buyer_id}">Structure saved facts</button>'
+                         if facts and not profile else "")
+            actions = (f'<details class="buyer-actions"><summary>Manage buyer</summary>'
+                       f'<a href="/presenter/buyers/{buyer_id}/history">Message history</a>{structure}'
+                       f'<button type="button" data-delete="{buyer_id}" data-label="{label}">Delete buyer</button></details>')
         created = escape(provenance[3] or "—") if len(provenance) > 3 else "—"
         if kind == "name_only":
-            rows.append(f"{row_start}<span>{label}</span></td><td class='context' colspan='8'>First name shared · profile details unavailable here</td><td>{created}</td>{actions}</tr>")
+            rows.append(f"{row_start}<span class='buyer-name'>{label}</span>{actions}</td><td class='context' colspan='8'>First name shared · profile details unavailable here</td><td>{created}</td></tr>")
             continue
         if kind == "demo":
             label += " · Fictional example"
@@ -365,10 +366,10 @@ def render(records, sort, first_name="", public=False, lot=300, vehicle=1, manag
             context.append(receipt)
         summary = " · ".join(context) or "Expand for saved details"
         rows.append(
-            f'{row_start}<details><summary>{label}</summary><ul>{details or "<li>No confirmed fields</li>"}</ul></details></td>'
+            f'{row_start}<details><summary class="buyer-name">{label}</summary><ul>{details or "<li>No confirmed fields</li>"}</ul></details>{actions}</td>'
             f'<td class="context">{summary}<span class="phone-fit">{meter}</span></td><td>{meter}</td><td>{result["total"]} of {len(PREFERENCE_FIELDS)} known</td>'
             f'<td>{budget}</td><td>{result["financial"]}</td><td>{result["action"]}</td>'
-            f'<td>{stamp}</td><td>{credit}</td><td>{created}</td>{actions}</tr>'
+            f'<td>{stamp}</td><td>{credit}</td><td>{created}</td></tr>'
         )
     options = "".join(f'<option value="{key}" {"selected" if key == sort else ""}>{text}</option>'
                       for key, text in [("fit", "Highest fit"), ("coverage", "Most known criteria"),
@@ -421,7 +422,7 @@ def render(records, sort, first_name="", public=False, lot=300, vehicle=1, manag
                                                                     for _, _, result, *_ in saved_profiles),
                                budgeted=sum("budget" in p for _, p, *_ in saved_profiles),
                                refreshed=datetime.now(timezone.utc).strftime("%H:%M:%S UTC"),
-                               manage_heading="" if public and not manage else "<th>Manage</th>",
+                               records_link='<a href="/presenter/records">Manage all saved buyers</a>' if manage else "",
                                manage_link='<a href="/manage-buyers">Manage buyers · delete a row</a>' if public and not manage else ('<a href="/presenter/records">Manage all saved records</a>' if manage else ""),
                                first_name=escape(first_name, quote=True), options=options, rows="".join(rows) or '<tr><td colspan="8">No matching buyers.</td></tr>',
                                capacity=len(dealer_inventory()), personal_match=personal_match)

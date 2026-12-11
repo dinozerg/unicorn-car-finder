@@ -128,7 +128,7 @@ class PresenterTests(unittest.TestCase):
             for label in ("Buyers with saved profiles", "Buyers with a budget", "Buyers matching all known preferences"):
                 self.assertIn("<b>0</b>" + label, page)
         self.assertIn("First name shared", public)
-        self.assertLess(public.index("<summary>Anne-Marie"), public.index(">Zoe<"))
+        self.assertLess(public.index(">Anne-Marie<"), public.index(">Zoe<"))
         filtered = presenter.render(records, "name", "aNn", public=True)
         self.assertIn("Anne-Marie", filtered)
         self.assertIn("$8,000", filtered)
@@ -223,7 +223,8 @@ class PresenterTests(unittest.TestCase):
             self.assertIn("data-delete=", admin)
             self.assertIn('Message history', admin)
             self.assertNotIn('Message history', public)
-            admin = re.sub(r'<td><button type="button" data-delete=.*?</td>', '', admin)
+            self.assertIn('Manage all saved buyers', admin)
+            admin = re.sub(r'<details class="buyer-actions">.*?</details>', '', admin)
             for pattern in [r'<tbody>.*?</tbody>', r'<ol class="ranking">.*?</ol>']:
                 self.assertEqual(re.findall(pattern, public), re.findall(pattern, admin))
 
